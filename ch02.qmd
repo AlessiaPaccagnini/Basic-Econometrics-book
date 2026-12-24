@@ -1,0 +1,71 @@
+# Multiple regression in matrix form {#ch2}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 2 · Weeks 1–2</div>
+  <p class="lede">Several explanatory variables, and the notation that makes everything that follows compact.</p>
+  <div class="box goals" id="ch2-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="2-0"><span>write the multiple regression as \(Y = X\beta + U\) and state the dimension of every object</span></label></li>
+      <li><label><input type="checkbox" data-can="2-1"><span>build the matrix \(X\), with its column of ones, from a small data set</span></label></li>
+      <li><label><input type="checkbox" data-can="2-2"><span>explain why a coefficient changes when another regressor is added</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span>The GPA example at the start of the chapter → <a href="#ch2-s1">Stacking the observations</a> → <a href="#ch2-quiz">Quick quiz</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch2-gstat"></span></p>
+  </div>
+
+  <p>With \(K\) regressors (the constant counts as one of them) the model is</p>
+  \[ y_t = \beta_1 x_{1t} + \beta_2 x_{2t} + \beta_3 x_{3t} + \dots + \beta_K x_{Kt} + u_t, \]
+  <p>where \(x_{1t} = 1\) for every \(t\), so \(\beta_1\) is the constant. Each slope is now a <strong>partial</strong> marginal effect:</p>
+  \[ \beta_2 = \frac{\partial y_t}{\partial x_{2t}} \quad\text{conditional on } x_{3t},\dots,x_{Kt} \text{ not changing}. \]
+  <p>In the grades example the regressors could be hours of study, hours of attendance and hours of Netflix; \(\beta_2\) is the effect of one more hour of study holding attendance and Netflix fixed (<em>ceteris paribus</em>). Each \(\beta_j\) is a <strong>partial regression coefficient</strong>: in calculus terms a partial derivative, the isolated effect of \(x_j\) on \(y\) while all the other regressors are kept constant. OLS still gives the best "line", except that the line is now a multi-dimensional hyperplane; the data still deviate from it, and it is still the conditional expectation of \(y\) given the \(x\)s.</p>
+
+  <div class="box ex"><div class="lbl">In class · does the SAT influence college GPA, or do we need other variables?</div>
+    <p>Data on 4137 US college students: <code>colgpa</code> (GPA after the fall semester, mean 2.65), <code>sat</code> (combined SAT score, mean 1030), <code>tothrs</code> (total credit hours), <code>hsize</code> (size of the high-school graduating class, in hundreds), <code>hsperc</code> (high-school percentile from the top), and dummies <code>female</code>, <code>athlete</code>, <code>white</code>, <code>black</code>.</p>
+    <p><strong>Simple regression.</strong> <code>smf.ols('colgpa ~ sat', gpa2).fit()</code>: \(\widehat{\text{colgpa}} = 0.663 + 0.00193\,\text{sat}\), \(t = 28.8\) on SAT, \(R^2 = 0.167\). One hundred more SAT points raise the predicted GPA by 0.19. Significant, but only 17% of the variation in GPA is explained: is it enough?</p>
+    <p><strong>Adding variables.</strong> <code>smf.ols('colgpa ~ sat + tothrs + hsize + hsperc', gpa2).fit()</code>:</p>
+<pre>
+No. Observations:                4137   AIC:                             6894.
+Df Residuals:                    4132   BIC:                             6926.
+Df Model:                           4                                         
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      1.3139      0.074     17.868      0.000       1.170       1.458
+sat            0.0015   6.48e-05     23.237      0.000       0.001       0.002
+tothrs         0.0019      0.000      7.624      0.000       0.001       0.002
+hsize         -0.0213      0.005     -4.270      0.000      -0.031      -0.012
+hsperc        -0.0131      0.001    -24.011      0.000      -0.014      -0.012
+R-squared: 0.287   Adj. R-squared: 0.287   F-statistic: 416.1   Prob (F-statistic): 0.000</pre>
+    <p>The SAT coefficient falls from 0.00193 to 0.00151 once high-school rank is controlled for (part of what SAT was picking up was high-school performance, an omitted variable: Chapter 9). Each slope is now a partial effect: one percentile lower in the high-school ranking (a larger <code>hsperc</code>) lowers the GPA by 0.013, holding SAT, hours and class size fixed. \(R^2\) rises to 0.287 and all four regressors are significant; \(T = 4137\), \(K = 5\), \(T - K = 4132\). This dataset returns in Chapter 8 (overall significance) and Chapter 10 (the <code>female</code> dummy).</p>
+  </div>
+```
+
+## Stacking the observations {#ch2-s1}
+
+```{=html}
+  <p>Stack the \(T\) equations on top of each other:</p>
+  \[ \underset{(T\times 1)}{Y} = \underset{(T\times K)}{X}\;\underset{(K\times 1)}{\beta} + \underset{(T\times 1)}{U} \]
+  \[
+  Y=\begin{pmatrix} y_1\\ y_2\\ \vdots\\ y_T\end{pmatrix},\quad
+  X=\begin{pmatrix} 1 & x_{21} & \cdots & x_{K1}\\ 1 & x_{22} & \cdots & x_{K2}\\ \vdots & \vdots & & \vdots\\ 1 & x_{2T} & \cdots & x_{KT}\end{pmatrix},\quad
+  \beta=\begin{pmatrix}\beta_1\\ \beta_2\\ \vdots\\ \beta_K\end{pmatrix},\quad
+  U=\begin{pmatrix} u_1\\ u_2\\ \vdots\\ u_T\end{pmatrix}.
+  \]
+  <div class="box def"><div class="lbl">Definition · dimensions</div>
+    <ul>
+      <li>\(T\) = sample size, number of observations (e.g. 70 students, \(T = 70\)).</li>
+      <li>\(K\) = total number of regressors <strong>including</strong> the constant. The first column of \(X\) is a column of ones.</li>
+      <li>\(K-1\) = number of regressors <strong>excluding</strong> the constant (the number of slopes).</li>
+    </ul>
+  </div>
+  <p>Always check that dimensions match: \(X\beta\) is \((T\times K)(K\times 1) = (T\times 1)\), the same as \(Y\) and \(U\). A useful warm-up: \(y'X\hat\beta\) is \((1\times T)(T\times K)(K\times 1) = (1\times 1)\), a scalar; so is \(\hat\beta'X'y\). A scalar equals its own transpose, which is why these two are the same number (we use this in Chapter 4).</p>
+```
+
+## Quick quiz {#ch2-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="2"></div>
+```
+

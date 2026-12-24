@@ -1,0 +1,168 @@
+# Normality and parameter stability {#ch11}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 11 · Week 4</div>
+  <p class="lede">Checking the weak assumption, and checking that the coefficients are the same across the whole sample.</p>
+  <div class="box goals" id="ch11-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="11-0"><span>compute the Jarque–Bera statistic from skewness and kurtosis and decide</span></label></li>
+      <li><label><input type="checkbox" data-can="11-1"><span>read the bottom block of the Python output</span></label></li>
+      <li><label><input type="checkbox" data-can="11-2"><span>say what to do when normality is rejected</span></label></li>
+      <li><label><input type="checkbox" data-can="11-3"><span>compute the Chow test and state its degrees of freedom</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch11-s1">Why normality</a> → <a href="#ch11-s2">Parameter stability: the Chow test</a> → The diagnostic checklist at the end → <a href="#ch11-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span>Other tests of normality</p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch11-gstat"></span></p>
+  </div>
+```
+
+## Why normality {#ch11-s1}
+
+```{=html}
+  <p>We assumed \(U \sim N(0,\sigma^2 I)\) to derive the t and F distributions. A normal distribution is symmetric (skewness 0) and has kurtosis 3 (excess kurtosis \(b_2 - 3 = 0\)). Skewness and kurtosis are the standardised third and fourth moments.</p>
+  <figure>
+    <svg viewBox="0 0 540 160" role="img" aria-label="Three densities: a symmetric normal, a right-skewed one, and a leptokurtic one with a sharper peak and heavier tails">
+      <g transform="translate(0,0)"><line x1="20" y1="130" x2="170" y2="130" class="svg-stroke" stroke-width="1.2"/><path d="M25 129 C 60 129, 75 35, 95 35 S 130 129, 165 129" fill="none" class="svg-stroke" stroke-width="1.8"/><text x="40" y="150" class="svg-txt">Normal: skew 0, kurt 3</text></g>
+      <g transform="translate(185,0)"><line x1="20" y1="130" x2="170" y2="130" class="svg-stroke" stroke-width="1.2"/><path d="M25 129 C 40 129, 45 35, 65 35 C 90 35, 110 110, 165 129" fill="none" class="svg-gold" stroke-width="1.8"/><text x="45" y="150" class="svg-txt">Skewed: skew ≠ 0</text></g>
+      <g transform="translate(370,0)"><line x1="20" y1="130" x2="170" y2="130" class="svg-stroke" stroke-width="1.2"/><path d="M25 125 C 70 118, 85 20, 95 20 S 120 118, 165 125" fill="none" class="svg-acc" stroke-width="1.8"/><path d="M25 129 C 60 129, 75 50, 95 50 S 130 129, 165 129" fill="none" class="svg-muted" stroke-width="1" stroke-dasharray="4 3"/><text x="30" y="150" class="svg-txt">Leptokurtic: kurt &gt; 3</text></g>
+    </svg>
+    <figcaption>Departures from normality: asymmetry (skewness) and fat tails (kurtosis above 3).</figcaption>
+  </figure>
+
+  <div class="box key"><div class="lbl">Key result · Jarque–Bera test</div>
+    <p>\(H_0\): residuals are normally distributed. Using the sample skewness \(b_1\) and kurtosis \(b_2\) of the OLS residuals,</p>
+    \[ JB = T\left[\frac{b_1^2}{6} + \frac{(b_2 - 3)^2}{24}\right] \sim \chi^2(2). \]
+    <p>JB is distributed as a chi-squared with 2 degrees of freedom because it combines two restrictions: skewness = 0 and excess kurtosis = 0. Look at the p-value: if it is below \(\alpha\), reject normality.</p>
+  </div>
+  <div class="box ex"><div class="lbl">The four ingredients, and a worked example</div>
+    <ol class="steps">
+      <li><strong>Distribution:</strong> \(JB \sim \chi^2(2)\) under \(H_0\) (asymptotically).</li>
+      <li><strong>Hypotheses:</strong> \(H_0\): normality (\(b_1 = 0\) and \(b_2 - 3 = 0\)); \(H_1\): not normal.</li>
+      <li><strong>Statistic:</strong> \(JB = T[b_1^2/6 + (b_2-3)^2/24]\).</li>
+      <li><strong>Significance level:</strong> 5%, critical value \(\chi^2_{0.05}(2) = 5.99\).</li>
+    </ol>
+    <p>Residuals from \(T = 144\) monthly observations have \(b_1 = 0.45\) and \(b_2 = 4.2\): \(JB = 144\,[0.45^2/6 + 1.2^2/24]\) \({}= 144\,[0.03375 + 0.06]\) \({}= 13.5 > 5.99\), reject. Most of the statistic comes from the kurtosis term: the problem is fat tails, not asymmetry. The test is asymptotic: with small \(T\) it under-rejects, with very large \(T\) it rejects for tiny, economically irrelevant departures.</p>
+  </div>
+  <p>The <strong>Omnibus test</strong> (D'Agostino–Pearson \(K^2\)) printed by Python tests the same null with a different combination of skewness and kurtosis: each is first turned into a standard-normal \(z\)-score, \(K^2 = Z_1(b_1)^2 + Z_2(b_2)^2 \sim \chi^2(2)\). JB uses the asymptotic variances \(6/T\) and \(24/T\); \(K^2\) uses the exact finite-sample moments of \(b_1\) and \(b_2\) (D'Agostino 1970, Anscombe–Glynn 1983), so it behaves better in small samples. For the GPA regression \(Z_1 = -7.36\), \(Z_2 = 3.86\), \(K^2 = 54.17 + 14.91 = 69.09\): the Omnibus line of the output. Rule of thumb from class: you can say the residuals are normal if skew \(\approx 0\), kurtosis \(\approx 3\) and the p-values of Omnibus and JB are above 5%. For Longley: skew 0.42, kurtosis 2.43, Prob(JB) = 0.71, Prob(Omnibus) = 0.69: normality is not rejected.</p>
+  <div class="box key"><div class="lbl">Other tests of normality</div>
+    <div class="tw"><table>
+      <tr><th>Test</th><th>What it does</th><th>Python</th></tr>
+      <tr><td>Jarque–Bera</td><td>\(T[b_1^2/6 + (b_2-3)^2/24]\), \(\chi^2(2)\)</td><td><code>jarque_bera(resid)</code></td></tr>
+      <tr><td>Omnibus (D'Agostino–Pearson)</td><td>turns \(b_1\), \(b_2\) into normal \(z\)-scores and sums the squares, \(\chi^2(2)\)</td><td><code>omni_normtest(resid)</code></td></tr>
+      <tr><td>Shapiro–Wilk</td><td>correlation between ordered residuals and normal quantiles; most powerful for small and medium \(T\)</td><td><code>scipy.stats.shapiro(resid)</code></td></tr>
+      <tr><td>Kolmogorov–Smirnov / Lilliefors</td><td>largest distance between the empirical and the normal CDF</td><td><code>lilliefors(resid)</code></td></tr>
+      <tr><td>Anderson–Darling</td><td>weighted CDF distance, sensitive to the tails</td><td><code>normal_ad(resid)</code></td></tr>
+    </table></div>
+    <p>All share \(H_0\): normality; they differ in power against different alternatives. Always look as well: a histogram of the residuals against the normal density, and the <strong>QQ-plot</strong> (<code>sm.qqplot(resid, line='s')</code>): points off the line in the tails mean fat tails, a curved pattern means skewness.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In Python · reading the bottom block</div>
+    <p>GPA regression (Chapter 10, \(T = 4137\)):</p>
+<pre>
+Omnibus:                       69.086   Durbin-Watson:                   1.963
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):               75.593
+Skew:                          -0.285   Prob(JB):                     3.85e-17
+Kurtosis:                       3.336   Cond. No.                     8.30e+03
+shapiro(resid):  W = 0.9945, p = 2.05e-11
+</pre>
+    <p>Skew −0.29, kurtosis 3.34: mild departures, but with \(T = 4137\) \(JB = 75.6\) rejects decisively. The t-tests are still fine by the central limit theorem.</p>
+    <p>CEO salary on sales, levels (\(T = 209\)) and logs:</p>
+<pre>
+salary ~ sales      Skew:  7.076   Kurtosis: 63.384   JB = 33496.45   Prob(JB) = 0.00
+lsalary ~ lsales    Skew:  1.507   Kurtosis:  9.106   JB =   403.83   Prob(JB) = 2e-88
+</pre>
+    <p>Skewness 7.1 and kurtosis 63 in levels: a few enormous salaries dominate the residuals. Logs tame the problem (1.5 and 9.1) but do not remove it. Functional form (Chapter 9) and normality are linked: taking logs is often the first remedy.</p>
+  </div>
+  <div class="box key"><div class="lbl">What if normality is rejected?</div>
+    <ol>
+      <li><strong>Do nothing, if \(T\) is large.</strong> The central limit theorem makes t and F tests asymptotically valid; report that normality is rejected.</li>
+      <li><strong>Transform the dependent variable</strong> (logs): often removes skewness.</li>
+      <li><strong>Look for outliers.</strong> Often one or two extreme residuals cause the rejection; a dummy for the observation (e.g. \(D_{87M10} = 1\) in October 1987 for a monthly model of asset returns) effectively removes it. But a dummy needs a reason (a crash, a strike, a data error), not just a big residual.</li>
+      <li><strong>Robust inference:</strong> bootstrap standard errors, or methods that do not assume normality (quantile regression, MLE with Student-t errors, the route we take in GARCH).</li>
+    </ol>
+    <p>Do not delete observations because they are inconvenient. In finance the tails <em>are</em> the story.</p>
+  </div>
+```
+
+## Parameter stability: the Chow test {#ch11-s2}
+
+```{=html}
+  <p>So far we assumed the coefficients are constant over the whole sample. We can test this by splitting the sample into two sub-periods and comparing the residual sums of squares.</p>
+  <div class="box key"><div class="lbl">Key result · Chow test</div>
+    <ol class="steps">
+      <li>Estimate the regression over the whole period (RSS) and over the two sub-periods separately (\(\text{RSS}_1\), \(\text{RSS}_2\)): three regressions.</li>
+      <li>The whole-period regression is the restricted model; the two sub-period regressions together are the unrestricted model (they have \(2k\) parameters, \(k\) in each part).</li>
+      <li>Compute
+        \[ F = \frac{\big(\text{RSS} - (\text{RSS}_1 + \text{RSS}_2)\big)/k}{(\text{RSS}_1 + \text{RSS}_2)/(T - 2k)} \sim F(k,\; T-2k). \]
+        If it exceeds the critical value, reject \(H_0\) that the parameters are stable over time.</li>
+    </ol>
+  </div>
+  <div class="box ex"><div class="lbl">In class · the CAPM beta of Glaxo</div>
+    <p>Monthly returns 1981–1992, model \(R_t = \alpha + \beta R_{Mt} + u_t\) (\(k = 2\)).</p>
+    <div class="tw"><table>
+      <tr><th>Sample</th><th>Estimates</th><th>T</th><th>RSS</th></tr>
+      <tr><td>1981M1 – 1987M10</td><td>0.24 + 1.20 R<sub>M</sub></td><td class="num">82</td><td class="num">0.03555</td></tr>
+      <tr><td>1987M11 – 1992M12</td><td>0.68 + 1.53 R<sub>M</sub></td><td class="num">62</td><td class="num">0.00336</td></tr>
+      <tr><td>1981M1 – 1992M12</td><td>0.39 + 1.37 R<sub>M</sub></td><td class="num">144</td><td class="num">0.0434</td></tr>
+    </table></div>
+    \[ F = \frac{(0.0434 - 0.03555 - 0.00336)/2}{(0.03555 + 0.00336)/(144 - 4)} = \frac{0.002245}{0.000278} \approx 8.1 \;>\; F_{5\%}(2,140) = 3.06 . \]
+    <p>Reject \(H_0\): the coefficients are not the same in the two periods. Glaxo's beta changed after October 1987. (With the unrounded RSS the statistic is 7.698; the conclusion is the same.)</p>
+  </div>
+  <div class="box ex"><div class="lbl">In Python · a wage equation by gender</div>
+    <p>The same logic works for any split, not only in time: are the wage–education–experience coefficients the same for women and men? (<code>wage1</code>, \(T = 526\), \(k = 3\))</p>
+<pre>
+Whole sample  (T = 526):   wage = -3.39 + 0.644 educ + 0.070 exper     RSS = 5548.2
+Women        (T1 = 252):   wage = -1.57 + 0.476 educ + 0.018 exper     RSS1 = 1275.7
+Men          (T2 = 274):   wage = -4.16 + 0.725 educ + 0.113 exper     RSS2 = 3462.0
+
+F = [(5548.2 - 1275.7 - 3462.0)/3] / [4737.8/520] = 29.65
+F(3, 520) critical value at 5% = 2.62   p-value = 0.0000
+</pre>
+    <p>\(F = 29.7 \gg 2.62\): reject. The returns to education and experience differ by gender; a single pooled equation is mis-specified. Compare with the dummies of Chapter 10: the Chow test is the joint test that <em>all</em> coefficients, intercept and slopes, differ between the groups.</p>
+<pre><code>import statsmodels.formula.api as smf
+from scipy import stats
+
+def chow(formula, data, mask, k):
+    m_all = smf.ols(formula, data).fit()
+    m1 = smf.ols(formula, data[mask]).fit()
+    m2 = smf.ols(formula, data[~mask]).fit()
+    T = m_all.nobs
+    F = ((m_all.ssr - m1.ssr - m2.ssr) / k) / ((m1.ssr + m2.ssr) / (T - 2*k))
+    return F, 1 - stats.f.cdf(F, k, T - 2*k)
+
+chow('wage ~ educ + exper', wage1, wage1.female == 1, k=3)   # (29.65, 0.0)
+# time series, known break date:  mask = data.index &lt; '2008-09-01'</code></pre>
+    <p>When the break date is unknown, <code>statsmodels</code> offers <code>breaks_cusumolsresid</code> and recursive residuals.</p>
+  </div>
+  <p><strong>Predictive failure test.</strong> The Chow test needs enough observations in both sub-samples (\(T_1 \gg k\), \(T_2 \gg k\)). When one period is short, estimate on the long sub-period (\(T_1\) observations, \(\text{RSS}_1\)) and on the whole sample (RSS), then</p>
+  \[ F = \frac{(\text{RSS} - \text{RSS}_1)/T_2}{\text{RSS}_1/(T_1 - k)} \sim F(T_2,\; T_1 - k), \]
+  <p>where \(T_2\) is the number of observations we are trying to "predict". Also called the forecast (out-of-sample) Chow test: the formal version of "did the model break down after the crisis?".</p>
+  <div class="box key"><div class="lbl">If the parameters are not stable</div>
+    <ol>
+      <li><strong>Estimate on sub-samples</strong>, one regression per regime (or interact every regressor with a regime dummy: that is the unrestricted Chow model).</li>
+      <li><strong>Rolling windows:</strong> re-estimate on a moving window of fixed length (e.g. 60 months) and plot \(\hat\beta_t\) over time. The natural tool for a time-varying CAPM beta.</li>
+      <li><strong>Time-varying parameter models:</strong> state-space models with the Kalman filter, or Bayesian methods, let \(\beta_t\) evolve smoothly; later in the macroeconometrics toolbox.</li>
+    </ol>
+  </div>
+  <div class="box key"><div class="lbl">The diagnostic checklist</div>
+    <div class="tw"><table>
+      <tr><th>Question</th><th>\(H_0\)</th><th>Test</th><th>Python</th></tr>
+      <tr><td>Normal residuals?</td><td>skew = 0, kurt = 3</td><td>Jarque–Bera, Omnibus, Shapiro–Wilk, QQ-plot</td><td><code>summary()</code> bottom block, <code>jarque_bera</code>, <code>shapiro</code></td></tr>
+      <tr><td>Right functional form?</td><td>\(\gamma = 0\) on \(\hat y^k\)</td><td>Ramsey RESET (Ch. 9)</td><td><code>linear_reset</code></td></tr>
+      <tr><td>Collinear regressors?</td><td>–</td><td>VIF, condition number (Ch. 10)</td><td><code>variance_inflation_factor</code>, <code>Cond. No.</code></td></tr>
+      <tr><td>Stable coefficients?</td><td>\(\beta^{(1)} = \beta^{(2)}\)</td><td>Chow, predictive failure, rolling \(\hat\beta\)</td><td>three regressions, <code>chow()</code></td></tr>
+      <tr><td>Constant variance?</td><td>homoskedasticity</td><td>Breusch–Pagan, White (Ch. 12)</td><td><code>het_breuschpagan</code></td></tr>
+      <tr><td>Independent errors?</td><td>no autocorrelation</td><td>Durbin–Watson, Breusch–Godfrey (Ch. 13)</td><td><code>Durbin-Watson</code></td></tr>
+    </table></div>
+    <p>Order of business after any regression: read the coefficients, then the fit, then the bottom block (normality, Durbin–Watson, condition number). A good \(R^2\) with failed diagnostics is not a good model.</p>
+  </div>
+```
+
+## Quick quiz {#ch11-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="11"></div>
+```
+

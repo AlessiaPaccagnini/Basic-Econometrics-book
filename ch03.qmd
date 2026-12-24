@@ -1,0 +1,78 @@
+# The classical assumptions {#ch3}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 3 · Weeks 1–2</div>
+  <p class="lede">What we assume about the errors and the regressors before deriving anything.</p>
+  <div class="box goals" id="ch3-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="3-0"><span>list the classical assumptions and say in words what each one rules out</span></label></li>
+      <li><label><input type="checkbox" data-can="3-1"><span>read \(E(UU') = \sigma^2 I_T\): the diagonal is homoskedasticity, the zeros are no serial correlation</span></label></li>
+      <li><label><input type="checkbox" data-can="3-2"><span>say which assumptions are needed for unbiasedness, which for BLUE and which only for testing</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch3-s1">Assumption 1 · zero mean</a> → <a href="#ch3-s2">Assumption 2 · spherical errors</a> → <a href="#ch3-s3">Assumption 3 · non-stochastic regressors</a> → <a href="#ch3-s4">Assumption 4 · full rank</a> → <a href="#ch3-s5">Assumption 5 (weak) · normality</a> → <a href="#ch3-quiz">Quick quiz</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch3-gstat"></span></p>
+  </div>
+
+  <p>To derive the OLS estimator and establish its properties we make four <strong>strong</strong> assumptions. A fifth, <strong>weak</strong> assumption is needed only for inference (hypothesis testing).</p>
+```
+
+## Assumption 1 · zero mean {#ch3-s1}
+
+```{=html}
+  \[ E(U) = 0 . \]
+  <p>This implies \(E(U\mid X) = 0\): the errors are orthogonal to the regressors, \(U \perp X\), i.e. \(U\) and \(X\) are not correlated. As a consequence \(E(Y\mid X) = X\beta\): the regression line is the conditional mean of \(y\).</p>
+```
+
+## Assumption 2 · spherical errors {#ch3-s2}
+
+```{=html}
+  \[ E(UU') = \sigma^2 I_T =
+  \begin{pmatrix}\sigma^2 & 0 & \cdots & 0\\ 0 & \sigma^2 & & \vdots\\ \vdots & & \ddots & 0\\ 0 & \cdots & 0 & \sigma^2\end{pmatrix}. \]
+  <p>Recall that for a random variable \(z\), \(\operatorname{Var}(z) = E(z^2) - [E(z)]^2\). For the vector \(U\), \(\operatorname{Var}(U) = E(UU') - [E(U)][E(U)]'\), and since \(E(U) = 0\) by Assumption 1, \(\operatorname{Var}(U) = E(UU') = \sigma^2 I_T\). This \(T\times T\) matrix is the <strong>variance–covariance matrix</strong> of the errors and it says two things.</p>
+  <div class="box def"><div class="lbl">Definition · what the two parts of \(\sigma^2 I_T\) mean</div>
+    <ul>
+      <li><strong>Main diagonal</strong>: the same \(\sigma^2\) everywhere means the variance is constant. This is <strong>homoskedasticity</strong>. When the variance is not constant the errors are <strong>heteroskedastic</strong> (Chapter 12).</li>
+      <li><strong>Off the diagonal</strong>: zeros mean \(\operatorname{Cov}(u_s, u_t) = 0\) for \(s \ne t\): there is <strong>no serial correlation</strong> among the errors. When \(\operatorname{Cov}(u_s,u_t) \ne 0\) the errors are <strong>serially correlated</strong> (Chapter 13).</li>
+    </ul>
+  </div>
+```
+
+## Assumption 3 · non-stochastic regressors {#ch3-s3}
+
+```{=html}
+  <p>\(X\) is deterministic (non-stochastic): we can observe the explanatory variables exactly. In practice many financial regressors are measured, and therefore stochastic: uncertainty proxies, for instance, are stochastic regressors because they are estimated rather than observed. We keep the assumption for now.</p>
+```
+
+## Assumption 4 · full rank {#ch3-s4}
+
+```{=html}
+  <p>\(\operatorname{rank}(X) = K\). The columns of \(X\) are not correlated with each other, and no column is a linear combination of the others. If the rank is full the \(K\times K\) matrix \(X'X\) can be inverted. If the rank is not full we have a <strong>multicollinearity</strong> problem (Chapter 10).</p>
+```
+
+## Assumption 5 (weak) · normality {#ch3-s5}
+
+```{=html}
+  \[ U \overset{i.i.d.}{\sim} N(0, \sigma^2 I_T), \]
+  <p>where i.i.d. stands for independent and identically distributed. This assumption is used only for inference: it gives \(\hat\beta\) a distribution so that we can test hypotheses (Chapter 7). It is not needed to derive OLS or to show that OLS is BLUE.</p>
+
+  <div class="box key"><div class="lbl">Key result · the list</div>
+    <div class="tw"><table>
+      <tr><th>#</th><th>Assumption</th><th>Type</th><th>If it fails</th></tr>
+      <tr><td>1</td><td>\(E(U)=0\), hence \(E(U\mid X)=0\)</td><td>strong</td><td>biased OLS (Ch. 9)</td></tr>
+      <tr><td>2</td><td>\(E(UU')=\sigma^2 I_T\)</td><td>strong</td><td>heteroskedasticity (Ch. 12), serial correlation (Ch. 13)</td></tr>
+      <tr><td>3</td><td>\(X\) non-stochastic</td><td>strong</td><td>stochastic regressors</td></tr>
+      <tr><td>4</td><td>\(\operatorname{rank}(X)=K\)</td><td>strong</td><td>multicollinearity (Ch. 10)</td></tr>
+      <tr><td>5</td><td>\(U \sim N(0,\sigma^2 I_T)\)</td><td>weak</td><td>t and F tests unreliable in small samples (Ch. 11)</td></tr>
+    </table></div>
+  </div>
+```
+
+## Quick quiz {#ch3-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="3"></div>
+```
+

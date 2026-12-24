@@ -1,0 +1,214 @@
+# Forecasting with ARIMA and GARCH models {#ch24}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 24 · Forecasting</div>
+  <p class="lede">Forecasting is prediction, and an important test of the adequacy of a model. This chapter builds the forecasts: for the mean from AR, MA and ARMA models, for the variance from GARCH. The next two chapters ask whether they are any good.</p>
+  <div class="box goals" id="ch24-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="24-0"><span>define the optimal forecast under squared-error loss</span></label></li>
+      <li><label><input type="checkbox" data-can="24-1"><span>compute forecasts of AR(1), MA(1) and ARMA(1,1) models at several horizons</span></label></li>
+      <li><label><input type="checkbox" data-can="24-2"><span>compute a forecast error variance and a forecast interval</span></label></li>
+      <li><label><input type="checkbox" data-can="24-3"><span>distinguish direct from iterated forecasts</span></label></li>
+      <li><label><input type="checkbox" data-can="24-4"><span>use the random walk as a benchmark</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch24-s1">What is forecasting?</a> → <a href="#ch24-s2">In-sample versus out-of-sample</a> → <a href="#ch24-s3">Forecasting ARMA models</a> → <a href="#ch24-s4">Forecast uncertainty and forecast intervals</a> → <a href="#ch24-s6">Forecasting volatility with GARCH</a> → <a href="#ch24-s7">The random walk: the benchmark</a> → <a href="#ch24-ex">Exercises</a> → <a href="#ch24-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch24-s5">Direct versus indirect (iterated) forecasting</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch24-gstat"></span></p>
+  </div>
+```
+
+## What is forecasting? {#ch24-s1}
+
+```{=html}
+  <p>Examples: tomorrow's return on a share; the price of a house given its characteristics; the riskiness of a portfolio over the next year; the volatility of bond returns. Two main approaches: <strong>econometric (structural) forecasting</strong>, from a regression on explanatory variables, and <strong>time-series forecasting</strong>, from the past of the series itself. Predicting future outcomes matters for plans, investment decisions and economic policy; we make inference about the future from current and past data and a statistical model, and call the process econometric forecasting.</p>
+  <div class="box def"><div class="lbl">Point forecast and density forecast</div>
+    <p>The <strong>point forecast</strong> from model \(M\), at horizon \(h\), with information set \(\Omega_T\):</p>
+    \[ y^f_{T,h} = y_{T+h\mid T} = E(y_{T+h} \mid M, \Omega_T) . \]
+    <p>The <strong>density forecast</strong> \(p^f_{T,h}(u) = p_{T+h\mid T}(u)\) is the whole predictive distribution, with information on all its quantiles (<a href="ch25.html#ch25">Chapter 25</a>).</p>
+  </div>
+```
+
+## In-sample versus out-of-sample {#ch24-s2}
+
+```{=html}
+  <p>We expect the "forecast" of a model to be good in-sample: the parameters were chosen to fit those very observations. Say we have monthly FTSE returns for 120 months, 1990M1–1999M12. We could use all of them to build the model, or keep some back.</p>
+  <figure>
+    <svg viewBox="0 0 560 92" role="img" aria-label="Timeline from January 1990 to December 1999. The first nine years, to December 1998, are the in-sample estimation period; the last twelve months are the out-of-sample period.">
+      <rect x="20" y="22" width="420" height="26" rx="3" class="svg-fill-soft svg-acc" stroke-width="1.2"/>
+      <rect x="440" y="22" width="100" height="26" rx="3" class="svg-fill-gold svg-gold" stroke-width="1.2"/>
+      <text x="230" y="40" text-anchor="middle" class="svg-txt">In-sample estimation period</text>
+      <text x="490" y="40" text-anchor="middle" class="svg-txt">Out-of-sample</text>
+      <text x="20" y="68" class="svg-txtm">Jan 1990</text><text x="440" y="68" text-anchor="middle" class="svg-txtm">Dec 1998</text><text x="540" y="68" text-anchor="end" class="svg-txtm">Dec 1999</text>
+    </svg>
+    <figcaption>A <strong>pseudo-out-of-sample</strong> forecast: we pretend to know the data only until 1998:12, although we already have 1999. This lets us compare models in a "possible" forecasting exercise (<a href="ch26.html#ch26">Chapter 26</a>).</figcaption>
+  </figure>
+  <div class="box def"><div class="lbl">Terminology and notation</div>
+    <ul>
+      <li><strong>Predicted (fitted) values</strong> are in-sample; <strong>forecasts</strong> are out-of-sample, in the future.</li>
+      <li>\(Y_{T+1\mid T}\): the forecast of \(Y_{T+1}\) based on \(Y_T, Y_{T-1}, \dots\) using the population (true, unknown) coefficients. \(\hat Y_{T+1\mid T}\): the same using coefficients estimated with data through period \(T\). For an AR(1): \(Y_{T+1\mid T} = \beta_0 + \beta_1Y_T\) and \(\hat Y_{T+1\mid T} = \hat\beta_0 + \hat\beta_1Y_T\).</li>
+      <li><strong>Forecast error:</strong> \(Y_{T+1} - \hat Y_{T+1\mid T}\). A <em>residual</em> is in-sample; a forecast error is out-of-sample: the value of \(Y_{T+1}\) was not used to estimate the coefficients.</li>
+    </ul>
+  </div>
+  <div class="box key"><div class="lbl">The best predictor</div>
+    <p>The best predictor of \(Y_{T+h}\) given the information available at \(T\) (best in the sense of minimum mean squared error) is the conditional expectation:</p>
+    \[ Y_{T+h\mid T} = E[\,Y_{T+h} \mid I_T\,] . \]
+    <p>Everything below is this one rule applied to different models, using \(E(\varepsilon_{T+j} \mid I_T) = 0\) for every future shock \(j \ge 1\).</p>
+  </div>
+```
+
+## Forecasting ARMA models {#ch24-s3}
+
+```{=html}
+  <div class="box key"><div class="lbl">AR(1)</div>
+    <p>\(x_t = \phi_1x_{t-1} + \varepsilon_t\). Shift one period ahead, \(x_{T+1} = \phi_1x_T + \varepsilon_{T+1}\), and take expectations conditional on \(I_T = \{x_T, x_{T-1}, \dots\}\):</p>
+    \[ E(x_{T+1}\mid I_T) = \phi_1x_T, \qquad E(x_{T+2}\mid I_T) = \phi_1E(x_{T+1}\mid I_T) = \phi_1^2x_T, \qquad \dots \qquad E(x_{T+h}\mid I_T) = \phi_1^hx_T . \]
+    <p>With a constant, \(x_t = c + \phi_1x_{t-1} + \varepsilon_t\):</p>
+    \[ E(x_{T+h}\mid I_T) = c\,(1 + \phi_1 + \dots + \phi_1^{h-1}) + \phi_1^hx_T = \mu + \phi_1^h\,(x_T - \mu), \qquad \mu = \frac{c}{1-\phi_1} . \]
+    <p>As \(h \to \infty\) the forecast converges to the unconditional mean \(c/(1-\phi_1)\) if the process is stationary: the same mean reversion, at the same geometric rate, as the GARCH variance forecast of <a href="ch23.html#ch23">Chapter 23</a>.</p>
+  </div>
+  <div class="box key"><div class="lbl">MA(1)</div>
+    <p>\(x_t = \varepsilon_t + \theta\varepsilon_{t-1}\), so \(x_{T+1} = \varepsilon_{T+1} + \theta\varepsilon_T\) and</p>
+    \[ E(x_{T+1}\mid I_T) = \theta\,\varepsilon_T, \qquad E(x_{T+h}\mid I_T) = 0 \ \text{ for } h \ge 2 . \]
+    <p>\(\varepsilon_T\) is a realised shock: it is known at \(T\), but we do not observe it directly. Thanks to <strong>invertibility</strong> (<a href="ch18.html#ch18">Chapter 18</a>) it can be recovered from the past of the series, \(\varepsilon_T = \sum_{j=0}^{\infty}(-\theta)^jx_{T-j}\); in practice it is the last residual of the estimated model. Key insight: an MA(1) has one period of memory. Information at \(T\) helps to forecast \(T+1\) and nothing beyond; an MA(q) is forecastable for \(q\) periods.</p>
+  </div>
+  <div class="box key"><div class="lbl">ARMA(1,1)</div>
+    <p>\(x_t = \phi_1x_{t-1} + \varepsilon_t + \theta_1\varepsilon_{t-1}\). One step: \(x_{T+1\mid T} = \phi_1x_T + \theta_1\varepsilon_T\), with \(\varepsilon_T\) again obtained by invertibility:</p>
+    \[ \varepsilon_t = (1+\theta_1L)^{-1}(x_t - \phi_1x_{t-1}) = \sum_{j=0}^{\infty}(-\theta_1)^j(x_{t-j} - \phi_1x_{t-j-1}) . \]
+    <p>Two steps:</p>
+    \[ x_{T+2\mid T} = \phi_1x_{T+1\mid T} + \underbrace{E(\varepsilon_{T+2}\mid I_T)}_{0} + \theta_1\underbrace{E(\varepsilon_{T+1}\mid I_T)}_{0} = \phi_1\,x_{T+1\mid T} . \]
+    <p>From \(T+2\) onward the forecast is driven only by the AR part of the process. For an ARIMA model, forecast the differences and cumulate them back to the level.</p>
+  </div>
+```
+
+## Forecast uncertainty and forecast intervals {#ch24-s4}
+
+```{=html}
+  <p>A measure of uncertainty is needed to build forecast intervals and to know what accuracy to expect. Consider \(\hat Y_{T+1\mid T} = \hat\beta_0 + \hat\beta_1Y_T + \hat\beta_2X_T\). The forecast error is</p>
+  \[ Y_{T+1} - \hat Y_{T+1\mid T} = u_{T+1} - \left[(\hat\beta_0-\beta_0) + (\hat\beta_1-\beta_1)Y_T + (\hat\beta_2-\beta_2)X_T\right], \]
+  <p>with two components: the randomness of the model (the future shock \(u_{T+1}\)) and the randomness of the sample (parameter uncertainty, which shrinks as \(T\) grows).</p>
+  <div class="box def"><div class="lbl">How uncertainty grows with the horizon (ignoring parameter uncertainty)</div>
+    <p>For an AR(1) the \(h\)-step error is \(\varepsilon_{T+h} + \phi\varepsilon_{T+h-1} + \dots + \phi^{h-1}\varepsilon_{T+1}\), so</p>
+    \[ \operatorname{Var}(e_{T+h\mid T}) = \sigma^2\left(1 + \phi^2 + \dots + \phi^{2(h-1)}\right) \to \frac{\sigma^2}{1-\phi^2} = \operatorname{Var}(x_t) . \]
+    <p>Stationary process: the interval widens and then stabilises at the unconditional variance. Random walk (\(\phi = 1\)): \(\operatorname{Var}(e_{T+h\mid T}) = h\,\sigma^2\), the interval grows like \(\sqrt h\) without limit. A 95% interval under normality is forecast \(\pm 1.96\sqrt{\operatorname{Var}(e_{T+h\mid T})}\). With GARCH errors \(\sigma^2\) is replaced by the forecasts \(\sigma^2_{T+s\mid T}\): the interval is wide after a turbulent day and narrow after a calm one.</p>
+  </div>
+  <div class="box ex"><div class="lbl">Worked example · AR(1) forecasts by hand</div>
+    <p>\(y_t = 0.6 + 0.7\,y_{t-1} + \varepsilon_t\), \(\sigma^2 = 1\), last observation \(y_T = 4\). Unconditional mean \(0.6/0.3 = 2\).</p>
+    <div class="tw"><table>
+      <tr><th>\(h\)</th><th>forecast \(2 + 0.7^h\times2\)</th><th>error variance</th><th>std. error</th><th>95% interval</th></tr>
+      <tr><td class="num">1</td><td class="num">3.400</td><td class="num">1</td><td class="num">1.000</td><td class="num">[1.44, 5.36]</td></tr>
+      <tr><td class="num">2</td><td class="num">2.980</td><td class="num">1.49</td><td class="num">1.221</td><td class="num">[0.59, 5.37]</td></tr>
+      <tr><td class="num">3</td><td class="num">2.686</td><td class="num">1.7301</td><td class="num">1.315</td><td class="num">[0.11, 5.26]</td></tr>
+      <tr><td class="num">∞</td><td class="num">2.000</td><td class="num">1.9608</td><td class="num">1.400</td><td class="num">[−0.74, 4.74]</td></tr>
+    </table></div>
+    <p>The point forecast decays to the mean at rate 0.7; the standard error rises from \(\sigma\) to the unconditional standard deviation \(1/\sqrt{1-0.49} = 1.40\). Far enough ahead the model knows nothing more than the long-run distribution.</p>
+  </div>
+```
+
+## Direct versus indirect (iterated) forecasting {#ch24-s5}
+
+```{=html}
+  <p>Two ways to produce a forecast for \(h > 1\).</p>
+  <div class="box def"><div class="lbl">Indirect (iterated)</div>
+    <p>Estimate the one-step model and iterate it forward (the chain rule of forecasting). For \(y_t = c + \phi y_{t-1} + \varepsilon_t\):</p>
+    \[ \hat y_{T+1\mid T} = \hat c + \hat\phi y_T, \qquad \hat y_{T+2\mid T} = \hat c + \hat\phi\,\hat y_{T+1\mid T}, \qquad \hat y_{T+h\mid T} = \hat c\,\frac{1-\hat\phi^h}{1-\hat\phi} + \hat\phi^hy_T . \]
+    <p>Uses all the dynamic structure of the model; efficient under correct specification.</p>
+  </div>
+  <div class="box def"><div class="lbl">Direct</div>
+    <p>Estimate a separate regression for each horizon, with \(y_{t+h}\) on the left:</p>
+    \[ y_{t+h} = c^{(h)} + \phi^{(h)}y_t + \varepsilon^{(h)}_{t+h}, \qquad \hat y^{\,direct}_{T+h\mid T} = \hat c^{(h)} + \hat\phi^{(h)}y_T . \]
+    <p>For \(h = 1\) regress \(y_{t+1}\) on \(y_t\); for \(h = 4\) regress \(y_{t+4}\) on \(y_t\): a different regression with different parameters. With more lags, \(y_{t+h} = c^{(h)} + \phi_1^{(h)}y_t + \dots + \phi_p^{(h)}y_{t-p+1} + \varepsilon^{(h)}_{t+h}\). Three things to remember: the error \(\varepsilon^{(h)}_{t+h}\) is an MA(\(h-1\)) because the observations overlap, so use HAC (Newey–West) standard errors (<a href="ch13.html#ch13">Chapter 13</a>); different lag lengths can be used at different horizons; and the direct regression is the forecasting twin of the <strong>local projection</strong> (Jordà, 2005) used for impulse responses, \(y_{t+h} = \alpha^{(h)} + \beta^{(h)}x_t + \gamma^{(h)}z_t + \varepsilon^{(h)}_{t+h}\).</p>
+  </div>
+  <div class="tw"><table>
+    <tr><th></th><th>Indirect (iterated)</th><th>Direct</th></tr>
+    <tr><td>Model estimation</td><td>one model for all \(h\)</td><td>a separate model per \(h\)</td></tr>
+    <tr><td>Efficiency</td><td>higher if correctly specified</td><td>lower (more parameters)</td></tr>
+    <tr><td>Robustness</td><td>sensitive to misspecification</td><td>robust to misspecification</td></tr>
+    <tr><td>Bias</td><td>can accumulate over \(h\)</td><td>directly estimated</td></tr>
+    <tr><td>Standard errors</td><td>standard</td><td>HAC required</td></tr>
+  </table></div>
+  <p>Practical guidance: short horizons or a well-specified model → indirect; long horizons or an uncertain specification → direct. If the AR(1) is the true model, \(\phi^{(h)} = \phi^h\) and the two coincide in large samples.</p>
+```
+
+## Forecasting volatility with GARCH {#ch24-s6}
+
+```{=html}
+  <p>From <a href="ch23.html#ch23">Chapter 23</a>, for \(\sigma_t^2 = \omega + \alpha\varepsilon_{t-1}^2 + \beta\sigma_{t-1}^2\):</p>
+  \[ \sigma^2_{T+1\mid T} = \omega + \alpha\varepsilon_T^2 + \beta\sigma_T^2, \qquad \sigma^2_{T+h\mid T} = \omega\sum_{i=0}^{h-2}(\alpha+\beta)^i + (\alpha+\beta)^{h-1}\sigma^2_{T+1\mid T} = \bar\sigma^2 + (\alpha+\beta)^{h-1}\left(\sigma^2_{T+1\mid T} - \bar\sigma^2\right) . \]
+  <p>Mean reversion: \(\sigma^2_{T+h\mid T} \to \bar\sigma^2 = \omega/(1-\alpha-\beta)\). The one-step variance forecast is known exactly at \(T\); this is an iterated forecast of the variance. An ARMA–GARCH model therefore gives the same <em>point</em> forecast of the mean as the ARMA (up to the change in the estimated coefficients) but a different, time-varying <em>interval</em>.</p>
+```
+
+## The random walk: the benchmark {#ch24-s7}
+
+```{=html}
+  <div class="box key"><div class="lbl">The model and its forecast</div>
+    \[ y_t = y_{t-1} + \varepsilon_t,\quad \varepsilon_t \sim WN(0,\sigma^2) \qquad\Longrightarrow\qquad \hat y_{T+h\mid T} = y_T \ \text{ for all } h . \]
+    <p>The best prediction of tomorrow is today's value: "no change". The uncertainty around it grows with the horizon, \(h\sigma^2\).</p>
+    <p>Why it is the benchmark: it is the simplest possible forecast, and it is surprisingly hard to beat for many financial series. Meese and Rogoff (1983) showed that a random walk beats structural exchange-rate models out of sample. The principle: <em>a model that cannot beat the random walk is not worth using</em>.</p>
+    <div class="tw"><table>
+      <tr><th>The random walk often wins for</th><th>You can beat it when</th></tr>
+      <tr><td>stock prices</td><td>the series is mean-reverting</td></tr>
+      <tr><td>exchange rates</td><td>there is strong seasonality</td></tr>
+      <tr><td>commodity prices</td><td>leading indicators are available</td></tr>
+    </table></div>
+    <p>Other common benchmarks: an AR(1) and the historical mean. For volatility: the constant variance and the EWMA of <a href="ch22.html#ch22">Chapter 22</a>.</p>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · ARIMA versus ARIMA-GARCH (simulated price series, 20 forecasts)</div>
+    <p>ARIMA(1,1,1): \((1-\phi_1L)(1-L)y_t = (1+\theta_1L)\varepsilon_t\), constant variance. ARIMA(1,1,1)-GARCH(1,1): the same mean with \(\sigma_t^2 = \omega + \alpha\varepsilon_{t-1}^2 + \beta\sigma_{t-1}^2\).</p>
+    <div class="tw"><table>
+      <tr><th></th><th>RMSE</th><th>MAE</th><th>MAPE (%)</th><th>AIC</th><th>BIC</th></tr>
+      <tr><td>ARIMA</td><td class="num">0.561</td><td class="num">0.507</td><td class="num">0.85</td><td class="num">246.5</td><td class="num">261.1</td></tr>
+      <tr><td>ARIMA-GARCH</td><td class="num"><span class="mark">0.345</span></td><td class="num"><span class="mark">0.308</span></td><td class="num"><span class="mark">0.65</span></td><td class="num"><span class="mark">232.7</span></td><td class="num"><span class="mark">251.0</span></td></tr>
+    </table></div>
+    <p>Lower is better on every measure. The two point forecasts are close to each other; what differs most on the chart shown in class is the band around them: wider and growing for the ARIMA, narrower for the ARIMA-GARCH, whose interval uses the conditional variance at the forecast origin instead of the average variance of the whole sample. The better fit (AIC, BIC) comes from modelling the volatility clustering; the three accuracy measures are defined in the next chapter.</p>
+  </div>
+
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>from statsmodels.tsa.arima.model import ARIMA
+fit = ARIMA(y[:R], order=(1,0,0)).fit()                 # estimate on the first R observations
+fc  = fit.get_forecast(steps=8)
+fc.predicted_mean, fc.se_mean, fc.conf_int(alpha=0.05)  # iterated forecasts, standard errors, 95% intervals
+
+import statsmodels.api as sm                             # direct forecast for horizon h
+h = 4
+d = sm.OLS(y[h:], sm.add_constant(y[:-h])).fit(cov_type='HAC', cov_kwds={'maxlags': h-1})
+d.params[0] + d.params[1]*y[-1]
+
+from arch import arch_model                              # AR(1)-GARCH(1,1): mean and variance forecasts
+g = arch_model(r, mean='AR', lags=1, vol='GARCH', p=1, q=1).fit(disp='off')
+f = g.forecast(horizon=10); f.mean.iloc[-1], f.variance.iloc[-1]</code></pre>
+  </div>
+```
+
+## Exercises {#ch24-ex}
+
+```{=html}
+  <div class="box hw"><div class="lbl">Exercises</div>
+    <ol>
+      <li>\(y_t = 1 + 0.5y_{t-1} + \varepsilon_t\), \(\sigma^2 = 4\), \(y_T = 6\). Compute the forecasts for \(h = 1, 2, 3\) and \(h \to \infty\), and the 95% interval for \(h = 2\).</li>
+      <li>\(x_t = \varepsilon_t + 0.6\varepsilon_{t-1}\) and the last residual is \(\hat\varepsilon_T = -1.5\). Forecast \(x_{T+1}\) and \(x_{T+2}\). What is the forecast error variance at each horizon if \(\sigma^2 = 1\)?</li>
+      <li>ARMA(1,1) with \(\phi_1 = 0.8\), \(\theta_1 = 0.4\), \(x_T = 2\), \(\hat\varepsilon_T = 0.5\). Forecast \(x_{T+1}\), \(x_{T+2}\), \(x_{T+3}\).</li>
+      <li>A price follows a random walk with \(\sigma = 2\) and today is at 100. Give the point forecast and the 95% interval for 1, 4 and 25 days ahead.</li>
+      <li>An AR(1) estimated on monthly data has \(\hat\phi = 0.9\). A direct regression of \(y_{t+6}\) on \(y_t\) gives \(\hat\phi^{(6)} = 0.35\). What would the iterated model imply, and what does the difference suggest?</li>
+      <li>Explain the difference between a residual and a forecast error, and why an in-sample \(R^2\) is not a measure of forecasting ability.</li>
+    </ol>
+    <details><summary>Solutions</summary>
+      <p><strong>1.</strong> Mean \(1/0.5 = 2\). Forecasts \(2 + 0.5^h\times4\): 4.0, 3.0, 2.5, → 2. Variance at \(h = 2\): \(4(1 + 0.25) = 5\), standard error 2.236; interval \(3.0 \pm 4.38 = [-1.38, 7.38]\).</p>
+      <p><strong>2.</strong> \(x_{T+1\mid T} = 0.6\times(-1.5) = -0.9\); \(x_{T+2\mid T} = 0\). Error variances: \(\sigma^2 = 1\) at \(h = 1\); \((1 + 0.36)\sigma^2 = 1.36\) at \(h \ge 2\), the unconditional variance.</p>
+      <p><strong>3.</strong> \(x_{T+1\mid T} = 0.8\times2 + 0.4\times0.5\) \({}= 1.8\); \(x_{T+2\mid T} = 0.8\times1.8 = 1.44\); \(x_{T+3\mid T} = 1.152\).</p>
+      <p><strong>4.</strong> Point forecast 100 at every horizon. Standard errors \(2\sqrt h\): 2, 4, 10. Intervals: [96.1, 103.9], [92.2, 107.8], [80.4, 119.6].</p>
+      <p><strong>5.</strong> Iterated: \(0.9^6 = 0.53\). The direct estimate 0.35 is much lower: the series is less persistent at six months than an AR(1) extrapolated from one-month dynamics implies, a sign that the AR(1) is misspecified (more lags, or a different process). At long horizons the direct forecast is the safer one.</p>
+      <p><strong>6.</strong> A residual uses coefficients estimated with that same observation; a forecast error does not. In-sample fit can always be improved by adding parameters (overfitting: the model captures noise, not signal), which typically makes out-of-sample forecasts worse.</p>
+    </details>
+  </div>
+```
+
+## Quick quiz {#ch24-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="24"></div>
+```
+

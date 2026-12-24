@@ -1,0 +1,208 @@
+# Heteroskedasticity {#ch12}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 12 · Week 4</div>
+  <p class="lede">When the variance of the error is not constant: how to detect it and what to do.</p>
+  <div class="box goals" id="ch12-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="12-0"><span>define heteroskedasticity and state its consequences for OLS</span></label></li>
+      <li><label><input type="checkbox" data-can="12-1"><span>run the Breusch–Pagan, White and Goldfeld–Quandt tests from an auxiliary regression and choose among them</span></label></li>
+      <li><label><input type="checkbox" data-can="12-2"><span>recognise which test an output belongs to</span></label></li>
+      <li><label><input type="checkbox" data-can="12-3"><span>choose between robust standard errors and WLS</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch12-s2">Why worry</a> → <a href="#ch12-s3">Detection</a> → <a href="#ch12-s4">Remedies</a> → <a href="#ch12-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch12-s1">Before the two problems: what \(\Omega \ne I\) does to OLS</a> → GLS in matrix form</p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch12-gstat"></span></p>
+  </div>
+
+  <div class="box def"><div class="lbl">Definition</div>
+    <p>Homoskedasticity means that, conditional on the regressors, the variance of the error is constant: \(\operatorname{Var}(u \mid x) = \sigma^2\). If the variance of \(u\) differs for different values of the \(x\)s the errors are <strong>heteroskedastic</strong>. Example: in a regression of returns to education, unobserved ability may vary more among people with more education.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 420 190" role="img" aria-label="A regression line with scatter that widens as x increases, showing increasing error variance">
+      <line x1="40" y1="160" x2="400" y2="160" class="svg-stroke" stroke-width="1.2"/><line x1="40" y1="160" x2="40" y2="20" class="svg-stroke" stroke-width="1.2"/>
+      <line x1="50" y1="140" x2="390" y2="60" class="svg-acc" stroke-width="2"/>
+      <g class="svg-gold-f"><circle cx="70" cy="134" r="3"/><circle cx="90" cy="132" r="3"/><circle cx="110" cy="124" r="3"/><circle cx="140" cy="122" r="3"/><circle cx="160" cy="108" r="3"/><circle cx="190" cy="122" r="3"/><circle cx="210" cy="90" r="3"/><circle cx="240" cy="118" r="3"/><circle cx="260" cy="76" r="3"/><circle cx="290" cy="112" r="3"/><circle cx="310" cy="55" r="3"/><circle cx="340" cy="105" r="3"/><circle cx="360" cy="40" r="3"/><circle cx="380" cy="92" r="3"/></g>
+      <text x="380" y="178" class="svg-txt">x</text><text x="24" y="28" class="svg-txt">y</text>
+      <text x="250" y="150" class="svg-txtm">variance grows with x</text>
+    </svg>
+    <figcaption>Heteroskedastic errors: the spread around the regression line changes with \(x\).</figcaption>
+  </figure>
+```
+
+## Before the two problems: what $\Omega \ne I$ does to OLS {#ch12-s1}
+
+```{=html}
+  <p>Heteroskedasticity (this chapter) and serial correlation (Chapter 13) are the two ways in which the assumption \(E(uu') = \sigma^2 I\) can fail. It pays to see once, in matrix form, what happens to OLS in either case.</p>
+  <div class="box key"><div class="lbl">Key result · non-spherical errors</div>
+    <p>Let \(\operatorname{Var}(u) = \sigma^2\Omega\) with \(\Omega \ne I\), symmetric and positive definite; e.g. \(\Omega = \begin{pmatrix}1&4&5\\4&2&6\\5&6&3\end{pmatrix}\). Unequal entries on the diagonal: heteroskedasticity. Non-zero entries off the diagonal: serial correlation.</p>
+    <p><strong>1. Unbiasedness still holds.</strong> \(\hat\beta_{OLS} = (X'X)^{-1}X'y = \beta + (X'X)^{-1}X'u\), so \(E(\hat\beta_{OLS}) = \beta + (X'X)^{-1}X'E(u) = \beta\). Only \(E(u) = 0\) is used; the second moments never enter. OLS is also still consistent.</p>
+    <p><strong>2. The variance changes, and efficiency is lost.</strong></p>
+    \[ \operatorname{Var}(\hat\beta_{OLS}) = E\big[(X'X)^{-1}X'\,uu'\,X(X'X)^{-1}\big] = \sigma^2 (X'X)^{-1}X'\Omega X(X'X)^{-1} \;\ne\; \sigma^2(X'X)^{-1} . \]
+    <p>So (i) the formula the software uses by default, \(\hat\sigma^2(X'X)^{-1}\), is wrong: standard errors, t, F and confidence intervals are invalid; (ii) \(\operatorname{Var}(\hat\beta_{OLS})\) is larger than the variance of the best estimator: OLS is inefficient, no longer BLUE.</p>
+    <p><strong>Two ways out.</strong> (a) Keep \(\hat\beta_{OLS}\) and estimate the correct variance directly: <em>robust standard errors</em> (White for heteroskedasticity, Newey–West for both). This does not solve the problem, it only alleviates it: inference is fixed, efficiency is not. (b) A new estimator, <em>generalised least squares</em>, that is BLUE again.</p>
+  </div>
+  <div class="box key"><div class="lbl">GLS through the transformation matrix \(L\)</div>
+    <p>Choose a \(T \times T\) matrix \(L\) with the two properties</p>
+    \[ \text{(1)}\; L\,\Omega\,L' = I_T \qquad\qquad \text{(2)}\; L'L = \Omega^{-1} \]
+    <p>and pre-multiply the model: \(Ly = LX\beta + Lu\), i.e. \(y^* = X^*\beta + u^*\), the <em>transformed model</em>. Its errors are well behaved: \(E(u^*) = L\,E(u) = 0\) and \(\operatorname{Var}(u^*) = E(Luu'L') = \sigma^2 L\Omega L' = \sigma^2 I_T\). The classical assumptions hold again, so (<strong>Aitken's theorem</strong>, 1935: GLS is BLUE for any known \(\Omega\), see Chapter 0) OLS on the transformed model is BLUE:</p>
+    \[ \hat\beta_{GLS} = (X^{*\prime}X^*)^{-1}X^{*\prime}y^* = (X'L'LX)^{-1}X'L'Ly = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y, \qquad \operatorname{Var}(\hat\beta_{GLS}) = \sigma^2(X'\Omega^{-1}X)^{-1}. \]
+    <p>With \(\Omega = I\), \(L = I\) and GLS is OLS. In practice \(\Omega\) must be estimated: \(\hat\beta_{FGLS} = (X'\hat\Omega^{-1}X)^{-1}X'\hat\Omega^{-1}y\), <em>feasible</em> GLS. Each problem suggests its own \(\hat\Omega\): for heteroskedasticity \(L = \operatorname{diag}(1/\sigma_i)\), which is weighted least squares (below); for AR(1) errors \(L\) is the quasi-differencing transformation (Chapter 13).</p>
+  </div>
+```
+
+## Why worry {#ch12-s2}
+
+```{=html}
+  <ul>
+    <li>OLS is still <strong>unbiased and consistent</strong>: \(E(\hat\beta_{OLS} \mid X) = \beta\). Unbiasedness uses only \(E(u \mid X) = 0\) (the general result above).</li>
+    <li>The usual formula for the variance is <strong>wrong</strong>: \(\operatorname{Var}(\hat\beta_{OLS}) \ne \sigma^2(X'X)^{-1}\); the true variance is \((X'X)^{-1}X'\Omega X(X'X)^{-1}\) with \(\Omega = \operatorname{diag}(\sigma_i^2)\). So the standard errors, t and F statistics and confidence intervals are invalid.</li>
+    <li>OLS is no longer efficient (not BLUE): there are other linear unbiased estimators with smaller variance (GLS, below).</li>
+  </ul>
+```
+
+## Detection {#ch12-s3}
+
+```{=html}
+  <p>First look at plots of the residuals against the fitted values or the regressors. Then test. All the tests have \(H_0\): homoskedasticity, \(\operatorname{Var}(u \mid x_1,\dots,x_k) = \sigma^2\), equivalently \(E(u^2 \mid x) = \sigma^2\).</p>
+
+  <div class="box key"><div class="lbl">Breusch–Pagan test</div>
+    <p>We do not observe \(u\) but can estimate it with the residuals. Run the <strong>auxiliary regression</strong> of the squared residuals on the regressors,</p>
+    \[ \hat u_t^2 = \delta_0 + \delta_1 x_{1t} + \dots + \delta_k x_{kt} + v_t, \]
+    <p>and test \(H_0: \delta_1 = \dots = \delta_k = 0\). Two equivalent statistics from the auxiliary \(R^2_{aux}\):</p>
+    \[ F = \frac{R^2_{aux}/k}{(1 - R^2_{aux})/(T-k-1)} \sim F(k,\, T-k-1), \qquad LM = T \cdot R^2_{aux} \sim \chi^2(k). \]
+    <p>Reject \(H_0\) (heteroskedasticity present) if the p-value is below \(\alpha\).</p>
+  </div>
+  <div class="box ex"><div class="lbl">In class · income on education and experience, \(T = 20\)</div>
+    <p>Main regression: \(\text{income} = -7.10 + 1.93\,\text{educ} + 0.65\,\text{jobexp}\), \(R^2 = 0.845\). Auxiliary regression of \(\hat u^2\) on educ and jobexp: \(R^2_{aux} = 0.336\). Then \(LM = 20 \times 0.336 = 6.72\) with p-value \(0.035\) from \(\chi^2(2)\): reject homoskedasticity at 5%.</p>
+  </div>
+
+  <div class="box key"><div class="lbl">White test</div>
+    <p>Breusch–Pagan detects linear forms of heteroskedasticity. White allows for non-linear forms by adding to the auxiliary regression the <strong>squares and cross-products</strong> of all regressors (\(p\) slopes in total), then compares \(T R^2_{aux}\) with \(\chi^2(p)\). It is the most general test, but it burns degrees of freedom quickly, so it is appropriate only for large samples. In the class example White gives \(\chi^2(5) = 8.98\), p-value 0.11: not rejected (with only 20 observations the test has little power).</p>
+  </div>
+
+  <div class="box key"><div class="lbl">Goldfeld–Quandt test</div>
+    <p>Compares the error variance across <strong>discrete subgroups</strong> (e.g. men and women) rather than assuming a smoothly changing variance. Split the data into two groups, run the regression in each and take the ratio of the residual variances, with the larger one in the numerator:</p>
+    \[ G = \frac{\text{RSS}_1/(T_1 - k)}{\text{RSS}_2/(T_2 - k)} \sim F(T_1 - k,\; T_2 - k), \]
+    <p>where \(k\) here counts the regressors plus the constant. Example: log income on educ, exper, exper² for men (\(T = 274\), RSS = 47.35) and women (\(T = 252\), RSS = 38.38). \(G = (47.35/270)/(38.38/248)\) \({}= 1.13 < 1.23 = F_{5\%}(270,248)\): we cannot reject equal variances.</p>
+    <p>When the suspect is a continuous variable: order the observations by it, drop the middle third so the two groups are well separated, run the regression on the lowest and highest thirds and put the larger RSS in the numerator.</p>
+  </div>
+  <div class="box key"><div class="lbl">The three steps, as done in class</div>
+    <p><strong>Breusch–Pagan.</strong> <em>1st step:</em> estimate \(y_t = \beta_1 + \beta_2 x_{2t} + \beta_3 x_{3t} + u_t\) and create the residuals \(\hat u_t\). <em>2nd step:</em> the auxiliary regression is built from the squared residuals regressed on the \(x\)s, to check for proportional heteroskedasticity: \(\hat u_t^2 = \gamma_1 + \gamma_2 x_{2t} + \gamma_3 x_{3t} + v_t\), with \(H_0: \gamma_2 = \gamma_3 = 0\) (homoskedasticity, \(\sigma_i^2 = \sigma^2\)) against \(H_1\): at least one \(\gamma_j \ne 0\). <em>3rd step:</em> we could use the F-statistic of the auxiliary regression; since the sample is large (\(T > 30\)) we approximate it by the Lagrange multiplier statistic \(LM = T R^2_{aux} \sim \chi^2(m)\), \(m\) = number of restrictions.</p>
+    <p><strong>White.</strong> More general and flexible: the auxiliary regression also includes the squared values of the \(x\)s and the interaction terms, so it checks for non-linearities: \(\hat u_t^2 = \gamma_1\) \({}+ \gamma_2 x_{2t}\) \({}+ \gamma_3 x_{3t}\) \({}+ \gamma_4 x_{2t}^2\) \({}+ \gamma_5 x_{3t}^2\) \({}+ \gamma_6 x_{2t}x_{3t}\) \({}+ v_t\) (powers and cross-products), \(H_0: \gamma_2 = \dots = \gamma_6 = 0\), and we still use \(LM = T R^2_{aux} \sim \chi^2(m)\), now with \(m = 5\).</p>
+    <p><strong>Goldfeld–Quandt.</strong> Built for <em>partitioned</em> heteroskedasticity (two sub-samples with different variances, e.g. EU bonds vs South-American bonds), whereas Breusch–Pagan and White look for <em>proportional</em> heteroskedasticity, where \(\sigma_i^2\) depends on an \(x_i\).</p>
+  </div>
+  <div class="box hw"><div class="lbl">Exam-style question · which test is this?</div>
+    <p><em>Which test has been implemented below? Explain the null hypothesis, describe the auxiliary regression, and comment on the results.</em></p>
+<pre>
+Test Statistic (LM): 18.542   p-value: 0.0023   F-statistic: 3.124   Prob(F): 0.0156
+Auxiliary Regression Output, Dependent Variable: residual_squared
+                      coef    std err      t    P>|t|
+const               2450.2     1205.3  2.033   0.045
+sqft                12.450      5.230  2.380   0.019
+sqft_squared         0.003      0.001  2.156   0.033
+bedrooms          -150.300     85.670 -1.754   0.082
+bedrooms_squared    15.890      8.450  1.880   0.063
+sqft*bedrooms       -0.850      0.420 -2.024   0.045
+R-squared: 0.186    Observations: 120
+</pre>
+    <details><summary>Model answer</summary>
+      <p><strong>White test</strong>: the auxiliary regression contains squares and a cross-product. \(H_0\): homoskedasticity, \(\gamma_2 = \dots = \gamma_6 = 0\) vs \(H_1\): at least one \(\gamma_j \ne 0\). Auxiliary regression: \(\hat u_t^2 = \gamma_1\) \({}+ \gamma_2\,\text{sqft}\) \({}+ \gamma_3\,\text{sqft}^2\) \({}+ \gamma_4\,\text{bedrooms}\) \({}+ \gamma_5\,\text{bedrooms}^2\) \({}+ \gamma_6\,\text{sqft}\cdot\text{bedrooms}\) \({}+ v_t\). \(LM = T R^2_{aux} = 120 \times 0.186 = 22.3 \sim \chi^2(5)\) (the printed 18.5 is a finite-sample variant; same conclusion); p-value \(= 0.0023 <\) any \(\alpha\), hence we reject \(H_0\): the residuals are heteroskedastic, with the variance rising in size (sqft, sqft²) and falling in the interaction.</p>
+    </details>
+  </div>
+  <div class="box ex"><div class="lbl">In Python · Breusch–Pagan and White on a monthly regression, 1980M01–2026M12 (\(T = 564\))</div>
+    <p>\(y_t\) on two monthly series \(x_t\) and \(z_t\): \(\hat y = 2.24 + 0.63\,x_t - 0.45\,z_t\), \(R^2 = 0.08\).</p>
+<pre>
+from statsmodels.stats.diagnostic import het_breuschpagan, het_white
+lm, lm_p, f, f_p = het_breuschpagan(m.resid, m.model.exog)
+lm, lm_p, f, f_p = het_white(m.resid, m.model.exog)
+
+Breusch-Pagan   LM = T*R2_aux = 564 * 0.00195 = 1.101   Prob. Chi-Square(2) = 0.577
+                F-statistic = 0.549                    Prob. F(2, 561)     = 0.578
+Auxiliary regression  resid**2 ~ xt + zt:
+                 coef    std err          t      P>|t|
+Intercept      8.9685      0.497     18.053      0.000
+xt             0.3701      0.401      0.924      0.356
+zt            -0.2583      0.468     -0.552      0.581
+
+White           LM = 1.976   Prob. Chi-Square(5) = 0.853      (xt, zt, xt**2, zt**2, xt*zt)
+                F-statistic = 0.392   Prob. F(5, 558) = 0.854
+</pre>
+    <p>Neither test rejects: no evidence that the error variance depends on \(x_t\) or \(z_t\), linearly or otherwise. The same regression fails badly on serial correlation (DW = 0.11, Chapter 13): the two problems are separate, and so are the tests.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In class · four simulated Goldfeld–Quandt cases</div>
+    <div class="tw"><table>
+      <tr><th>DGP</th><th>RSS low / high</th><th>GQ F</th><th>p-value</th><th>Conclusion</th></tr>
+      <tr><td>1. \(y = 2 + 3X + \varepsilon\), \(\varepsilon \sim N(0, 1 + 0.5X)\), \(n = 100\)</td><td class="num">121.95 / 762.07</td><td class="num">6.25 (38, 38)</td><td class="num">0.000</td><td>reject: heteroskedastic</td></tr>
+      <tr><td>2. same, \(\varepsilon \sim N(0, 2)\)</td><td class="num">136.29 / 233.12</td><td class="num">1.71 (38, 38)</td><td class="num">0.102</td><td>do not reject</td></tr>
+      <tr><td>3. two regressors, variance in \(X_1\), ordered by \(X_1\)</td><td class="num">121.87 / 746.06</td><td class="num">6.12 (37, 37)</td><td class="num">0.000</td><td>reject</td></tr>
+      <tr><td>4. step: \(\sigma^2 = 0.5\) if \(X < 5\), \(2.5\) if \(X \ge 5\), \(n = 80\)</td><td class="num">6.97 / 174.49</td><td class="num">25.02</td><td class="num">0.000</td><td>reject (true ratio 25)</td></tr>
+    </table></div>
+    <p>In case 4 the White test gives \(LM = 9.34\), p = 0.40: it does not detect the step, because a jump in the variance is not well approximated by a polynomial in \(X\). Goldfeld–Quandt, built for a partitioned variance, finds it immediately. Different tests have power against different alternatives.</p>
+  </div>
+  <div class="box key"><div class="lbl">Comparing the three tests</div>
+    <div class="tw"><table>
+      <tr><th></th><th>Breusch–Pagan</th><th>White</th><th>Goldfeld–Quandt</th></tr>
+      <tr><td>Form of heteroskedasticity</td><td>proportional, linear in the \(x\)s</td><td>proportional, any smooth form</td><td>partitioned (two groups)</td></tr>
+      <tr><td>Assumptions</td><td>linear form</td><td>none</td><td>an ordering variable</td></tr>
+      <tr><td>Degrees of freedom used</td><td>low</td><td>high (many regressors)</td><td>low</td></tr>
+      <tr><td>Sample size needed</td><td>medium</td><td>large</td><td>small is fine</td></tr>
+      <tr><td>Power</td><td>good if the linear form is right</td><td>best in general</td><td>good for group differences</td></tr>
+    </table></div>
+    <p>Recommendation from class: start with Breusch–Pagan; use White for confirmation if the sample is large enough; use Goldfeld–Quandt when the variance is tied to a specific variable or group.</p>
+  </div>
+
+  <div class="tw"><table>
+    <tr><th>Test</th><th>Null</th><th>Auxiliary regression</th><th>Statistic</th><th>Python</th></tr>
+    <tr><td>Breusch–Pagan</td><td>homoskedasticity</td><td>yes, linear terms only</td><td>F or LM = T·R²</td><td><code>het_breuschpagan</code></td></tr>
+    <tr><td>White</td><td>homoskedasticity</td><td>yes, squares and interactions</td><td>F or LM</td><td><code>het_white</code></td></tr>
+    <tr><td>Goldfeld–Quandt</td><td>same variance in two groups</td><td>no: RSS of two regressions</td><td>G ratio</td><td><code>het_goldfeldquandt</code></td></tr>
+  </table></div>
+```
+
+## Remedies {#ch12-s4}
+
+```{=html}
+  <p><strong>Robust standard errors</strong> (White / HC). Keep the OLS coefficients, which are unbiased, and correct the standard errors so that t and F tests are valid. In Python: <code>.fit(cov_type='HC1')</code>.</p>
+  <p><strong>Weighted least squares.</strong> Give less weight to the observations with the larger variance. If \(\operatorname{Var}(u_i \mid x_i) = \sigma_i^2\) is known, divide the whole equation by \(\sigma_i\):</p>
+  \[ \frac{y_i}{\sigma_i} = \beta_0\frac{1}{\sigma_i} + \beta_1\frac{x_{1i}}{\sigma_i} + \dots + \beta_k\frac{x_{ki}}{\sigma_i} + \frac{u_i}{\sigma_i}, \qquad \operatorname{Var}\!\left(\frac{u_i}{\sigma_i}\right) = \frac{\sigma_i^2}{\sigma_i^2} = 1 . \]
+  <p>The transformed error is homoskedastic, so OLS on the transformed equation (= WLS with weights \(w_i = 1/\sigma_i^2\)) is BLUE. Common forms: \(\operatorname{Var}(u_i) = \sigma^2 x_i\) → divide by \(\sqrt{x_i}\) (weight \(1/x_i\)); \(\operatorname{Var}(u_i) = \sigma^2 x_i^2\) → divide by \(x_i\) (weight \(1/x_i^2\)). In class the weight \(1/\sqrt{\text{educ}}\) was used in the income regression; the coefficients barely changed (1.88 vs 1.93 on educ) with slightly smaller standard errors, which is what we expect: WLS is about efficiency, OLS was already unbiased.</p>
+  <div class="box ex"><div class="lbl">In Python · OLS vs WLS on simulated heteroskedastic data (\(n = 400\))</div>
+<pre>
+OLS (conventional SEs)                         WLS, w = 1/sigma_i^2  (sigma_i = fit of |u_i| on |x1_i|)
+            coef   std err       t              coef   std err       t
+const     2.2438     0.088  25.48             2.2719     0.071  32.01
+x1        0.6799     0.058  11.72             0.6753     0.072   9.37
+x2       -0.4553     0.142  -3.21            -0.4181     0.116  -3.61
+White LM: 72.0 (p = 0.000)   AIC: 1591        AIC: 1501
+Durbin-Watson: 0.686  JB: 30.2               Durbin-Watson: 0.543  JB: 8.3
+</pre>
+    <p>Simulated data used in all the examples of Chapters 12–13: \(y = 2 + 0.65x_1 - 0.45x_2 + u\), with \(u_t = 0.66\,u_{t-1} + \varepsilon_t\) and a variance that grows with \(\lvert x_1\rvert\) (numpy seed 276), so we know the truth. WLS gives new coefficients and new standard errors. On \(x_2\) the standard error falls (0.142 → 0.116): the efficiency gain. On \(x_1\) it <em>rises</em> (0.058 → 0.072), and that is also right: the OLS 0.058 is itself wrong (White gives 0.082), so WLS is both more honest and more efficient than the true OLS. Residuals closer to normal (JB 30 → 8). When OLS and WLS coefficients differ a lot, suspect that something else (functional form, omitted variables) is wrong as well; here they are close. <code>sm.WLS(y, X, weights=w).fit()</code>.</p>
+  </div>
+  <p><strong>Feasible GLS.</strong> Usually \(\sigma_i^2\) is unknown. Assume a flexible form \(\operatorname{Var}(u\mid x) = \sigma^2\exp(\delta_0 + \delta_1 z_1 + \dots + \delta_k z_k)\) (the \(z\)s are usually the \(x\)s), then: (1) run OLS and save \(\hat u_i\); (2) regress \(\log \hat u_i^2\) on the \(z\)s and get the fitted values \(\hat g_i\); (3) compute the weights \(\hat w_i = 1/\exp(\hat g_i)\); (4) run WLS with these weights. When doing F-tests with WLS, use the weights from the unrestricted model for both models. If WLS and OLS estimates differ a lot, some other Gauss–Markov assumption is probably failing.</p>
+  <div class="box key"><div class="lbl">Generalised least squares in matrix form</div>
+    <p>Model \(y = X\beta + u\) with \(E(uu') = \Omega\). Under heteroskedasticity \(\Omega = \operatorname{diag}(\sigma_1^2, \dots, \sigma_T^2)\).</p>
+    \[ \hat\beta_{GLS} = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y, \qquad \operatorname{Var}(\hat\beta_{GLS}) = (X'\Omega^{-1}X)^{-1}. \]
+    <p>GLS is BLUE when \(\Omega\) is known (Aitken's theorem): it is OLS applied to the transformed model \(P y = P X\beta + P u\) with \(P'P = \Omega^{-1}\), whose error has covariance \(\sigma^2 I\). With a diagonal \(\Omega\), \(P = \operatorname{diag}(1/\sigma_i)\) and GLS is exactly the WLS above. With \(\Omega\) estimated, it is feasible GLS; with \(\Omega = \sigma^2 I\) it is OLS.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In Python · the same regression with robust standard errors</div>
+<pre>
+                     OLS (nonrobust)      HC1 (White)          HAC (Newey-West, 4 lags)
+            coef     std err      t       std err      z       std err      z
+const     2.2438      0.088  25.48         0.088  25.48         0.146  15.35
+x1        0.6799      0.058  11.72         0.082   8.31         0.078   8.74
+x2       -0.4553      0.142  -3.21         0.144  -3.17         0.139  -3.29
+</pre>
+    <p>Same coefficients in all three columns (robust standard errors never change \(\hat\beta\)); only the standard errors move. <code>.fit(cov_type='HC1')</code> corrects for heteroskedasticity; <code>.fit(cov_type='HAC', cov_kwds={'maxlags': 4})</code> also for autocorrelation. On \(x_1\) both robust standard errors (0.082, 0.078) are about 40% above the OLS one (0.058): OLS was overstating its own precision (DW = 0.69 in this sample: strong positive serial correlation). Chapter 13 shows, with a Monte Carlo, that the robust numbers are the honest ones.</p>
+  </div>
+```
+
+## Quick quiz {#ch12-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="12"></div>
+```
+

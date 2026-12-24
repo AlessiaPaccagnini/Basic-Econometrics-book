@@ -1,0 +1,182 @@
+# Endogeneity, instrumental variables and 2SLS {#ch17}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 17 · Week 8</div>
+  <p class="lede">Everything so far assumed that the regressors are uncorrelated with the error. When they are not, OLS does not merely lose efficiency: it converges to the wrong number, however large the sample. The repair is a new estimator built on a new moment condition.</p>
+  <div class="box goals" id="ch17-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="17-0"><span>define endogeneity and say how it arises: measurement error, omitted variables, simultaneity</span></label></li>
+      <li><label><input type="checkbox" data-can="17-1"><span>show that OLS is inconsistent when \(\operatorname{Cov}(X,\varepsilon) \ne 0\)</span></label></li>
+      <li><label><input type="checkbox" data-can="17-2"><span>state the two conditions for an instrument and derive \(\hat\beta_{IV}\)</span></label></li>
+      <li><label><input type="checkbox" data-can="17-3"><span>describe the two stages of 2SLS and why hand-made standard errors are wrong</span></label></li>
+      <li><label><input type="checkbox" data-can="17-4"><span>read the three tests: first-stage F, Sargan, Hausman</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch17-s1">What endogeneity is</a> → <a href="#ch17-s2">What it does to OLS</a> → <a href="#ch17-s3">Instruments and the IV estimator</a> → <a href="#ch17-s4">Two-stage least squares</a> → <a href="#ch17-s5">Three tests to run every time</a> → <a href="#ch17-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch17-s6">Examples from the literature and from finance</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch17-gstat"></span></p>
+  </div>
+```
+
+## What endogeneity is {#ch17-s1}
+
+```{=html}
+  <div class="box def"><div class="lbl">Definition</div>
+    <p>A regressor is <strong>endogenous</strong> when it is correlated with the error term: \(\operatorname{Cov}(X_i, \varepsilon_i) \ne 0\). This violates the orthogonality condition \(E(\varepsilon_i\mid X_i) = 0\) of Chapter 5, which holds automatically when \(X\) is deterministic and is an assumption when \(X\) is stochastic.</p>
+  </div>
+  <p>Four ways it arises: (1) a <strong>stochastic regressor measured with error</strong>: an unobserved variable (ability, uncertainty) is replaced by a proxy, \(X = \text{measure} + \text{error}\), and the measurement error ends up in the regression error, correlated with the proxy (the IQ test for ability, the VIX for uncertainty); (2) <strong>omitted variables</strong> correlated with the included ones (Chapter 9); (3) <strong>simultaneity</strong>, price and quantity determined together by supply and demand; (4) a <strong>lagged dependent variable with autocorrelated errors</strong> (Chapter 13).</p>
+  <div class="box ex"><div class="lbl">The running example</div>
+    \[ \ln(wage_i) = \beta_1 + \beta_2\,educ_i + \varepsilon_i \]
+    <p>Ability is in \(\varepsilon_i\). Higher ability means higher wages and more education, so \(\operatorname{Cov}(educ_i,\varepsilon_i) > 0\) and OLS <em>overstates</em> the return to education.</p>
+  </div>
+```
+
+## What it does to OLS {#ch17-s2}
+
+```{=html}
+  <p>Start from \(\hat\beta_{OLS} = \beta + (X'X)^{-1}X'\varepsilon\).</p>
+  <ul>
+    <li><strong>Unbiasedness</strong> needs \(E[(X'X)^{-1}X'\varepsilon] = 0\); with \(X'\varepsilon \ne 0\) it fails: \(E(\hat\beta_{OLS}) \ne \beta\), <strong>biased</strong>.</li>
+    <li><strong>Consistency.</strong> In the large sample write \(\hat\beta_{OLS} = \beta + (X'X/T)^{-1}(X'\varepsilon/T)\). With an exogenous \(X\), \(X'\varepsilon/T \to 0\); with an endogenous \(X\) it converges to \(\operatorname{Cov}(X,\varepsilon) \ne 0\) and \(\hat\beta_{OLS} \not\to \beta\): <strong>inconsistent</strong>. In the simple regression \(\operatorname{plim}\hat\beta_2 = \beta_2 + \operatorname{Cov}(X,\varepsilon)/\operatorname{Var}(X)\). The bias does not shrink as \(T\) grows: more data converge faster to the wrong value.</li>
+    <li><strong>Efficiency</strong> is intact (\(\operatorname{Var}(\varepsilon) = \sigma^2 I\)), but irrelevant: a precise estimate of the wrong thing. \(\hat\beta_{OLS}\) is not BLUE; we need an instrument and a new estimator.</li>
+  </ul>
+```
+
+## Instruments and the IV estimator {#ch17-s3}
+
+```{=html}
+  <div class="box key"><div class="lbl">A good, strong instrument \(Z\) satisfies two properties</div>
+    <ol>
+      <li><strong>Relevance:</strong> \(Z\) is correlated with the problematic \(X\). Large sample: \(\operatorname{plim}(Z'X/T) \ne 0\); small sample: \(\operatorname{Cov}(Z,X) \ne 0\).</li>
+      <li><strong>Exogeneity (exclusion):</strong> \(Z\) is unrelated to \(\varepsilon\), it affects \(Y\) only through \(X\). Large sample: \(\operatorname{plim}(Z'\varepsilon/T) = 0\); small sample: \(\operatorname{Cov}(Z,\varepsilon) = 0\).</li>
+    </ol>
+    <p>The small-sample statements are translations of the large-sample ones; the theory lives in the large sample. The chain is \(Z \to X \to Y\), with \(\varepsilon\) entering \(Y\) only.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 520 150" role="img" aria-label="Diagram: Z affects X, X affects Y with coefficient beta, the error affects Y and is linked to X by a dashed line labelled endogeneity; a dashed arc from Z to Y is crossed out, no direct effect">
+      <rect x="30" y="50" width="90" height="40" rx="6" class="svg-fill-soft svg-stroke" stroke-width="1.5"/><text x="75" y="75" text-anchor="middle" class="svg-txt">Z (instrument)</text>
+      <rect x="215" y="50" width="70" height="40" rx="6" class="svg-fill-soft svg-stroke" stroke-width="1.5"/><text x="250" y="75" text-anchor="middle" class="svg-txt">X</text>
+      <rect x="400" y="50" width="70" height="40" rx="6" class="svg-fill-gold svg-stroke" stroke-width="1.5"/><text x="435" y="75" text-anchor="middle" class="svg-txt">Y</text>
+      <circle cx="330" cy="125" r="16" class="svg-stroke" fill="none" stroke-width="1.5"/><text x="330" y="130" text-anchor="middle" class="svg-txt">ε</text>
+      <line x1="120" y1="70" x2="213" y2="70" class="svg-acc" stroke-width="2" marker-end="url(#arr17)"/><text x="166" y="62" text-anchor="middle" class="svg-txtm">relevance</text>
+      <line x1="285" y1="70" x2="398" y2="70" class="svg-stroke" stroke-width="2" marker-end="url(#arr17)"/><text x="342" y="62" text-anchor="middle" class="svg-txt">β</text>
+      <line x1="342" y1="112" x2="410" y2="92" class="svg-stroke" stroke-width="1.5" marker-end="url(#arr17)"/>
+      <line x1="316" y1="114" x2="262" y2="92" class="svg-gold" stroke-width="1.5" stroke-dasharray="4 3"/><text x="270" y="118" class="svg-gold">endogeneity</text>
+      <path d="M75 50 Q 250 -20 435 50" fill="none" class="svg-muted" stroke-width="1.2" stroke-dasharray="5 4"/><text x="250" y="22" text-anchor="middle" class="svg-txtm">no direct effect (exclusion)</text>
+      <defs><marker id="arr17" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="svg-acc-f"/></marker></defs>
+    </svg>
+    <figcaption>The instrument moves \(X\) but reaches \(Y\) only through \(X\).</figcaption>
+  </figure>
+  <div class="box def"><div class="lbl">Deriving \(\hat\beta_{IV}\) with the method of moments</div>
+    <p>OLS rests on \(E(\varepsilon) = 0\) and \(E(X\varepsilon) = 0\) (Chapter 15). Endogeneity removes the second; exogeneity of \(Z\) supplies \(E(Z\varepsilon) = 0\) instead. Premultiply \(y = X\beta + \varepsilon\) by \(Z'\) and divide by \(T\), since we are working in asymptotic theory:</p>
+    \[ \frac{Z'y}{T} = \underbrace{\frac{Z'X}{T}}_{\ne 0 \text{ (relevance)}}\beta + \underbrace{\frac{Z'\varepsilon}{T}}_{\to 0 \text{ (exogeneity)}} \quad\Longrightarrow\quad \hat\beta_{IV} = \Big(\frac{Z'X}{T}\Big)^{-1}\frac{Z'y}{T} = (Z'X)^{-1}Z'y = \frac{\operatorname{Cov}(Z,y)}{\operatorname{Cov}(Z,X)} . \]
+    <p>Both conditions are used in the derivation: without relevance the inverse does not exist, without exogeneity the second term does not vanish. With \(Z = X\) the formula is OLS.</p>
+  </div>
+  <div class="box key"><div class="lbl">Is \(\hat\beta_{IV}\) BLUE? No. It is consistent, and that is the point</div>
+    \[ \hat\beta_{IV} = \beta + (Z'X)^{-1}Z'\varepsilon = \beta + \Big(\frac{Z'X}{T}\Big)^{-1}\frac{Z'\varepsilon}{T} \]
+    <ul>
+      <li><strong>Not unbiased.</strong> We only know \(Z'\varepsilon/T \to 0\), a large-sample statement; in a finite sample \(Z'\varepsilon \ne 0\) and \(E(\hat\beta_{IV}) \ne \beta\).</li>
+      <li><strong>Consistent.</strong> \((Z'X/T)^{-1} \to\) a finite constant (relevance) and \(Z'\varepsilon/T \to 0\) (exogeneity), so \(\hat\beta_{IV} \xrightarrow{p} \beta\): an asymptotic estimator.</li>
+      <li><strong>Not efficient.</strong> \(\operatorname{Var}(\hat\beta_{IV})\) \({}= \sigma^2 (Z'X)^{-1}Z'Z(X'Z)^{-1}\) \({}> \sigma^2(X'X)^{-1}\). In the simple case \(\operatorname{Var}(\hat\beta_{IV})/\operatorname{Var}(\hat\beta_{OLS}) = 1/R^2_{X,Z}\), the inverse of the first-stage \(R^2\): IV uses only the part of \(X\) explained by \(Z\). With \(R^2 = 0.8\) the standard error is 12% larger, with \(R^2 = 0.1\) it is 3.2 times larger.</li>
+    </ul>
+    <p>IV trades efficiency for consistency: the insurance premium against endogeneity. If \(X\) is in fact exogenous, the premium is paid for nothing, which is why we test (Hausman, below).</p>
+  </div>
+```
+
+## Two-stage least squares {#ch17-s4}
+
+```{=html}
+  <p>With more instruments than endogenous regressors (over-identification) \(Z'X\) is not square and the IV formula needs generalising. 2SLS does it in two OLS regressions:</p>
+  <ol class="steps">
+    <li><strong>First stage.</strong> Regress the endogenous \(X\) on all instruments and all exogenous regressors: \(X = Z\Pi + V\); keep the fitted \(\hat X = Z(Z'Z)^{-1}Z'X = P_Z X\). Check the \(F\)-statistic on the excluded instruments: rule of thumb \(F > 10\) for strong instruments; below 10, change your instrument.</li>
+    <li><strong>Second stage.</strong> Regress \(y\) on \(\hat X\) (and the exogenous regressors): \(\hat\beta_{2SLS} = (\hat X'\hat X)^{-1}\hat X'y = (X'P_Z X)^{-1}X'P_Z y\), with \(\operatorname{Var}(\hat\beta_{2SLS}) = \sigma^2(X'P_ZX)^{-1}\).</li>
+  </ol>
+  <p>Why it works: \(X = \hat X + (X - \hat X)\), the exogenous part plus the endogenous part; the second stage uses only the clean variation. One warning: the standard errors of a hand-run second stage are wrong, because its residuals are computed with \(\hat X\) instead of \(X\); use a 2SLS routine or the formula above with \(\hat\sigma^2 = \sum(y - X\hat\beta_{2SLS})^2/(T-k)\). In the wage example with two instruments: first stage \(educ = \gamma_0 + \gamma_1\,meduc + \gamma_2\,feduc + v\), second stage \(\ln wage = \beta_1 + \beta_2\,\widehat{educ} + \varepsilon\).</p>
+
+  <div class="box ex"><div class="lbl">Worked example · returns to education with the parents' education as instruments (Python)</div>
+    <p>Simulated in the spirit of the Mroz (1987) data: \(T = 428\) working married women, true return \(\beta_2 = 0.06\), ability in the error and correlated with schooling. Instruments: mother's and father's years of schooling.</p>
+<pre>
+OLS  ln(wage) ~ educ                                            R-squared: 0.115
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const         -0.6653      0.156     -4.277      0.000      -0.971      -0.360
+educ           0.1029      0.014      7.428      0.000       0.076       0.130
+
+FIRST STAGE  educ ~ meduc + feduc                              R-squared: 0.402
+------------------------------------------------------------------------------
+const          5.6937      0.326     17.485      0.000       5.054       6.334
+meduc          0.3019      0.025     12.203      0.000       0.253       0.350
+feduc          0.2863      0.025     11.397      0.000       0.237       0.336
+F-test of excluded instruments: F(2, 425) = 142.6   p = 4e-48
+
+2SLS  ln(wage) ~ [educ ~ meduc + feduc]
+------------------------------------------------------------------------------
+const         -0.2139      0.245     -0.874      0.383      -0.694       0.266
+educ           0.0618      0.022      2.799      0.005       0.019       0.105
+
+Sargan over-identification:  chi2(1) = 1.16   p = 0.282
+Wu-Hausman (t on first-stage residual in the OLS equation): t = 2.44   p = 0.015
+</pre>
+    <p><strong>Reading it.</strong> OLS says 10.3% per year of schooling; 2SLS says 6.2%, with a standard error 1.6 times larger (\(0.022\) vs \(0.014\); \((0.022/0.014)^2 = 2.5 \approx 1/R^2_{\text{first stage}} = 1/0.40\)). The first-stage \(F\) of 143 says the instruments are strong. The Sargan test does not reject, so the two instruments tell the same story (which is evidence for validity, not proof). The Wu–Hausman test rejects exogeneity at 5%: OLS and 2SLS differ by more than sampling error, education is endogenous, report 2SLS. Note the direction: the IV estimate is <em>below</em> OLS, the ability bias of the running example.</p>
+    <div class="tw"><table>
+      <tr><th>Monte Carlo, 2,000 samples of the same design (true \(\beta_2 = 0.06\))</th><th>OLS</th><th>2SLS</th></tr>
+      <tr><td>Mean of \(\hat\beta_2\)</td><td class="num">0.113</td><td class="num">0.061</td></tr>
+      <tr><td>Standard deviation of \(\hat\beta_2\)</td><td class="num">0.014</td><td class="num">0.023</td></tr>
+    </table></div>
+    <p>OLS is precise and wrong (bias +0.053, four standard deviations), 2SLS is centred on the truth with a larger spread: the trade-off in two lines.</p>
+  </div>
+```
+
+## Three tests to run every time {#ch17-s5}
+
+```{=html}
+  <div class="box def"><div class="lbl">Weak instruments, over-identification, endogeneity</div>
+    <ul>
+      <li><strong>First-stage \(F\)</strong> on the excluded instruments: \(H_0: \pi = 0\). \(F < 10\) weak (bias toward OLS, invalid confidence intervals), 10–15 marginal, \(> 15\) strong (Stock and Yogo, 2005). Remedies: better instruments, LIML, weak-IV-robust inference.</li>
+      <li><strong>Sargan–Hansen \(J\)</strong> (needs \(m > k\) instruments): regress the 2SLS residuals on all instruments, \(J = T R^2 \sim \chi^2_{m-k}\) under \(H_0\) that all instruments are exogenous. Rejection: at least one instrument is invalid; non-rejection does not prove validity; exogeneity itself is untestable with exact identification and must be argued.</li>
+      <li><strong>Hausman</strong>: \(H_0\): \(X\) exogenous (OLS consistent and efficient). \[H = (\hat\beta_{IV} - \hat\beta_{OLS})'[\operatorname{Var}(\hat\beta_{IV}) - \operatorname{Var}(\hat\beta_{OLS})]^{-1}(\hat\beta_{IV} - \hat\beta_{OLS}) \sim \chi^2_k\]. Regression form (Durbin–Wu–Hausman): add the first-stage residual to the OLS equation and test its coefficient. If the test does not reject, prefer the efficient OLS.</li>
+    </ul>
+  </div>
+```
+
+## Examples from the literature and from finance {#ch17-s6}
+
+```{=html}
+  <ul>
+    <li><strong>Angrist and Krueger (1991).</strong> Quarter of birth as an instrument for schooling: compulsory-attendance laws make those born early in the year leave school with less education (relevance), and birth quarter should not affect wages directly (exclusion). OLS 0.070 (0.003), 2SLS 0.089 (0.015): a larger return with IV, measurement error in schooling dominating ability bias, and a standard error five times larger.</li>
+    <li><strong>Supply and demand.</strong> Price and quantity are simultaneous; weather and input costs shift supply and trace out the demand curve: supply shifters are instruments for the demand equation.</li>
+    <li><strong>Smoking and birth weight.</strong> Unobserved maternal health drives both; cigarette taxes, workplace bans and distance to retailers move smoking without entering the birth-weight equation.</li>
+    <li><strong>VIX and returns (illustrative numbers).</strong> \(r_t = \alpha + \beta\,VIX_t + \varepsilon_t\) suffers from reverse causality (falling returns raise the VIX), omitted risk sentiment and measurement error. Instrument \(VIX_{t-2}\): first-stage \(F = 748\); OLS \(\hat\beta = -0.008\) (0.001), 2SLS \(-0.015\) (0.003). Reverse causality biases OLS toward zero; the standard error triples, and Hausman rejects exogeneity. Alternatives: options volume, the economic policy uncertainty index, foreign volatility indices; with \(VIX_{t-2}\) and \(VIX_{t-3}\) the Hansen \(J = 1.24\) (\(p = 0.27\)).</li>
+  </ul>
+  <div class="box ex"><div class="lbl">Reading · Gujarati, Chapter 19</div>
+    <p>Stochastic regressors and the asymptotic bias of OLS (19.1–19.2), measurement error and dynamic regressions (19.3), the IV estimator and a Monte Carlo (19.4–19.5), the earnings function with OLS, first stage, second stage and one-step 2SLS (Tables 19.4–19.8), the Hausman test (Table 19.9), the Sargan test with several instruments (Table 19.10), weak instruments and more than one endogenous regressor (19.11–19.12). The structure of the worked example above follows it.</p>
+  </div>
+  <div class="box key"><div class="lbl">Checklist</div>
+    <p><em>Before:</em> a theoretical case for each instrument and for the exclusion restriction. <em>During:</em> report the first stage and its \(F\); the Sargan test when over-identified; the Hausman test; robust standard errors; never the hand-made second-stage standard errors. <em>After:</em> OLS and IV side by side, with the direction of the difference explained; robustness to alternative instruments. Remember that IV estimates a local effect, the effect for the units the instrument actually moves.</p>
+  </div>
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>import numpy as np, statsmodels.api as sm
+# first stage and its F
+fs = sm.OLS(df.educ, sm.add_constant(df[['meduc','feduc']])).fit()
+print(fs.f_test('meduc = feduc = 0'))
+# 2SLS by the formula (or: from linearmodels.iv import IV2SLS)
+y = df.lwage.values; X = sm.add_constant(df[['educ']]).values; Z = sm.add_constant(df[['meduc','feduc']]).values
+PzX = Z @ np.linalg.solve(Z.T @ Z, Z.T @ X)             # fitted X from the first stage
+b   = np.linalg.solve(PzX.T @ X, PzX.T @ y)              # 2SLS coefficients
+e   = y - X @ b; s2 = e @ e / (len(y) - X.shape[1])      # residuals with the ORIGINAL X
+se  = np.sqrt(np.diag(s2 * np.linalg.inv(PzX.T @ PzX)))  # correct 2SLS standard errors
+sargan = len(y) * sm.OLS(e, Z).fit().rsquared            # ~ chi2(m - k)
+wu_hausman = sm.OLS(y, np.column_stack([X, fs.resid])).fit().tvalues[-1]</code></pre>
+  </div>
+  <div class="box hw"><div class="lbl">Homework</div><p>In the worked example, use only the father's education as instrument: the 2SLS estimate becomes 0.058 with standard error 0.032 (against 0.062 and 0.022 with both parents). Explain (a) why the standard error rises, (b) why the Sargan test can no longer be computed, (c) which of the two specifications you would report and why.</p></div>
+```
+
+## Quick quiz {#ch17-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="17"></div>
+```
+

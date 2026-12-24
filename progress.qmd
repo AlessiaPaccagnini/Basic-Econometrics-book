@@ -1,0 +1,12 @@
+# My progress {#progress .unnumbered}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Your study record</div>
+  <p class="lede">What you have ticked off and how the quizzes went, chapter by chapter.</p>
+  <div id="pg-body"></div>
+  <p style="font-family:var(--ui);font-size:.85rem;color:var(--muted)">This record lives in this browser on this device only. Nothing is sent to the lecturer or to anyone else, and it does not follow you to another device or a private window. Clearing the browser data erases it.</p>
+  <div class="gbar"><button type="button" id="pg-reset">Reset my progress</button></div>
+```
+

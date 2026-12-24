@@ -1,0 +1,81 @@
+# Review exercises: volatility and forecasting {#review3 .unnumbered}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Final-exam review</div>
+  <p>Exam-style questions on Parts VI–VII, with collapsed solutions. Same discipline as before: name the method, state the null or the assumption, compute from the output, conclude and say what you would do next.</p>
+```
+
+## Exercise 1 · From the ARCH test to a volatility forecast
+
+```{=html}
+  <div class="box ex"><div class="lbl">Output · daily returns of a bank share, in percent, \(T = 1500\), constant mean</div>
+<pre>
+ARCH-LM test on the residuals of the mean equation, 5 lags:   LM = 96.4
+
+GARCH(1,1), normal        coef    std err         GJR-GARCH(1,1), normal     coef    std err
+omega                    0.045      0.015         omega                     0.048      0.016
+alpha[1]                 0.110      0.022         alpha[1]                  0.040      0.020
+beta[1]                  0.870      0.025         gamma[1]                  0.130      0.035
+                                                  beta[1]                   0.875      0.024
+Log-Likelihood        -2410.6                     Log-Likelihood         -2398.2
+
+Standardised residuals of the GJR model:  Ljung-Box Q(10) on z = 8.9    on z squared = 11.3    kurtosis = 4.6
+</pre>
+  </div>
+  <div class="box hw"><div class="lbl">Questions</div>
+    <ol>
+      <li>State the hypotheses of the ARCH-LM test and decide at 5% (\(\chi^2_{0.05}(5) = 11.07\)). Which regression produced the statistic?</li>
+      <li>For the GARCH(1,1): persistence, unconditional variance, daily and annualised volatility (252 days), half-life of a shock.</li>
+      <li>Test for a leverage effect in two ways (the \(t\)-ratio and a likelihood ratio test) and compute AIC and BIC for both models (count \(\mu\); \(\ln1500 = 7.313\)).</li>
+      <li>With \(\sigma_{t-1}^2 = 1.5\), compute today's variance under the GJR model after a return of \(+2\%\) and of \(-2\%\).</li>
+      <li>Read the three diagnostics (\(\chi^2_{0.05}(10) = 18.3\)). Is the model adequate? What would you change, if anything?</li>
+      <li>Using the GARCH(1,1) and \(\sigma^2_{T+1\mid T} = 3.2\), forecast the variance five days ahead and the volatility of the five-day return.</li>
+    </ol>
+  </div>
+  <details><summary>Solution</summary>
+    <p><strong>1.</strong> \(H_0\): no ARCH effects (the five lags of \(\hat u_t^2\) have zero coefficients); \(H_1\): at least one is not zero. The statistic is \(T\cdot R^2\) from the regression of \(\hat u_t^2\) on a constant and its own five lags. \(96.4 > 11.07\): reject; the variance is time-varying and a GARCH-type model is needed.</p>
+    <p><strong>2.</strong> Persistence \(0.110 + 0.870 = 0.98\). \(\bar\sigma^2 = 0.045/0.02 = 2.25\); daily volatility 1.5%; annualised \(1.5\sqrt{252} = 23.8\%\). Half-life \(\ln0.5/\ln0.98 = 34.3\) days.</p>
+    <p><strong>3.</strong> \(t_\gamma = 0.130/0.035 = 3.71 > 1.96\). \(LR = 2(-2398.2 + 2410.6) = 24.8 > 3.84\). Both reject \(\gamma = 0\): bad news raises volatility more than good news. GARCH (\(k = 4\)): \(AIC = 4821.2 + 8 = 4829.2\), \(BIC = 4821.2 + 4(7.313) = 4850.5\). GJR (\(k = 5\)): \(AIC = 4796.4 + 10 = 4806.4\), \(BIC = 4796.4 + 36.6 = 4833.0\). GJR is preferred on both.</p>
+    <p><strong>4.</strong> \(+2\%\): \(0.048 + 0.040\times4 + 0.875\times1.5 = 1.52\). \(-2\%\): \(0.048 + (0.040 + 0.130)\times4 + 1.3125 = 2.04\). The same size of shock raises the variance by 36% when it is negative and by 1% when it is positive.</p>
+    <p><strong>5.</strong> \(8.9 < 18.3\): no autocorrelation in the standardised residuals, the mean equation is adequate. \(11.3 < 18.3\): no remaining ARCH, the variance equation is adequate. Kurtosis 4.6: tails still fatter than normal. Re-estimate with Student-t errors (or keep the normal likelihood and report robust QML standard errors).</p>
+    <p><strong>6.</strong> \(\sigma^2_{T+5\mid T} = 2.25 + 0.98^4(3.2 - 2.25)\) \({}= 2.25 + 0.876\) \({}= 3.126\). Five-day variance: \(5(2.25) + 0.95\,\frac{1-0.98^5}{0.02} = 11.25 + 4.564\) \({}= 15.81\); volatility \(\sqrt{15.81} = 3.98\%\).</p>
+  </details>
+```
+
+## Exercise 2 · Building and judging a forecast
+
+```{=html}
+  <div class="box ex"><div class="lbl">Output · monthly inflation, one-step forecasts, recursive scheme, \(P = 80\)</div>
+<pre>
+Estimated AR(1) at the last origin:   y(t) = 0.30 + 0.85 y(t-1),   sigma = 0.40,   last observation y(T) = 3.0
+
+                    RMSE       ME
+AR(1)              0.420     0.010
+Random walk        0.470     0.004
+
+Mincer-Zarnowitz for the AR(1):   const 0.05 (se 0.06)   slope 0.93 (se 0.07)   F for (0,1) = 0.74, p = 0.48
+Loss differential d = e(AR)^2 - e(RW)^2:   mean -0.0445   variance 0.036
+</pre>
+  </div>
+  <div class="box hw"><div class="lbl">Questions</div>
+    <ol>
+      <li>Compute the AR(1) forecasts for \(h = 1, 2\) and \(h \to \infty\), and the 95% interval for \(h = 1\) and \(h = 2\) (ignore parameter uncertainty).</li>
+      <li>Compute Theil's \(U\) and interpret it together with the two mean errors.</li>
+      <li>Interpret the Mincer–Zarnowitz regression.</li>
+      <li>Compute the Diebold–Mariano statistic and conclude at 5%. Is DM the most appropriate test for this pair of models?</li>
+      <li>How would the DM calculation change for six-month-ahead forecasts? How many forecasts would there be if \(T = 200\) and \(R = 120\)?</li>
+      <li>There was a change of monetary policy regime two thirds of the way through the sample. What does that suggest about the estimation scheme, and which test tells you whether the ranking of the models changed?</li>
+    </ol>
+  </div>
+  <details><summary>Solution</summary>
+    <p><strong>1.</strong> Mean \(0.30/0.15 = 2.0\). \(h = 1\): \(0.30 + 0.85\times3.0 = 2.85\). \(h = 2\): \(0.30 + 0.85\times2.85 = 2.7225\). \(h \to \infty\): 2.0. Standard errors: 0.40 and \(0.40\sqrt{1 + 0.85^2} = 0.525\). Intervals: \(2.85 \pm 0.78 = [2.07, 3.63]\); \(2.72 \pm 1.03 = [1.69, 3.75]\).</p>
+    <p><strong>2.</strong> \(U = 0.420/0.470 = 0.894\): the AR(1) is 10.6% more accurate than "no change". Both mean errors are close to zero: neither forecast is biased; the difference is in the variance of the errors.</p>
+    <p><strong>3.</strong> \(t_\alpha = 0.05/0.06 = 0.83\); \(t_{\beta=1} = (0.93 - 1)/0.07 = -1.0\); joint \(F\), \(p = 0.48\). Do not reject \((0, 1)\): the AR(1) forecasts are unbiased and efficient.</p>
+    <p><strong>4.</strong> \(DM = -0.0445/\sqrt{0.036/80}\) \(= -0.0445/0.0212 = -2.10\); \(\lvert DM\rvert > 1.96\): reject equal accuracy, the AR(1) is better. (Check: \(0.42^2 - 0.47^2 = -0.0445\).) The random walk is nested in the AR(1), so the Clark–West test is the one designed for this comparison; DM is conservative here, so a DM rejection is, if anything, strong evidence.</p>
+    <p><strong>5.</strong> For \(h = 6\) the loss differentials are serially correlated (the errors overlap by five months): the variance 0.036 must be replaced by a Newey–West long-run variance with bandwidth 5. \(P = 200 - 120 - 6 + 1 = 75\).</p>
+    <p><strong>6.</strong> Parameters are unlikely to be stable: a rolling window (or weighted estimation) adapts, a recursive one averages the two regimes. Report both. The Giacomini–Rossi fluctuation test shows whether the relative performance of the two models changed over the evaluation period.</p>
+  </details>
+```
+

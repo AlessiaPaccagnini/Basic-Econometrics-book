@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Online lecture notes for FIN 41660 Financial Econometrics, UCD Michael Smurfit Graduate Business School.">
+
+<title>16&nbsp; Binary choice: logit and probit – Financial Econometrics</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch17.html" rel="next">
+<link href="./ch15.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5a93335fc0ea00f1497f80dbf8262ed6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="stylesheet" href="assets/book.css">
+<script src="assets/bank.js"></script>
+<script src="assets/fe.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch14.html">Part IV · Maximum likelihood &amp; beyond OLS</a></li><li class="breadcrumb-item"><a href="./ch16.html"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Binary choice: logit and probit</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Financial Econometrics</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How to use these notes</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./progress.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">My progress</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./history.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A short history of econometrics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Part I · OLS</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Simple regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Multiple regression in matrix form</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The classical assumptions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Deriving the OLS estimator</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Properties of OLS: BLUE</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Part II · Inference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Reading the output and goodness of fit</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Hypothesis testing: the t-test</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch08.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Testing restrictions: the F-test</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Part III · Misspecification &amp; diagnostics</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch09.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Misspecification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Multicollinearity and dummy variables</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch11.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Normality and parameter stability</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch12.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Heteroskedasticity</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch13.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Serial correlation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Part IV · Maximum likelihood &amp; beyond OLS</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch14.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Maximum likelihood estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch15.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Comparing estimators: OLS, MLE, method of moments, GMM, IV</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch16.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Binary choice: logit and probit</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch17.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Endogeneity, instrumental variables and 2SLS</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Part V · Time series: ARMA &amp; unit roots</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch18.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Stationary time series: ACF, PACF, AR, MA and ARMA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch19.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Nonstationarity: trends, unit roots and ARIMA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch20.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Spurious regression, cointegration and error correction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Part VI · Volatility: ARCH &amp; GARCH</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch21.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Volatility clustering and the ARCH model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch22.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">GARCH, persistence and IGARCH</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch23.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Estimating, checking and extending GARCH</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Part VII · Forecasting</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch24.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Forecasting with ARIMA and GARCH models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch25.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Evaluating forecasts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch26.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Out-of-sample design: rolling, recursive, pseudo and true</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Exam preparation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./review1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review exercises: reading test outputs on heteroskedasticity and serial correlation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./review2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review exercises: maximum likelihood, logit and probit, instrumental variables, time series</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./review3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review exercises: volatility and forecasting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./formulas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formula sheet for the mid-term</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./finaltest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Final review test: it adapts to you</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Practice</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./flashcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Flashcards</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./games.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review games</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-10-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appA.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python cheat-sheet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appB.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Homework collected</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appC.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Glossary of symbols</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appD.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Three ways to estimate a parameter</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">In this chapter</h2>
+   
+  <ul class="collapse">
+  <li><a href="#ch16-s1" id="toc-ch16-s1" class="nav-link active" data-scroll-target="#ch16-s1">Why OLS fails: the linear probability model</a></li>
+  <li><a href="#ch16-s2" id="toc-ch16-s2" class="nav-link" data-scroll-target="#ch16-s2">The binary choice model and its latent-variable reading</a></li>
+  <li><a href="#ch16-s3" id="toc-ch16-s3" class="nav-link" data-scroll-target="#ch16-s3">Estimation by maximum likelihood</a></li>
+  <li><a href="#ch16-s4" id="toc-ch16-s4" class="nav-link" data-scroll-target="#ch16-s4">Interpreting the coefficients: marginal effects and odds ratios</a></li>
+  <li><a href="#ch16-s5" id="toc-ch16-s5" class="nav-link" data-scroll-target="#ch16-s5">Evaluating the model</a></li>
+  <li><a href="#ch16-s6" id="toc-ch16-s6" class="nav-link" data-scroll-target="#ch16-s6">Pitfalls</a></li>
+  <li><a href="#ch16-quiz" id="toc-ch16-quiz" class="nav-link" data-scroll-target="#ch16-quiz">Quick quiz</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch14.html">Part IV · Maximum likelihood &amp; beyond OLS</a></li><li class="breadcrumb-item"><a href="./ch16.html"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Binary choice: logit and probit</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="ch16" class="quarto-section-identifier"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Binary choice: logit and probit</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><span style="display:none"><span class="math inline">\(\,\)</span></span></p>
+  <div class="chnum">Chapter 16 · Week 8</div>
+  <p class="lede">Default or not, bankrupt or not, invest or not, smoke or not. When \(y\) is 0 or 1 we model a probability, and a probability must live between 0 and 1: that rules out the linear model and brings in maximum likelihood.</p>
+  <div class="box goals" id="ch16-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="16-0"><span>explain why the linear probability model fails</span></label></li>
+      <li><label><input type="checkbox" data-can="16-1"><span>write the logit and the probit model</span></label></li>
+      <li><label><input type="checkbox" data-can="16-2"><span>compute a predicted probability, a marginal effect and an odds ratio</span></label></li>
+      <li><label><input type="checkbox" data-can="16-3"><span>evaluate a binary model (pseudo-\(R^2\), confusion matrix, ROC) and say why the cut-off is a decision</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch16-s1">Why OLS fails: the linear probability model</a> → <a href="#ch16-s2">The binary choice model and its latent-variable reading</a> → <a href="#ch16-s4">Interpreting the coefficients: marginal effects and odds ratios</a> → <a href="#ch16-s5">Evaluating the model</a> → <a href="#ch16-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch16-s3">Estimation by maximum likelihood</a> → <a href="#ch16-s6">Pitfalls</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch16-gstat"></span></p>
+  </div>
+<section id="ch16-s1" class="level2">
+<h2 class="anchored" data-anchor-id="ch16-s1">Why OLS fails: the linear probability model</h2>
+  <p>Regressing \(y_i \in \{0,1\}\) on \(x_i\) by OLS is the <strong>linear probability model</strong> (LPM): \(E(y_i\mid x_i) = P(y_i = 1\mid x_i) = x_i'\beta\). Four problems: fitted probabilities outside \([0,1]\); heteroskedasticity by construction, \(\operatorname{Var}(u_i) = p_i(1-p_i)\); a two-valued error, so no normality; a constant marginal effect, the same at \(p = 0.02\) as at \(p = 0.50\). On the default data below the LPM fits negative probabilities for 111 of 1,000 firms.</p>
+  <p>The LPM remains a useful first look (coefficients are directly changes in probability, Gujarati starts from it in Table 8.1), but not a model to report.</p>
+</section>
+<section id="ch16-s2" class="level2">
+<h2 class="anchored" data-anchor-id="ch16-s2">The binary choice model and its latent-variable reading</h2>
+  <div class="box def"><div class="lbl">Model</div>
+    \[ P(y_i = 1\mid x_i) = F(x_i'\beta), \qquad F \text{ a CDF: } F:\mathbb R\to[0,1],\ \text{increasing},\ F(-\infty) = 0,\ F(\infty) = 1 . \]
+    <p>Equivalently, an unobserved index \(y_i^* = x_i'\beta + \varepsilon_i\) ("creditworthiness") is compared with a threshold: \(y_i = 1\) if \(y_i^* &gt; 0\). Then \(P(y_i = 1) = P(\varepsilon_i &gt; -x_i'\beta) = F_\varepsilon(x_i'\beta)\) for a symmetric \(F_\varepsilon\). The choice of \(F\) is the model:</p>
+    \[ \text{probit: } \varepsilon\sim N(0,1),\ P = \Phi(x'\beta) \qquad\qquad \text{logit: } \varepsilon\ \text{logistic},\ P = \Lambda(x'\beta) = \frac{e^{x'\beta}}{1 + e^{x'\beta}} . \]
+  </div>
+  <figure class="figure">
+    <svg viewbox="0 0 520 190" role="img" aria-label="Logit and probit S-shaped curves against the index z, almost identical in the middle, logit slightly heavier in the tails">
+      <line x1="40" y1="160" x2="500" y2="160" class="svg-stroke" stroke-width="1.2"></line><line x1="40" y1="160" x2="40" y2="15" class="svg-stroke" stroke-width="1.2"></line>
+      <line x1="40" y1="20" x2="500" y2="20" class="svg-muted" stroke-width="1" stroke-dasharray="4 3"></line><text x="18" y="24" class="svg-txtm">1</text><text x="18" y="164" class="svg-txtm">0</text><text x="18" y="94" class="svg-txtm">.5</text>
+      <line x1="40" y1="90" x2="500" y2="90" class="svg-muted" stroke-width="1" stroke-dasharray="4 3"></line>
+      <path d="M40 157 C 150 155, 200 120, 270 90 S 390 25, 500 23" fill="none" class="svg-acc" stroke-width="2.2"></path>
+      <path d="M40 159.5 C 160 159, 210 125, 270 90 S 380 21, 500 20.5" fill="none" class="svg-gold" stroke-width="2" stroke-dasharray="6 4"></path>
+      <text x="270" y="182" text-anchor="middle" class="svg-txt">z = x′β (0 at the centre)</text>
+      <text x="380" y="60" class="svg-acc">logit Λ(z)</text><text x="380" y="78" class="svg-gold">probit Φ(z)</text>
+    </svg>
+    <figcaption>Both are S-shaped and symmetric around 0.5; the logit has heavier tails: \(\Lambda(-2) = 0.119\) against \(\Phi(-2) = 0.023\). The logit coefficients are about 1.6–1.8 times the probit ones because the logistic variance is \(\pi^2/3 \approx 3.29\) rather than 1.</figcaption>
+  </figure>
+</section>
+<section id="ch16-s3" class="level2">
+<h2 class="anchored" data-anchor-id="ch16-s3">Estimation by maximum likelihood</h2>
+  <p>Each observation is a Bernoulli draw with \(P_i = F(x_i'\beta)\), so \(P(Y_i = y_i) = P_i^{y_i}(1-P_i)^{1-y_i}\) and, with independence,</p>
+  \[ \ell(\beta) = \sum_{i=1}^T \big[ y_i\ln F(x_i'\beta) + (1-y_i)\ln(1 - F(x_i'\beta)) \big] . \]
+  <p>For the logit the score is \(\sum_i (y_i - \Lambda(x_i'\beta))x_i = 0\), a weighted version of the OLS normal equations; for the probit it involves \(\phi/\Phi\). Neither has a closed form: Newton–Raphson from Chapter 14 does the work (Python prints "converged: True"). All the Chapter 14 properties apply: consistent, asymptotically normal with variance the inverse Hessian, asymptotically efficient. Inference uses Wald \(z\)-statistics, the LR test (the "LLR p-value" compares the model with the intercept-only one) and McFadden's pseudo-\(R^2 = 1 - \ell(\hat\beta)/\ell_0\).</p>
+
+  <div class="box ex"><div class="lbl">Worked example · corporate default, \(T = 1{,}000\) firms</div>
+    <p>Simulated firms: \(y = 1\) default (18.7% of the sample), regressors debt-to-equity, ROA and log assets. Python, probit:</p>
+<pre>                          Probit Regression Results
+==============================================================================
+Dep. Variable:                default   No. Observations:                 1000
+Model:                         Probit   Df Residuals:                      996
+Method:                           MLE   Df Model:                            3
+converged:                       True   Pseudo R-squ.:                  0.1839
+Covariance Type:            nonrobust   Log-Likelihood:                -393.22
+                                        LL-Null:                       -481.84
+                                        LLR p-value:                 3.455e-38
+===============================================================================
+                  coef    std err          z      P&gt;|z|      [0.025      0.975]
+-------------------------------------------------------------------------------
+const           0.4364      0.356      1.226      0.220      -0.261       1.134
+debt_equity     0.4954      0.044     11.138      0.000       0.408       0.583
+roa            -2.8800      0.700     -4.113      0.000      -4.252      -1.508
+log_assets     -0.2487      0.043     -5.831      0.000      -0.332      -0.165
+===============================================================================
+
+       Probit Marginal Effects  (dy/dx, at: overall = average marginal effects)
+===============================================================================
+                 dy/dx    std err          z      P&gt;|z|      [0.025      0.975]
+-------------------------------------------------------------------------------
+debt_equity     0.1082      0.008     13.061      0.000       0.092       0.124
+roa            -0.6292      0.151     -4.179      0.000      -0.924      -0.334
+log_assets     -0.0543      0.009     -6.029      0.000      -0.072      -0.037
+===============================================================================
+</pre>
+    <p><strong>Reading it.</strong> Leverage raises, profitability and size lower the probability of default; all three \(z\)-statistics are far beyond 1.96 and the LR test of the whole model rejects (\(p = 10^{-38}\)). The coefficients are \(z\)-scores of the latent index and are <em>not</em> changes in probability: the marginal effects are. One more unit of debt/equity raises the default probability by 10.8 percentage points on average; ten more points of ROA lower it by 6.3; a firm 2.7 times larger (one log unit) is 5.4 points safer.</p>
+  </div>
+</section>
+<section id="ch16-s4" class="level2">
+<h2 class="anchored" data-anchor-id="ch16-s4">Interpreting the coefficients: marginal effects and odds ratios</h2>
+  <div class="box key"><div class="lbl">\(\beta_j\) is not a marginal effect</div>
+    \[ \frac{\partial P(y = 1\mid x)}{\partial x_j} = f(x'\beta)\,\beta_j, \qquad f = F' = \begin{cases}\phi(x'\beta) &amp; \text{probit}\\ \Lambda(x'\beta)[1 - \Lambda(x'\beta)] &amp; \text{logit}\end{cases} \]
+    <p>The effect depends on where the observation sits on the S-curve: largest at \(P = 0.5\), tiny in the tails. Three ways to summarise it: the <strong>average marginal effect</strong> (AME, average of \(f(x_i'\hat\beta)\hat\beta_j\) over the sample; <code>get_margeff()</code>, the usual report), the effect <strong>at the mean</strong> (MEM, \(f(\bar x'\hat\beta)\hat\beta_j\)), the effect at <strong>representative values</strong> (MER). For a dummy, report the discrete change \(P(y = 1\mid d = 1) - P(y = 1\mid d = 0)\). What the raw coefficients do tell you: sign, significance, relative size within one model.</p>
+    <p><strong>Odds ratios (logit only).</strong> \(\text{Odds} = P/(1-P) = e^{x'\beta}\), so \(\beta_j\) is the change in the log-odds and \(e^{\beta_j}\) multiplies the odds. Here the logit gives \(\hat\beta_{D/E} = 0.873\): each extra unit of leverage multiplies the odds of default by \(e^{0.873} = 2.39\).</p>
+  </div>
+  <div class="box ex"><div class="lbl">Logit on the same data, and predicted probabilities</div>
+    <div class="tw"><table>
+      <tbody><tr><th></th><th>Probit</th><th>Logit</th><th>Logit / Probit</th><th>AME probit</th><th>AME logit</th></tr>
+      <tr><td>const</td><td class="num">0.436 (0.356)</td><td class="num">0.885 (0.629)</td><td class="num">2.03</td><td></td><td></td></tr>
+      <tr><td>debt_equity</td><td class="num">0.495 (0.044)</td><td class="num">0.873 (0.081)</td><td class="num">1.76</td><td class="num">0.108</td><td class="num">0.106</td></tr>
+      <tr><td>roa</td><td class="num">−2.880 (0.700)</td><td class="num">−5.160 (1.275)</td><td class="num">1.79</td><td class="num">−0.629</td><td class="num">−0.629</td></tr>
+      <tr><td>log_assets</td><td class="num">−0.249 (0.043)</td><td class="num">−0.447 (0.077)</td><td class="num">1.80</td><td class="num">−0.054</td><td class="num">−0.054</td></tr>
+      <tr><td>Log-likelihood</td><td class="num">−393.2</td><td class="num">−393.0</td><td></td><td></td><td></td></tr>
+    </tbody></table></div>
+    <p>The coefficients differ by the familiar factor of about 1.8; the marginal effects agree to the third decimal. Predicted default probabilities from the probit: a safe firm (D/E 0.5, ROA 8%, log assets 10) has \(z = -2.03\), \(\hat P = \Phi(-2.03) = 2.1\%\); a leveraged one (2.5, 2%, 8) \(z = -0.37\), \(\hat P = 35\%\); a distressed one (4.0, −5%, 7) \(z = 0.82\), \(\hat P = 79\%\).</p>
+  </div>
+</section>
+<section id="ch16-s5" class="level2">
+<h2 class="anchored" data-anchor-id="ch16-s5">Evaluating the model</h2>
+  <p>The linear \(R^2\) does not apply. Use McFadden's pseudo-\(R^2\), AIC and BIC (\(-2\ell + 2k\), \(-2\ell + k\ln T\)), and classification metrics from the confusion matrix at a cut-off \(c\): sensitivity \(TP/(TP+FN)\), specificity \(TN/(TN+FP)\), precision \(TP/(TP+FP)\); the ROC curve plots sensitivity against \(1 - \)specificity for every \(c\), and its area (AUC) is 0.5 for a coin and 1 for a perfect classifier.</p>
+  <div class="tw"><table>
+    <tbody><tr><th>Default model, cut-off 0.5</th><th>Probit</th><th>Logit</th></tr>
+    <tr><td>Pseudo-\(R^2\)</td><td class="num">0.184</td><td class="num">0.184</td></tr>
+    <tr><td>Accuracy</td><td class="num">83.7%</td><td class="num">83.8%</td></tr>
+    <tr><td>Sensitivity (defaults caught)</td><td class="num">24.1%</td><td class="num">25.7%</td></tr>
+    <tr><td>Specificity</td><td class="num">97.4%</td><td class="num">97.2%</td></tr>
+    <tr><td>AUC</td><td class="num">0.786</td><td class="num">0.786</td></tr>
+    <tr><td>AIC / BIC</td><td class="num">794.4 / 814.1</td><td class="num">794.1 / 813.7</td></tr>
+  </tbody></table></div>
+  <div class="box warn"><div class="lbl">The cut-off is a decision, not a statistic</div>
+    <p>With 18.7% defaults, predicting "no default" for everyone is already 81% accurate, and at \(c = 0.5\) the model catches only a quarter of the defaults. A bank that loses more on a missed default than on a refused good customer should lower \(c\) (to the base rate, 0.19, say): sensitivity rises, specificity falls, the AUC is unchanged because it does not depend on \(c\). Choose \(c\) from the costs of the two errors.</p>
+  </div>
+</section>
+<section id="ch16-s6" class="level2">
+<h2 class="anchored" data-anchor-id="ch16-s6">Pitfalls</h2>
+  <ul>
+    <li><strong>Reporting coefficients as effects.</strong> Always add the AME (or odds ratios for the logit).</li>
+    <li><strong>Perfect prediction (separation).</strong> If a regressor splits the outcomes exactly (every firm with D/E above 5 defaults), \(\hat\beta\to\pm\infty\) and the MLE does not converge; drop the variable, use penalised (ridge/lasso) or exact logistic regression. Software does not always warn.</li>
+    <li><strong>Omitted variables</strong> bias logit and probit as they bias OLS.</li>
+    <li><strong>Logit or probit?</strong> Same answers in practice; probit is the finance tradition (latent normal), logit gives odds ratios and a closed form. Differences appear only in the tails.</li>
+  </ul>
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>import statsmodels.api as sm
+X = sm.add_constant(df[['debt_equity', 'roa', 'log_assets']]); y = df['default']
+probit = sm.Probit(y, X).fit();  print(probit.summary())
+print(probit.get_margeff().summary())            # average marginal effects
+logit  = sm.Logit(y, X).fit();   print(np.exp(logit.params))   # odds ratios
+p = probit.predict(X); yhat = (p &gt; 0.5).astype(int)
+from sklearn.metrics import roc_auc_score, confusion_matrix
+print(confusion_matrix(y, yhat), roc_auc_score(y, p))</code></pre>
+  </div>
+  <div class="box ex"><div class="lbl">Reading · Gujarati, Chapter 8, and a research example</div>
+    <p>Gujarati's smoking example runs the LPM, the logit (with and without an interaction) and the probit on the same data, and reads the logit through odds ratios; the coupons example (Table 8.7) shows the grouped-data version. In <em>Gender Bias in Entrepreneurship: What is the Role of the Founders' Entrepreneurial Background?</em> (Pistilli, Paccagnini, Breschi and Malerba, <em>Journal of Business Ethics</em>, 2022) the outcome is whether a start-up is funded; Tables 3 and 4 of the paper report logit and probit marginal effects, which agree, and Table 5 checks robustness with other link functions. That is the pattern to copy: coefficients in the appendix, marginal effects in the text.</p>
+  </div>
+  <div class="box hw"><div class="lbl">Homework</div><p>With the probit estimates above, compute the marginal effect of debt/equity for the safe firm (\(z = -2.03\)) and for the leveraged firm (\(z = -0.37\)) using \(\phi(z)\hat\beta\); compare with the AME of 0.108 and explain why the three numbers differ.</p></div>
+</section>
+<section id="ch16-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="ch16-quiz">Quick quiz</h2>
+  <div class="game mcq iq" data-ch="16"></div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch15.html" class="pagination-link" aria-label="Comparing estimators: OLS, MLE, method of moments, GMM, IV">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Comparing estimators: OLS, MLE, method of moments, GMM, IV</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch17.html" class="pagination-link" aria-label="Endogeneity, instrumental variables and 2SLS">
+        <span class="nav-page-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Endogeneity, instrumental variables and 2SLS</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>FIN 41660 Financial Econometrics · Online notes · Alessia Paccagnini, UCD Michael Smurfit Graduate Business School</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

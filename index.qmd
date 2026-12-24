@@ -1,0 +1,40 @@
+# How to use these notes {#preface .unnumbered}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <p class="lede">Online lecture notes, built from the class notes and slides. Parts I–IV cover the linear regression model: OLS, inference, misspecification and diagnostics, maximum likelihood and estimators beyond OLS. Parts V–VII cover time series: ARMA models and unit roots, volatility (ARCH and GARCH) and forecasting.</p>
+  <div class="meta">
+    <span>Alessia Paccagnini · UCD Michael Smurfit Graduate Business School</span>
+    <span class="status">Updated 21 December 2026 · the AI tutor is now at the top of every chapter (it was a pilot in Chapter 24) · from student feedback: a checklist and a study order at the top of every chapter, quick quizzes in Chapters 1–17 with 70 new questions, quiz feedback that explains why a wrong option is wrong with a link to the section and a similar question to retry, and a My progress page · earlier (30 November 2026 · pilot: AI tutor in Chapter 24 (Forecasting) · Chapter 0 extended: interactive timeline by era, the people behind each test, Nobel prizes, early pioneers, takeaways and further reading · earlier: new Part VI (Chapters 21–23: ARCH, GARCH, IGARCH, estimation, asymmetric models, with a worked S&amp;P 500 example and a GARCH lab) and Part VII (Chapters 24–26: forecasting with ARIMA and GARCH, forecast evaluation, out-of-sample design) · new review exercises, formula sheet sections, flashcards and chapter quizzes · Review games extended to Parts VI–VII: crossword 6, two new "read the output" rounds, Volatility line-up and Forecast arena · new adaptive Final review test · history: Bollerslev, Nelson, Mincer–Zarnowitz, Diebold–Mariano, and the women behind the methods of Parts V–VII · ARCH/GARCH example re-estimated on S&amp;P 500 returns 2006–2010 in percent)</span>
+  </div>
+  <p class="gstat">This is the Quarto edition of the notes. The AI tutor is available only in the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a>; everything else is here.</p>
+
+  <h4>Road map of Parts I–IV: the linear model</h4>
+  <p>Simple regression → multiple regression → OLS properties → inference and testing → what to do when the assumptions fail. The questions we learn to answer along the way, in the spirit of the first lecture:</p>
+  <ul>
+    <li><strong>How many hours of studying econometrics guarantee survival?</strong> Can a regression predict your grade from your study hours, and what is the minimum number of hours to pass without losing your mind?</li>
+    <li><strong>Can Netflix predict your grade?</strong> Forget study hours: is binge-watching the key variable we have been overlooking?</li>
+    <li><strong>Is talking to your pet statistically significant?</strong> Or are we barking up the wrong regression tree?</li>
+    <li><strong>When should a sports star switch to TikTok?</strong> A quadratic regression finds the statistically optimal moment to retire (Chapter 9, with Zlatan Ibrahimović as the example).</li>
+  </ul>
+  <p>And a serious one: how do we read the Python output of an asset-pricing regression such as the Fama–French five-factor model (market, size, value, profitability, investment; data from Kenneth French's library) and understand what is behind each number?</p>
+  <h4>How to study a chapter</h4>
+  <ol>
+    <li><strong>Start from the checklist</strong> at the top of the chapter: "By the end of this chapter you should be able to…". It says what to aim for before you read a line.</li>
+    <li><strong>Follow the first pass</strong> in the order given, and redo the in-class examples with pen and paper.</li>
+    <li><strong>Do the quick quiz</strong> at the end of the chapter. When an answer is wrong the quiz tells you why that option fails, points to the section to reread and offers a similar question for a second try.</li>
+    <li><strong>Come back for the second pass</strong>: longer derivations, extensions and software checks. Second pass means later, not optional: what is examinable is what the lectures and the exam guidance say.</li>
+    <li><strong>Stuck? Ask the AI tutor</strong> in the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of these notes, at the top of each chapter. It answers from the text of that chapter and gives a hint before a solution. It can be wrong, so check what it says against the notes.</li>
+    <li><strong>Tick what you can do</strong> without looking at the notes. <a href="progress.html#progress">My progress</a> collects the ticks, your best quiz scores and your flashcards in one table.</li>
+  </ol>
+  <h4>Boxes</h4>
+  <p>Each chapter corresponds to roughly one lecture topic. Boxes are used consistently throughout:</p>
+  <div class="box def"><div class="lbl">Definition</div><p>A term or object that you need to be able to state precisely.</p></div>
+  <div class="box key"><div class="lbl">Key result</div><p>A formula or statement that you should know by heart and be able to derive or interpret in the exam.</p></div>
+  <div class="box ex"><div class="lbl">In class</div><p>A worked example exactly as it was done on the board, with the same numbers.</p></div>
+  <div class="box hw"><div class="lbl">Homework</div><p>Something to do before the next lecture. All homework is also collected in <a href="appB.html#appB">Appendix B</a>.</p></div>
+  <p>Notation: \(t = 1,\dots,T\) indexes observations (time periods in a time series, individuals in a cross-section). \(K\) is the number of regressors <em>including</em> the constant, so \(K-1\) is the number of slope coefficients. Vectors and matrices are written in bold-free notation with their dimensions stated the first time they appear. A transpose is written \(X'\). Estimated quantities wear a hat: \(\hat\beta\), \(\hat u_t\), \(\hat\sigma^2\).</p>
+  <p>The software used in class is Python (<code>statsmodels</code>); all the regression outputs in these notes are Python outputs. The classic datasets (<code>gpa2</code>, <code>wage1</code>, <code>ceosal1</code>) come from the <code>wooldridge</code> package: <code>import wooldridge as w; gpa2 = w.data('gpa2')</code>.</p>
+```
+

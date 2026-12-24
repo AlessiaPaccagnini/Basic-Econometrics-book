@@ -1,0 +1,95 @@
+project:
+  type: book
+  output-dir: docs
+  resources:
+    - assets/**
+    - images/**
+
+book:
+  title: "Financial Econometrics"
+  subtitle: "FIN 41660 · Online notes"
+  author: "Alessia Paccagnini"
+  description: "Online lecture notes for FIN 41660 Financial Econometrics, UCD Michael Smurfit Graduate Business School."
+  search: true
+  page-navigation: true
+  sidebar:
+    style: docked
+    collapse-level: 1
+  page-footer:
+    center: "FIN 41660 Financial Econometrics · Online notes · Alessia Paccagnini, UCD Michael Smurfit Graduate Business School"
+  chapters:
+    - index.qmd
+    - progress.qmd
+    - history.qmd
+    - part: "Part I · OLS"
+      chapters:
+        - ch01.qmd
+        - ch02.qmd
+        - ch03.qmd
+        - ch04.qmd
+        - ch05.qmd
+    - part: "Part II · Inference"
+      chapters:
+        - ch06.qmd
+        - ch07.qmd
+        - ch08.qmd
+    - part: "Part III · Misspecification & diagnostics"
+      chapters:
+        - ch09.qmd
+        - ch10.qmd
+        - ch11.qmd
+        - ch12.qmd
+        - ch13.qmd
+    - part: "Part IV · Maximum likelihood & beyond OLS"
+      chapters:
+        - ch14.qmd
+        - ch15.qmd
+        - ch16.qmd
+        - ch17.qmd
+    - part: "Part V · Time series: ARMA & unit roots"
+      chapters:
+        - ch18.qmd
+        - ch19.qmd
+        - ch20.qmd
+    - part: "Part VI · Volatility: ARCH & GARCH"
+      chapters:
+        - ch21.qmd
+        - ch22.qmd
+        - ch23.qmd
+    - part: "Part VII · Forecasting"
+      chapters:
+        - ch24.qmd
+        - ch25.qmd
+        - ch26.qmd
+    - part: "Exam preparation"
+      chapters:
+        - review1.qmd
+        - review2.qmd
+        - review3.qmd
+        - formulas.qmd
+        - finaltest.qmd
+    - part: "Practice"
+      chapters:
+        - flashcards.qmd
+        - games.qmd
+  appendices:
+    - appA.qmd
+    - appB.qmd
+    - appC.qmd
+    - appD.qmd
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    toc-title: "In this chapter"
+    number-depth: 1
+    html-math-method:
+      method: mathjax
+      url: "https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"
+    html-table-processing: none
+    include-in-header: assets/head.html
+    link-external-newwindow: true
+    anchor-sections: true
+    smooth-scroll: true

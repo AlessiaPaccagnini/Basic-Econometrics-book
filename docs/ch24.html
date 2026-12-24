@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Online lecture notes for FIN 41660 Financial Econometrics, UCD Michael Smurfit Graduate Business School.">
+
+<title>24&nbsp; Forecasting with ARIMA and GARCH models – Financial Econometrics</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch25.html" rel="next">
+<link href="./ch23.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5a93335fc0ea00f1497f80dbf8262ed6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="stylesheet" href="assets/book.css">
+<script src="assets/bank.js"></script>
+<script src="assets/fe.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch24.html">Part VII · Forecasting</a></li><li class="breadcrumb-item"><a href="./ch24.html"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Forecasting with ARIMA and GARCH models</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Financial Econometrics</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How to use these notes</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./progress.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">My progress</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./history.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A short history of econometrics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Part I · OLS</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Simple regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Multiple regression in matrix form</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The classical assumptions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Deriving the OLS estimator</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Properties of OLS: BLUE</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Part II · Inference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Reading the output and goodness of fit</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Hypothesis testing: the t-test</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch08.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Testing restrictions: the F-test</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Part III · Misspecification &amp; diagnostics</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch09.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Misspecification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Multicollinearity and dummy variables</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch11.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Normality and parameter stability</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch12.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Heteroskedasticity</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch13.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Serial correlation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Part IV · Maximum likelihood &amp; beyond OLS</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch14.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Maximum likelihood estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch15.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Comparing estimators: OLS, MLE, method of moments, GMM, IV</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch16.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Binary choice: logit and probit</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch17.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Endogeneity, instrumental variables and 2SLS</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Part V · Time series: ARMA &amp; unit roots</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch18.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Stationary time series: ACF, PACF, AR, MA and ARMA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch19.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Nonstationarity: trends, unit roots and ARIMA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch20.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Spurious regression, cointegration and error correction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Part VI · Volatility: ARCH &amp; GARCH</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch21.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Volatility clustering and the ARCH model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch22.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">GARCH, persistence and IGARCH</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch23.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Estimating, checking and extending GARCH</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Part VII · Forecasting</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch24.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Forecasting with ARIMA and GARCH models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch25.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Evaluating forecasts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch26.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Out-of-sample design: rolling, recursive, pseudo and true</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Exam preparation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./review1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review exercises: reading test outputs on heteroskedasticity and serial correlation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./review2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review exercises: maximum likelihood, logit and probit, instrumental variables, time series</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./review3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review exercises: volatility and forecasting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./formulas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formula sheet for the mid-term</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./finaltest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Final review test: it adapts to you</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Practice</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./flashcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Flashcards</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./games.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review games</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-10-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appA.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python cheat-sheet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appB.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Homework collected</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appC.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Glossary of symbols</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appD.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Three ways to estimate a parameter</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">In this chapter</h2>
+   
+  <ul class="collapse">
+  <li><a href="#ch24-s1" id="toc-ch24-s1" class="nav-link active" data-scroll-target="#ch24-s1">What is forecasting?</a></li>
+  <li><a href="#ch24-s2" id="toc-ch24-s2" class="nav-link" data-scroll-target="#ch24-s2">In-sample versus out-of-sample</a></li>
+  <li><a href="#ch24-s3" id="toc-ch24-s3" class="nav-link" data-scroll-target="#ch24-s3">Forecasting ARMA models</a></li>
+  <li><a href="#ch24-s4" id="toc-ch24-s4" class="nav-link" data-scroll-target="#ch24-s4">Forecast uncertainty and forecast intervals</a></li>
+  <li><a href="#ch24-s5" id="toc-ch24-s5" class="nav-link" data-scroll-target="#ch24-s5">Direct versus indirect (iterated) forecasting</a></li>
+  <li><a href="#ch24-s6" id="toc-ch24-s6" class="nav-link" data-scroll-target="#ch24-s6">Forecasting volatility with GARCH</a></li>
+  <li><a href="#ch24-s7" id="toc-ch24-s7" class="nav-link" data-scroll-target="#ch24-s7">The random walk: the benchmark</a></li>
+  <li><a href="#ch24-ex" id="toc-ch24-ex" class="nav-link" data-scroll-target="#ch24-ex">Exercises</a></li>
+  <li><a href="#ch24-quiz" id="toc-ch24-quiz" class="nav-link" data-scroll-target="#ch24-quiz">Quick quiz</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch24.html">Part VII · Forecasting</a></li><li class="breadcrumb-item"><a href="./ch24.html"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Forecasting with ARIMA and GARCH models</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="ch24" class="quarto-section-identifier"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Forecasting with ARIMA and GARCH models</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><span style="display:none"><span class="math inline">\(\,\)</span></span></p>
+  <div class="chnum">Chapter 24 · Forecasting</div>
+  <p class="lede">Forecasting is prediction, and an important test of the adequacy of a model. This chapter builds the forecasts: for the mean from AR, MA and ARMA models, for the variance from GARCH. The next two chapters ask whether they are any good.</p>
+  <div class="box goals" id="ch24-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="24-0"><span>define the optimal forecast under squared-error loss</span></label></li>
+      <li><label><input type="checkbox" data-can="24-1"><span>compute forecasts of AR(1), MA(1) and ARMA(1,1) models at several horizons</span></label></li>
+      <li><label><input type="checkbox" data-can="24-2"><span>compute a forecast error variance and a forecast interval</span></label></li>
+      <li><label><input type="checkbox" data-can="24-3"><span>distinguish direct from iterated forecasts</span></label></li>
+      <li><label><input type="checkbox" data-can="24-4"><span>use the random walk as a benchmark</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch24-s1">What is forecasting?</a> → <a href="#ch24-s2">In-sample versus out-of-sample</a> → <a href="#ch24-s3">Forecasting ARMA models</a> → <a href="#ch24-s4">Forecast uncertainty and forecast intervals</a> → <a href="#ch24-s6">Forecasting volatility with GARCH</a> → <a href="#ch24-s7">The random walk: the benchmark</a> → <a href="#ch24-ex">Exercises</a> → <a href="#ch24-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch24-s5">Direct versus indirect (iterated) forecasting</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch24-gstat"></span></p>
+  </div>
+<section id="ch24-s1" class="level2">
+<h2 class="anchored" data-anchor-id="ch24-s1">What is forecasting?</h2>
+  <p>Examples: tomorrow's return on a share; the price of a house given its characteristics; the riskiness of a portfolio over the next year; the volatility of bond returns. Two main approaches: <strong>econometric (structural) forecasting</strong>, from a regression on explanatory variables, and <strong>time-series forecasting</strong>, from the past of the series itself. Predicting future outcomes matters for plans, investment decisions and economic policy; we make inference about the future from current and past data and a statistical model, and call the process econometric forecasting.</p>
+  <div class="box def"><div class="lbl">Point forecast and density forecast</div>
+    <p>The <strong>point forecast</strong> from model \(M\), at horizon \(h\), with information set \(\Omega_T\):</p>
+    \[ y^f_{T,h} = y_{T+h\mid T} = E(y_{T+h} \mid M, \Omega_T) . \]
+    <p>The <strong>density forecast</strong> \(p^f_{T,h}(u) = p_{T+h\mid T}(u)\) is the whole predictive distribution, with information on all its quantiles (<a href="ch25.html#ch25">Chapter 25</a>).</p>
+  </div>
+</section>
+<section id="ch24-s2" class="level2">
+<h2 class="anchored" data-anchor-id="ch24-s2">In-sample versus out-of-sample</h2>
+  <p>We expect the "forecast" of a model to be good in-sample: the parameters were chosen to fit those very observations. Say we have monthly FTSE returns for 120 months, 1990M1–1999M12. We could use all of them to build the model, or keep some back.</p>
+  <figure class="figure">
+    <svg viewbox="0 0 560 92" role="img" aria-label="Timeline from January 1990 to December 1999. The first nine years, to December 1998, are the in-sample estimation period; the last twelve months are the out-of-sample period.">
+      <rect x="20" y="22" width="420" height="26" rx="3" class="svg-fill-soft svg-acc" stroke-width="1.2"></rect>
+      <rect x="440" y="22" width="100" height="26" rx="3" class="svg-fill-gold svg-gold" stroke-width="1.2"></rect>
+      <text x="230" y="40" text-anchor="middle" class="svg-txt">In-sample estimation period</text>
+      <text x="490" y="40" text-anchor="middle" class="svg-txt">Out-of-sample</text>
+      <text x="20" y="68" class="svg-txtm">Jan 1990</text><text x="440" y="68" text-anchor="middle" class="svg-txtm">Dec 1998</text><text x="540" y="68" text-anchor="end" class="svg-txtm">Dec 1999</text>
+    </svg>
+    <figcaption>A <strong>pseudo-out-of-sample</strong> forecast: we pretend to know the data only until 1998:12, although we already have 1999. This lets us compare models in a "possible" forecasting exercise (<a href="ch26.html#ch26">Chapter 26</a>).</figcaption>
+  </figure>
+  <div class="box def"><div class="lbl">Terminology and notation</div>
+    <ul>
+      <li><strong>Predicted (fitted) values</strong> are in-sample; <strong>forecasts</strong> are out-of-sample, in the future.</li>
+      <li>\(Y_{T+1\mid T}\): the forecast of \(Y_{T+1}\) based on \(Y_T, Y_{T-1}, \dots\) using the population (true, unknown) coefficients. \(\hat Y_{T+1\mid T}\): the same using coefficients estimated with data through period \(T\). For an AR(1): \(Y_{T+1\mid T} = \beta_0 + \beta_1Y_T\) and \(\hat Y_{T+1\mid T} = \hat\beta_0 + \hat\beta_1Y_T\).</li>
+      <li><strong>Forecast error:</strong> \(Y_{T+1} - \hat Y_{T+1\mid T}\). A <em>residual</em> is in-sample; a forecast error is out-of-sample: the value of \(Y_{T+1}\) was not used to estimate the coefficients.</li>
+    </ul>
+  </div>
+  <div class="box key"><div class="lbl">The best predictor</div>
+    <p>The best predictor of \(Y_{T+h}\) given the information available at \(T\) (best in the sense of minimum mean squared error) is the conditional expectation:</p>
+    \[ Y_{T+h\mid T} = E[\,Y_{T+h} \mid I_T\,] . \]
+    <p>Everything below is this one rule applied to different models, using \(E(\varepsilon_{T+j} \mid I_T) = 0\) for every future shock \(j \ge 1\).</p>
+  </div>
+</section>
+<section id="ch24-s3" class="level2">
+<h2 class="anchored" data-anchor-id="ch24-s3">Forecasting ARMA models</h2>
+  <div class="box key"><div class="lbl">AR(1)</div>
+    <p>\(x_t = \phi_1x_{t-1} + \varepsilon_t\). Shift one period ahead, \(x_{T+1} = \phi_1x_T + \varepsilon_{T+1}\), and take expectations conditional on \(I_T = \{x_T, x_{T-1}, \dots\}\):</p>
+    \[ E(x_{T+1}\mid I_T) = \phi_1x_T, \qquad E(x_{T+2}\mid I_T) = \phi_1E(x_{T+1}\mid I_T) = \phi_1^2x_T, \qquad \dots \qquad E(x_{T+h}\mid I_T) = \phi_1^hx_T . \]
+    <p>With a constant, \(x_t = c + \phi_1x_{t-1} + \varepsilon_t\):</p>
+    \[ E(x_{T+h}\mid I_T) = c\,(1 + \phi_1 + \dots + \phi_1^{h-1}) + \phi_1^hx_T = \mu + \phi_1^h\,(x_T - \mu), \qquad \mu = \frac{c}{1-\phi_1} . \]
+    <p>As \(h \to \infty\) the forecast converges to the unconditional mean \(c/(1-\phi_1)\) if the process is stationary: the same mean reversion, at the same geometric rate, as the GARCH variance forecast of <a href="ch23.html#ch23">Chapter 23</a>.</p>
+  </div>
+  <div class="box key"><div class="lbl">MA(1)</div>
+    <p>\(x_t = \varepsilon_t + \theta\varepsilon_{t-1}\), so \(x_{T+1} = \varepsilon_{T+1} + \theta\varepsilon_T\) and</p>
+    \[ E(x_{T+1}\mid I_T) = \theta\,\varepsilon_T, \qquad E(x_{T+h}\mid I_T) = 0 \ \text{ for } h \ge 2 . \]
+    <p>\(\varepsilon_T\) is a realised shock: it is known at \(T\), but we do not observe it directly. Thanks to <strong>invertibility</strong> (<a href="ch18.html#ch18">Chapter 18</a>) it can be recovered from the past of the series, \(\varepsilon_T = \sum_{j=0}^{\infty}(-\theta)^jx_{T-j}\); in practice it is the last residual of the estimated model. Key insight: an MA(1) has one period of memory. Information at \(T\) helps to forecast \(T+1\) and nothing beyond; an MA(q) is forecastable for \(q\) periods.</p>
+  </div>
+  <div class="box key"><div class="lbl">ARMA(1,1)</div>
+    <p>\(x_t = \phi_1x_{t-1} + \varepsilon_t + \theta_1\varepsilon_{t-1}\). One step: \(x_{T+1\mid T} = \phi_1x_T + \theta_1\varepsilon_T\), with \(\varepsilon_T\) again obtained by invertibility:</p>
+    \[ \varepsilon_t = (1+\theta_1L)^{-1}(x_t - \phi_1x_{t-1}) = \sum_{j=0}^{\infty}(-\theta_1)^j(x_{t-j} - \phi_1x_{t-j-1}) . \]
+    <p>Two steps:</p>
+    \[ x_{T+2\mid T} = \phi_1x_{T+1\mid T} + \underbrace{E(\varepsilon_{T+2}\mid I_T)}_{0} + \theta_1\underbrace{E(\varepsilon_{T+1}\mid I_T)}_{0} = \phi_1\,x_{T+1\mid T} . \]
+    <p>From \(T+2\) onward the forecast is driven only by the AR part of the process. For an ARIMA model, forecast the differences and cumulate them back to the level.</p>
+  </div>
+</section>
+<section id="ch24-s4" class="level2">
+<h2 class="anchored" data-anchor-id="ch24-s4">Forecast uncertainty and forecast intervals</h2>
+  <p>A measure of uncertainty is needed to build forecast intervals and to know what accuracy to expect. Consider \(\hat Y_{T+1\mid T} = \hat\beta_0 + \hat\beta_1Y_T + \hat\beta_2X_T\). The forecast error is</p>
+  \[ Y_{T+1} - \hat Y_{T+1\mid T} = u_{T+1} - \left[(\hat\beta_0-\beta_0) + (\hat\beta_1-\beta_1)Y_T + (\hat\beta_2-\beta_2)X_T\right], \]
+  <p>with two components: the randomness of the model (the future shock \(u_{T+1}\)) and the randomness of the sample (parameter uncertainty, which shrinks as \(T\) grows).</p>
+  <div class="box def"><div class="lbl">How uncertainty grows with the horizon (ignoring parameter uncertainty)</div>
+    <p>For an AR(1) the \(h\)-step error is \(\varepsilon_{T+h} + \phi\varepsilon_{T+h-1} + \dots + \phi^{h-1}\varepsilon_{T+1}\), so</p>
+    \[ \operatorname{Var}(e_{T+h\mid T}) = \sigma^2\left(1 + \phi^2 + \dots + \phi^{2(h-1)}\right) \to \frac{\sigma^2}{1-\phi^2} = \operatorname{Var}(x_t) . \]
+    <p>Stationary process: the interval widens and then stabilises at the unconditional variance. Random walk (\(\phi = 1\)): \(\operatorname{Var}(e_{T+h\mid T}) = h\,\sigma^2\), the interval grows like \(\sqrt h\) without limit. A 95% interval under normality is forecast \(\pm 1.96\sqrt{\operatorname{Var}(e_{T+h\mid T})}\). With GARCH errors \(\sigma^2\) is replaced by the forecasts \(\sigma^2_{T+s\mid T}\): the interval is wide after a turbulent day and narrow after a calm one.</p>
+  </div>
+  <div class="box ex"><div class="lbl">Worked example · AR(1) forecasts by hand</div>
+    <p>\(y_t = 0.6 + 0.7\,y_{t-1} + \varepsilon_t\), \(\sigma^2 = 1\), last observation \(y_T = 4\). Unconditional mean \(0.6/0.3 = 2\).</p>
+    <div class="tw"><table>
+      <tbody><tr><th>\(h\)</th><th>forecast \(2 + 0.7^h\times2\)</th><th>error variance</th><th>std. error</th><th>95% interval</th></tr>
+      <tr><td class="num">1</td><td class="num">3.400</td><td class="num">1</td><td class="num">1.000</td><td class="num">[1.44, 5.36]</td></tr>
+      <tr><td class="num">2</td><td class="num">2.980</td><td class="num">1.49</td><td class="num">1.221</td><td class="num">[0.59, 5.37]</td></tr>
+      <tr><td class="num">3</td><td class="num">2.686</td><td class="num">1.7301</td><td class="num">1.315</td><td class="num">[0.11, 5.26]</td></tr>
+      <tr><td class="num">∞</td><td class="num">2.000</td><td class="num">1.9608</td><td class="num">1.400</td><td class="num">[−0.74, 4.74]</td></tr>
+    </tbody></table></div>
+    <p>The point forecast decays to the mean at rate 0.7; the standard error rises from \(\sigma\) to the unconditional standard deviation \(1/\sqrt{1-0.49} = 1.40\). Far enough ahead the model knows nothing more than the long-run distribution.</p>
+  </div>
+</section>
+<section id="ch24-s5" class="level2">
+<h2 class="anchored" data-anchor-id="ch24-s5">Direct versus indirect (iterated) forecasting</h2>
+  <p>Two ways to produce a forecast for \(h &gt; 1\).</p>
+  <div class="box def"><div class="lbl">Indirect (iterated)</div>
+    <p>Estimate the one-step model and iterate it forward (the chain rule of forecasting). For \(y_t = c + \phi y_{t-1} + \varepsilon_t\):</p>
+    \[ \hat y_{T+1\mid T} = \hat c + \hat\phi y_T, \qquad \hat y_{T+2\mid T} = \hat c + \hat\phi\,\hat y_{T+1\mid T}, \qquad \hat y_{T+h\mid T} = \hat c\,\frac{1-\hat\phi^h}{1-\hat\phi} + \hat\phi^hy_T . \]
+    <p>Uses all the dynamic structure of the model; efficient under correct specification.</p>
+  </div>
+  <div class="box def"><div class="lbl">Direct</div>
+    <p>Estimate a separate regression for each horizon, with \(y_{t+h}\) on the left:</p>
+    \[ y_{t+h} = c^{(h)} + \phi^{(h)}y_t + \varepsilon^{(h)}_{t+h}, \qquad \hat y^{\,direct}_{T+h\mid T} = \hat c^{(h)} + \hat\phi^{(h)}y_T . \]
+    <p>For \(h = 1\) regress \(y_{t+1}\) on \(y_t\); for \(h = 4\) regress \(y_{t+4}\) on \(y_t\): a different regression with different parameters. With more lags, \(y_{t+h} = c^{(h)} + \phi_1^{(h)}y_t + \dots + \phi_p^{(h)}y_{t-p+1} + \varepsilon^{(h)}_{t+h}\). Three things to remember: the error \(\varepsilon^{(h)}_{t+h}\) is an MA(\(h-1\)) because the observations overlap, so use HAC (Newey–West) standard errors (<a href="ch13.html#ch13">Chapter 13</a>); different lag lengths can be used at different horizons; and the direct regression is the forecasting twin of the <strong>local projection</strong> (Jordà, 2005) used for impulse responses, \(y_{t+h} = \alpha^{(h)} + \beta^{(h)}x_t + \gamma^{(h)}z_t + \varepsilon^{(h)}_{t+h}\).</p>
+  </div>
+  <div class="tw"><table>
+    <tbody><tr><th></th><th>Indirect (iterated)</th><th>Direct</th></tr>
+    <tr><td>Model estimation</td><td>one model for all \(h\)</td><td>a separate model per \(h\)</td></tr>
+    <tr><td>Efficiency</td><td>higher if correctly specified</td><td>lower (more parameters)</td></tr>
+    <tr><td>Robustness</td><td>sensitive to misspecification</td><td>robust to misspecification</td></tr>
+    <tr><td>Bias</td><td>can accumulate over \(h\)</td><td>directly estimated</td></tr>
+    <tr><td>Standard errors</td><td>standard</td><td>HAC required</td></tr>
+  </tbody></table></div>
+  <p>Practical guidance: short horizons or a well-specified model → indirect; long horizons or an uncertain specification → direct. If the AR(1) is the true model, \(\phi^{(h)} = \phi^h\) and the two coincide in large samples.</p>
+</section>
+<section id="ch24-s6" class="level2">
+<h2 class="anchored" data-anchor-id="ch24-s6">Forecasting volatility with GARCH</h2>
+  <p>From <a href="ch23.html#ch23">Chapter 23</a>, for \(\sigma_t^2 = \omega + \alpha\varepsilon_{t-1}^2 + \beta\sigma_{t-1}^2\):</p>
+  \[ \sigma^2_{T+1\mid T} = \omega + \alpha\varepsilon_T^2 + \beta\sigma_T^2, \qquad \sigma^2_{T+h\mid T} = \omega\sum_{i=0}^{h-2}(\alpha+\beta)^i + (\alpha+\beta)^{h-1}\sigma^2_{T+1\mid T} = \bar\sigma^2 + (\alpha+\beta)^{h-1}\left(\sigma^2_{T+1\mid T} - \bar\sigma^2\right) . \]
+  <p>Mean reversion: \(\sigma^2_{T+h\mid T} \to \bar\sigma^2 = \omega/(1-\alpha-\beta)\). The one-step variance forecast is known exactly at \(T\); this is an iterated forecast of the variance. An ARMA–GARCH model therefore gives the same <em>point</em> forecast of the mean as the ARMA (up to the change in the estimated coefficients) but a different, time-varying <em>interval</em>.</p>
+</section>
+<section id="ch24-s7" class="level2">
+<h2 class="anchored" data-anchor-id="ch24-s7">The random walk: the benchmark</h2>
+  <div class="box key"><div class="lbl">The model and its forecast</div>
+    \[ y_t = y_{t-1} + \varepsilon_t,\quad \varepsilon_t \sim WN(0,\sigma^2) \qquad\Longrightarrow\qquad \hat y_{T+h\mid T} = y_T \ \text{ for all } h . \]
+    <p>The best prediction of tomorrow is today's value: "no change". The uncertainty around it grows with the horizon, \(h\sigma^2\).</p>
+    <p>Why it is the benchmark: it is the simplest possible forecast, and it is surprisingly hard to beat for many financial series. Meese and Rogoff (1983) showed that a random walk beats structural exchange-rate models out of sample. The principle: <em>a model that cannot beat the random walk is not worth using</em>.</p>
+    <div class="tw"><table>
+      <tbody><tr><th>The random walk often wins for</th><th>You can beat it when</th></tr>
+      <tr><td>stock prices</td><td>the series is mean-reverting</td></tr>
+      <tr><td>exchange rates</td><td>there is strong seasonality</td></tr>
+      <tr><td>commodity prices</td><td>leading indicators are available</td></tr>
+    </tbody></table></div>
+    <p>Other common benchmarks: an AR(1) and the historical mean. For volatility: the constant variance and the EWMA of <a href="ch22.html#ch22">Chapter 22</a>.</p>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · ARIMA versus ARIMA-GARCH (simulated price series, 20 forecasts)</div>
+    <p>ARIMA(1,1,1): \((1-\phi_1L)(1-L)y_t = (1+\theta_1L)\varepsilon_t\), constant variance. ARIMA(1,1,1)-GARCH(1,1): the same mean with \(\sigma_t^2 = \omega + \alpha\varepsilon_{t-1}^2 + \beta\sigma_{t-1}^2\).</p>
+    <div class="tw"><table>
+      <tbody><tr><th></th><th>RMSE</th><th>MAE</th><th>MAPE (%)</th><th>AIC</th><th>BIC</th></tr>
+      <tr><td>ARIMA</td><td class="num">0.561</td><td class="num">0.507</td><td class="num">0.85</td><td class="num">246.5</td><td class="num">261.1</td></tr>
+      <tr><td>ARIMA-GARCH</td><td class="num"><span class="mark">0.345</span></td><td class="num"><span class="mark">0.308</span></td><td class="num"><span class="mark">0.65</span></td><td class="num"><span class="mark">232.7</span></td><td class="num"><span class="mark">251.0</span></td></tr>
+    </tbody></table></div>
+    <p>Lower is better on every measure. The two point forecasts are close to each other; what differs most on the chart shown in class is the band around them: wider and growing for the ARIMA, narrower for the ARIMA-GARCH, whose interval uses the conditional variance at the forecast origin instead of the average variance of the whole sample. The better fit (AIC, BIC) comes from modelling the volatility clustering; the three accuracy measures are defined in the next chapter.</p>
+  </div>
+
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>from statsmodels.tsa.arima.model import ARIMA
+fit = ARIMA(y[:R], order=(1,0,0)).fit()                 # estimate on the first R observations
+fc  = fit.get_forecast(steps=8)
+fc.predicted_mean, fc.se_mean, fc.conf_int(alpha=0.05)  # iterated forecasts, standard errors, 95% intervals
+
+import statsmodels.api as sm                             # direct forecast for horizon h
+h = 4
+d = sm.OLS(y[h:], sm.add_constant(y[:-h])).fit(cov_type='HAC', cov_kwds={'maxlags': h-1})
+d.params[0] + d.params[1]*y[-1]
+
+from arch import arch_model                              # AR(1)-GARCH(1,1): mean and variance forecasts
+g = arch_model(r, mean='AR', lags=1, vol='GARCH', p=1, q=1).fit(disp='off')
+f = g.forecast(horizon=10); f.mean.iloc[-1], f.variance.iloc[-1]</code></pre>
+  </div>
+</section>
+<section id="ch24-ex" class="level2">
+<h2 class="anchored" data-anchor-id="ch24-ex">Exercises</h2>
+  <div class="box hw"><div class="lbl">Exercises</div>
+    <ol>
+      <li>\(y_t = 1 + 0.5y_{t-1} + \varepsilon_t\), \(\sigma^2 = 4\), \(y_T = 6\). Compute the forecasts for \(h = 1, 2, 3\) and \(h \to \infty\), and the 95% interval for \(h = 2\).</li>
+      <li>\(x_t = \varepsilon_t + 0.6\varepsilon_{t-1}\) and the last residual is \(\hat\varepsilon_T = -1.5\). Forecast \(x_{T+1}\) and \(x_{T+2}\). What is the forecast error variance at each horizon if \(\sigma^2 = 1\)?</li>
+      <li>ARMA(1,1) with \(\phi_1 = 0.8\), \(\theta_1 = 0.4\), \(x_T = 2\), \(\hat\varepsilon_T = 0.5\). Forecast \(x_{T+1}\), \(x_{T+2}\), \(x_{T+3}\).</li>
+      <li>A price follows a random walk with \(\sigma = 2\) and today is at 100. Give the point forecast and the 95% interval for 1, 4 and 25 days ahead.</li>
+      <li>An AR(1) estimated on monthly data has \(\hat\phi = 0.9\). A direct regression of \(y_{t+6}\) on \(y_t\) gives \(\hat\phi^{(6)} = 0.35\). What would the iterated model imply, and what does the difference suggest?</li>
+      <li>Explain the difference between a residual and a forecast error, and why an in-sample \(R^2\) is not a measure of forecasting ability.</li>
+    </ol>
+    <details><summary>Solutions</summary>
+      <p><strong>1.</strong> Mean \(1/0.5 = 2\). Forecasts \(2 + 0.5^h\times4\): 4.0, 3.0, 2.5, → 2. Variance at \(h = 2\): \(4(1 + 0.25) = 5\), standard error 2.236; interval \(3.0 \pm 4.38 = [-1.38, 7.38]\).</p>
+      <p><strong>2.</strong> \(x_{T+1\mid T} = 0.6\times(-1.5) = -0.9\); \(x_{T+2\mid T} = 0\). Error variances: \(\sigma^2 = 1\) at \(h = 1\); \((1 + 0.36)\sigma^2 = 1.36\) at \(h \ge 2\), the unconditional variance.</p>
+      <p><strong>3.</strong> \(x_{T+1\mid T} = 0.8\times2 + 0.4\times0.5\) \({}= 1.8\); \(x_{T+2\mid T} = 0.8\times1.8 = 1.44\); \(x_{T+3\mid T} = 1.152\).</p>
+      <p><strong>4.</strong> Point forecast 100 at every horizon. Standard errors \(2\sqrt h\): 2, 4, 10. Intervals: [96.1, 103.9], [92.2, 107.8], [80.4, 119.6].</p>
+      <p><strong>5.</strong> Iterated: \(0.9^6 = 0.53\). The direct estimate 0.35 is much lower: the series is less persistent at six months than an AR(1) extrapolated from one-month dynamics implies, a sign that the AR(1) is misspecified (more lags, or a different process). At long horizons the direct forecast is the safer one.</p>
+      <p><strong>6.</strong> A residual uses coefficients estimated with that same observation; a forecast error does not. In-sample fit can always be improved by adding parameters (overfitting: the model captures noise, not signal), which typically makes out-of-sample forecasts worse.</p>
+    </details>
+  </div>
+</section>
+<section id="ch24-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="ch24-quiz">Quick quiz</h2>
+  <div class="game mcq iq" data-ch="24"></div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch23.html" class="pagination-link" aria-label="Estimating, checking and extending GARCH">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Estimating, checking and extending GARCH</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch25.html" class="pagination-link" aria-label="Evaluating forecasts">
+        <span class="nav-page-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Evaluating forecasts</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>FIN 41660 Financial Econometrics · Online notes · Alessia Paccagnini, UCD Michael Smurfit Graduate Business School</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

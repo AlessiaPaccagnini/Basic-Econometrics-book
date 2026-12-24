@@ -1,0 +1,80 @@
+# Python cheat-sheet {#appA}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Appendix A</div>
+  <p>Everything in these notes with <code>statsmodels</code>. Assume <code>df</code> is a pandas DataFrame.</p>
+<pre><code>import numpy as np, pandas as pd
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from statsmodels.stats.diagnostic import (het_breuschpagan, het_white,
+                                          het_goldfeldquandt, acorr_breusch_godfrey,
+                                          linear_reset)
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+from statsmodels.stats.stattools import durbin_watson, jarque_bera
+
+# --- OLS (Chapters 4-7) ---
+model = smf.ols("y ~ x2 + x3", data=df).fit()      # constant added automatically
+print(model.summary())
+model.params, model.bse, model.tvalues, model.pvalues, model.conf_int()
+model.resid, model.fittedvalues, model.rsquared, model.rsquared_adj
+model.ssr                         # RSS ;  model.ess = ESS ;  model.centered_tss = TSS
+model.aic, model.bic              # information criteria: smaller is better
+sigma2_hat = model.ssr / model.df_resid           # RSS / (T - K)
+
+# --- F-tests of restrictions (Chapter 8) ---
+model.f_test("x2 + x3 = 1")                        # Case 1
+model.f_test("x2 = 0, x3 = 0")                     # Case 2, joint significance
+
+# --- Specification (Chapter 9) ---
+linear_reset(model, power=3, use_f=True)           # Ramsey RESET
+smf.ols("np.log(y) ~ np.log(x2)", data=df).fit()   # log-log
+smf.ols("y ~ x2 + I(x2**2)", data=df).fit()        # quadratic
+
+# --- Multicollinearity & dummies (Chapter 10) ---
+X = model.model.exog
+[variance_inflation_factor(X, j) for j in range(1, X.shape[1])]   # VIF per slope
+np.linalg.cond(X)                                  # condition number
+smf.ols("y ~ x2 + C(quarter)", data=df).fit()      # dummies, one category dropped automatically
+smf.ols("y ~ x2 + female + female:x2", data=df).fit()   # additive + multiplicative dummy
+from sklearn.linear_model import Ridge, Lasso
+Ridge(alpha=1.0).fit(df[["x2","x3"]], df["y"]).coef_     # alpha = lambda
+Lasso(alpha=0.1).fit(df[["x2","x3"]], df["y"]).coef_     # some coefficients exactly 0
+
+# --- Normality (Chapter 11) ---
+jarque_bera(model.resid)                           # (JB, p-value, skew, kurtosis)
+
+# --- Heteroskedasticity (Chapter 12) ---
+het_breuschpagan(model.resid, model.model.exog)    # (LM, p, F, p)
+het_white(model.resid, model.model.exog)
+het_goldfeldquandt(model.model.endog, model.model.exog, split=0.5)
+robust = smf.ols("y ~ x2 + x3", data=df).fit(cov_type="HC1")     # White robust s.e.
+wls = smf.wls("y ~ x2 + x3", data=df, weights=1/df["x2"]).fit()  # WLS
+
+# --- Serial correlation (Chapter 13) ---
+durbin_watson(model.resid)
+acorr_breusch_godfrey(model, nlags=2)              # (LM, p, F, p)
+hac = smf.ols("y ~ x2 + x3", data=df).fit(cov_type="HAC", cov_kwds={"maxlags": 4})  # Newey-West
+from statsmodels.regression.linear_model import GLSAR
+GLSAR(df["y"], sm.add_constant(df[["x2","x3"]]), rho=1).iterative_fit(maxiter=10)   # Cochrane-Orcutt
+# --- Part VI: ARCH / GARCH (pip install arch) ---
+from arch import arch_model
+from statsmodels.stats.diagnostic import het_arch, acorr_ljungbox
+r = 100*np.log(df['price']).diff().dropna()                # returns in percent
+het_arch(r - r.mean(), nlags=5)                            # ARCH-LM: (LM, p, F, p)
+g = arch_model(r, mean='Constant', vol='GARCH', p=1, q=1).fit(disp='off')   # add o=1 (GJR), dist='t', vol='EGARCH'
+g.summary(); g.conditional_volatility; z = g.std_resid
+acorr_ljungbox(z**2, lags=[10])                            # diagnostics on squared standardised residuals
+g.forecast(horizon=10).variance.iloc[-1]                   # variance forecasts
+
+# --- Part VII: forecasting and evaluation ---
+from statsmodels.tsa.arima.model import ARIMA
+fc = ARIMA(y, order=(1,0,0)).fit().get_forecast(8)         # fc.predicted_mean, fc.se_mean, fc.conf_int()
+e1, e2 = actual - f1, actual - f2                          # out-of-sample errors of two models
+np.sqrt((e1**2).mean()) / np.sqrt((e2**2).mean())          # Theil's U
+sm.OLS(actual, sm.add_constant(f1)).fit().f_test('const = 0, x1 = 1')        # Mincer-Zarnowitz
+d = e1**2 - e2**2                                          # Diebold-Mariano (h-step: maxlags = h-1)
+sm.OLS(d, np.ones(len(d))).fit(cov_type='HAC', cov_kwds={'maxlags': 0}).tvalues[0]</code></pre>
+```
+

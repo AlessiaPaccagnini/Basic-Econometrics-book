@@ -1,0 +1,28 @@
+# Glossary of symbols {#appC}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Appendix C</div>
+  <div class="tw"><table>
+    <tr><th>Symbol</th><th>Meaning</th></tr>
+    <tr><td>\(T\)</td><td>number of observations (sample size)</td></tr>
+    <tr><td>\(K\)</td><td>number of regressors including the constant; \(K-1\) slopes</td></tr>
+    <tr><td>\(T-K\)</td><td>residual degrees of freedom</td></tr>
+    <tr><td>\(\beta,\ \hat\beta\)</td><td>true coefficients; OLS estimates \((X'X)^{-1}X'Y\)</td></tr>
+    <tr><td>\(u_t,\ \hat u_t\)</td><td>error (unobserved); residual \(y_t - \hat y_t\)</td></tr>
+    <tr><td>\(\sigma^2,\ \hat\sigma^2\)</td><td>error variance; its unbiased estimator RSS/\((T-K)\)</td></tr>
+    <tr><td>\(I_T\)</td><td>identity matrix of order \(T\)</td></tr>
+    <tr><td>TSS, ESS, RSS</td><td>total, explained, residual sum of squares; TSS = ESS + RSS with a constant</td></tr>
+    <tr><td>\(R^2,\ \bar R^2\)</td><td>coefficient of determination; adjusted for degrees of freedom</td></tr>
+    <tr><td>AIC, BIC, HQ</td><td>information criteria: fit plus a penalty on \(K\); smaller is better</td></tr>
+    <tr><td>\(\alpha\)</td><td>significance level (1%, 5%, 10%)</td></tr>
+    <tr><td>\(m\)</td><td>number of restrictions in an F-test</td></tr>
+    <tr><td>\(\rho\)</td><td>autocorrelation coefficient of the errors; DW \(\approx 2(1-\hat\rho)\)</td></tr>
+    <tr><td>\(d_L,\ d_U\)</td><td>lower and upper Durbin–Watson critical values</td></tr>
+    <tr><td>plim</td><td>probability limit (consistency)</td></tr>
+    <tr><td>\(L(\theta),\ \ell(\theta)\)</td><td>likelihood and log-likelihood functions; \(\hat\theta_{MLE}\) maximises them</td></tr>
+    <tr><td>BLUE</td><td>best linear unbiased estimator</td></tr>
+  </table></div>
+```
+

@@ -1,0 +1,436 @@
+# Estimating, checking and extending GARCH {#ch23}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 23 · Lecture 11</div>
+  <p class="lede">GARCH models are non-linear, so OLS is out and maximum likelihood comes in. Then the usual discipline: read the output, check the standardised residuals, compare models, and only then extend to fat tails, asymmetry and risk premia.</p>
+  <div class="box goals" id="ch23-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="23-0"><span>read a GARCH output from Python: coefficients, log-likelihood, AIC and BIC</span></label></li>
+      <li><label><input type="checkbox" data-can="23-1"><span>check the standardised residuals and their squares</span></label></li>
+      <li><label><input type="checkbox" data-can="23-2"><span>compare models with a likelihood ratio test and with information criteria</span></label></li>
+      <li><label><input type="checkbox" data-can="23-3"><span>test for the leverage effect with GJR and EGARCH</span></label></li>
+      <li><label><input type="checkbox" data-can="23-4"><span>forecast the variance by hand, one and several steps ahead</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch23-s2">Reading the Python output</a> → <a href="#ch23-s3">Fat tails: QML, Student's \(t\) and GED</a> → <a href="#ch23-s4">Model comparison and diagnostic checking</a> → <a href="#ch23-s5">Asymmetric models: the leverage effect</a> → <a href="#ch23-s7">Forecasting the variance</a> → <a href="#ch23-ex">Exercises</a> → <a href="#ch23-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch23-s1">Maximum likelihood estimation</a> → <a href="#ch23-s6">GARCH-in-mean</a> → <a href="#ch23-s8">Worked example: the same steps when the true model is known</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch23-gstat"></span></p>
+  </div>
+```
+
+## Maximum likelihood estimation {#ch23-s1}
+
+```{=html}
+  <p>The variance equation depends on \(\sigma_{t-1}^2\), which is not observed: the model is non-linear in the parameters and cannot be estimated by OLS. We use the method of <a href="ch14.html#ch14">Chapter 14</a>: find the parameter values that make the observed data most likely.</p>
+  <div class="box key"><div class="lbl">Log-likelihood of an AR(1)-GARCH(1,1) with normal errors</div>
+    \[ y_t = \mu + \phi y_{t-1} + u_t,\quad u_t \mid I_{t-1} \sim N(0,\sigma_t^2), \qquad \sigma_t^2 = \omega + \alpha u_{t-1}^2 + \beta\sigma_{t-1}^2 \]
+    \[ \log L = -\frac{T}{2}\log(2\pi) - \frac12\sum_{t=1}^{T}\log\sigma_t^2 - \frac12\sum_{t=1}^{T}\frac{(y_t - \mu - \phi y_{t-1})^2}{\sigma_t^2} \]
+    <p>Compare with the regression log-likelihood of Chapter 14: the single \(\sigma^2\) has become a \(\sigma_t^2\) for every observation. A large residual costs little on a day when \(\sigma_t^2\) is large (third term) but a large \(\sigma_t^2\) is itself penalised (second term): the estimates balance the two.</p>
+  </div>
+  <div class="box def"><div class="lbl">Steps in the estimation</div>
+    <ol>
+      <li>Set up the log-likelihood.</li>
+      <li>Use a regression to get initial guesses for the parameters of the mean.</li>
+      <li>Choose initial guesses for the variance parameters; a common choice is \(\omega = 0.1\,\hat\sigma^2\), \(\alpha = 0.05\), \(\beta = 0.9\).</li>
+      <li>Numerical optimisation (BHHH, BFGS or Marquardt), iterating until convergence.</li>
+      <li>Check convergence: change in the parameters and in the log-likelihood below a tolerance.</li>
+    </ol>
+    <p><strong>Potential problem:</strong> local optima. Try different starting values and check that the estimates do not change.</p>
+  </div>
+```
+
+## Reading the Python output {#ch23-s2}
+
+```{=html}
+  <p>The example: S&amp;P 500 daily returns in percent, 2006–2010, \(T = 1259\) (the series of Chapter 21 and of the figures in Chapter 22), with a constant mean, estimated with the <code>arch</code> package. Each output has a <em>Mean Model</em> block and a <em>Volatility Model</em> block; standard errors are robust (Bollerslev–Wooldridge), the default. The numbers differ from those on the lecture slides, which used a different sample; the steps and the reading of the output are the same.</p>
+  <div class="box ex"><div class="lbl">Example · ARCH(1)</div>
+<pre>
+from arch import arch_model
+arch1 = arch_model(r, mean='Constant', vol='ARCH', p=1).fit()
+
+                      Constant Mean - ARCH Model Results
+==============================================================================
+Dep. Variable:                Returns   R-squared:                       0.000
+Mean Model:             Constant Mean   Adj. R-squared:                  0.000
+Vol Model:                       ARCH   Log-Likelihood:               -2283.81
+Distribution:                  Normal   AIC:                           4573.63
+Method:            Maximum Likelihood   BIC:                           4589.04
+                                        No. Observations:                 1259
+                                        Df Residuals:                     1258
+                                        Df Model:                            1
+                                 Mean Model
+===========================================================================
+                 coef    std err          t      P>|t|     95.0% Conf. Int.
+---------------------------------------------------------------------------
+mu             0.0378  5.047e-02      0.749      0.454 [-6.114e-02,  0.137]
+                            Volatility Model
+========================================================================
+                 coef    std err          t      P>|t|  95.0% Conf. Int.
+------------------------------------------------------------------------
+omega          1.6812      0.223      7.547  4.449e-14 [  1.245,  2.118]
+alpha[1]       0.3821      0.134      2.847  4.408e-03 [  0.119,  0.645]
+========================================================================
+Covariance estimator: robust
+</pre>
+    \[ \hat\sigma_t^2 = \underset{(0.000)}{1.68} + \underset{(0.004)}{0.38}\,\varepsilon_{t-1}^2 \qquad (p\text{-values in parentheses}) \]
+    <ul>
+      <li>\(\hat\mu = 0.038\), \(p = 0.454\): the mean daily return is not different from zero. \(R^2 = 0\) because the mean equation is only a constant; it says nothing about the variance equation.</li>
+      <li>\(\hat\omega = 1.68\): the baseline variance, in percent squared.</li>
+      <li>\(\hat\alpha = 0.38\), significant at 1%: yesterday's squared shock passes 38% of its size into today's variance. After the \(-9.47\%\) of 15 October 2008 the model says about \(1.68 + 0.38\times90 \approx 36\) for the next day, and back to normal two days later.</li>
+      <li>Unconditional variance: \(1.6812/(1-0.3821) = 2.72\), a daily volatility of 1.65% (the sample variance is 2.48).</li>
+      <li>Limitation: no \(\beta\). Volatility shocks have no memory beyond one period, and the diagnostics say so: Ljung–Box on the squared standardised residuals gives \(Q(10) = 445.5\), far above 18.3.</li>
+    </ul>
+  </div>
+  <div class="box ex"><div class="lbl">Example · GARCH(1,1), normal distribution</div>
+<pre>
+garch = arch_model(r, mean='Constant', vol='GARCH', p=1, q=1).fit()
+
+Vol Model:                      GARCH   Log-Likelihood:               -1952.93
+Distribution:                  Normal   AIC:                           3913.85
+                                        BIC:                           3934.40
+                                Mean Model
+==========================================================================
+                 coef    std err          t      P>|t|    95.0% Conf. Int.
+--------------------------------------------------------------------------
+mu             0.0597  2.540e-02      2.350  1.879e-02 [9.898e-03,  0.109]
+                               Volatility Model
+=============================================================================
+                 coef    std err          t      P>|t|       95.0% Conf. Int.
+-----------------------------------------------------------------------------
+omega          0.0152  8.515e-03      1.784  7.439e-02 [-1.497e-03,3.188e-02]
+alpha[1]       0.0854  1.443e-02      5.917  3.288e-09    [5.711e-02,  0.114]
+beta[1]        0.9067  1.417e-02     63.966      0.000      [  0.879,  0.934]
+=============================================================================
+</pre>
+    \[ \hat\sigma_t^2 = \underset{(0.074)}{0.015} + \underset{(0.000)}{0.085}\,\varepsilon_{t-1}^2 + \underset{(0.000)}{0.907}\,\sigma_{t-1}^2 \]
+    <ul>
+      <li>\(\hat\alpha = 0.085\) and \(\hat\beta = 0.907\), both highly significant: a moderate reaction to news and a very large carry-over of yesterday's variance. These are the "typical" S&amp;P 500 values of Chapter 22.</li>
+      <li>\(\hat\alpha + \hat\beta = 0.992 < 1\): stationary, but only just. Half-life \(\ln0.5/\ln0.992 = 88\) days; unconditional variance \(\hat\omega/(1-\hat\alpha-\hat\beta) = 1.93\), a daily volatility of 1.39%, or 22% a year.</li>
+      <li>Against the ARCH(1): the log-likelihood rises from \(-2283.81\) to \(-1952.93\), \(LR = 2(2283.81 - 1952.93) = 661.8\) for one parameter (\(\chi^2_{0.05}(1) = 3.84\)); AIC falls from 4573.6 to 3913.9.</li>
+      <li>The fitted variance tells the story of the sample: about 0.6 on average in the first half of 2007, 19.8 on average in October 2008, with a peak of 27.9 on 16 October 2008, the day of the "put yourself in their shoes" scenario. It is the red line of the two figures in Chapter 22.</li>
+      <li>Diagnostics on the standardised residuals: \(Q(10) = 19.8\) on the squares (\(p = 0.031\)) against 445.5 for the ARCH(1); ARCH-LM(5) \(= 6.20\) (\(p = 0.29\)); kurtosis 4.9. Almost all the clustering is captured; the tails are still fat.</li>
+    </ul>
+  </div>
+  <div class="box warn"><div class="lbl">Scale your returns and check convergence</div>
+    <p>The <code>arch</code> package works best when the data are of the order of 1 to 1000 and prints a <code>DataScaleWarning</code> otherwise. Returns as decimals have a variance of about 10⁻⁴, which makes the likelihood very flat for the optimiser. Try it on this example: with <code>r/100</code> instead of <code>r</code> the output shows <code>alpha[1] = 0.1000</code> and <code>beta[1] = 0.8800</code>, with a \(t\)-statistic of 261,000 on <code>omega</code>. Those are not estimates: they are the starting values of the optimiser, which has not moved. In percent the same data give 0.0854 and 0.9067.</p>
+    <p>Good practice: use returns in percent, <code>r = 100*np.log(p).diff()</code> (then \(\omega\) is in percent², and \(\alpha\) and \(\beta\) do not depend on the scale), read the convergence message printed by <code>.fit()</code>, and be suspicious of estimates that are exactly round numbers with enormous \(t\)-statistics. Re-estimating with a different scale or different starting values (exercise 7) is the check for the local optima mentioned above.</p>
+  </div>
+```
+
+## Fat tails: QML, Student's $t$ and GED {#ch23-s3}
+
+```{=html}
+  <p>After a GARCH with normal errors the standardised residuals \(\hat v_t = \hat u_t/\hat\sigma_t\) are often still leptokurtic. Three solutions:</p>
+  <ol>
+    <li><strong>Quasi-maximum likelihood (QML):</strong> keep the normal likelihood but use robust standard errors. The estimates are consistent even if normality fails (as long as mean and variance equations are correctly specified).</li>
+    <li><strong>Student's \(t\):</strong> \(\varepsilon_t \mid I_{t-1} \sim t_\nu(0, \sigma_t^2)\), with the degrees of freedom \(\nu > 2\) estimated together with the other parameters.</li>
+    <li><strong>GED</strong> (generalised error distribution): a flexible family that nests the normal.</li>
+  </ol>
+  <div class="box key"><div class="lbl">GARCH-t log-likelihood</div>
+    \[ \log L = \sum_{t=1}^{T}\log\left\{\frac{\Gamma\!\left(\frac{\nu+1}{2}\right)}{\Gamma\!\left(\frac{\nu}{2}\right)}\left[\pi(\nu-2)\sigma_t^2\right]^{-1/2}\left[1 + \frac{\varepsilon_t^2}{(\nu-2)\sigma_t^2}\right]^{-(\nu+1)/2}\right\} \]
+    <p>Small \(\nu\): fatter tails, more extreme events (kurtosis \(3 + 6/(\nu-4)\) for \(\nu > 4\)). As \(\nu \to \infty\) the distribution approaches the normal.</p>
+  </div>
+  <div class="box ex"><div class="lbl">Example · GARCH(1,1), Student-t distribution</div>
+<pre>
+garch_t = arch_model(r, mean='Constant', vol='GARCH', p=1, q=1, dist='t').fit()
+
+Distribution:  Standardized Student's t   Log-Likelihood:             -1917.77
+                                          AIC:                         3845.54
+                                          BIC:                         3871.23
+                               Volatility Model
+=============================================================================
+                 coef    std err          t      P>|t|       95.0% Conf. Int.
+-----------------------------------------------------------------------------
+omega      8.4780e-03  5.160e-03      1.643      0.100 [-1.636e-03,1.859e-02]
+alpha[1]       0.0890  1.465e-02      6.077  1.225e-09    [6.033e-02,  0.118]
+beta[1]        0.9110  1.476e-02     61.717      0.000      [  0.882,  0.940]
+                              Distribution
+========================================================================
+nu             5.2826      0.802      6.591  4.375e-11 [  3.712,  6.854]
+========================================================================
+</pre>
+    <ul>
+      <li>\(\hat\nu = 5.3\): tails much fatter than the normal (a \(t\) with 5.3 degrees of freedom has kurtosis \(3 + 6/1.28 = 7.7\)).</li>
+      <li>The log-likelihood rises from \(-1952.93\) to \(-1917.77\): \(LR = 70.3\) for one extra parameter; AIC 3845.5 against 3913.9, BIC 3871.2 against 3934.4. The Student-t is clearly preferred.</li>
+      <li>\(\hat\alpha + \hat\beta = 0.089 + 0.911 = 1.000\): once the tails are allowed to be fat, the estimates sit on the IGARCH boundary of Chapter 22. Remember the caution given there: a sample that contains a calm regime and a crisis is exactly the case in which a shift in the level of volatility is read as a unit root in the variance.</li>
+    </ul>
+  </div>
+```
+
+## Model comparison and diagnostic checking {#ch23-s4}
+
+```{=html}
+  <div class="box def"><div class="lbl">Four criteria</div>
+    <ol>
+      <li><strong>Significance</strong> of the parameter estimates: are the \(\alpha_i\) and \(\beta_j\) different from zero?</li>
+      <li><strong>Correlogram of the squared standardised residuals</strong> \(\hat v_t^2 = \hat u_t^2/\hat\sigma_t^2\): no significant autocorrelation if the model is adequate (Ljung–Box).</li>
+      <li><strong>Information criteria.</strong> Python prints the totals, \(AIC = -2\log L + 2k\) and \(BIC = -2\log L + k\ln T\) (as in <a href="ch19.html#ch19">Chapter 19</a>); some packages divide by \(T\): \(AIC = -2\log L/T + 2k/T\), \(BIC = -2\log L/T + k\ln T/T\), \(HQ = -2\log L/T + 2k\ln(\ln T)/T\). The ranking is the same. Lower is better.</li>
+      <li><strong>Forecasting performance</strong> out of sample (<a href="ch25.html#ch25">Chapter 25</a>).</li>
+    </ol>
+  </div>
+  <div class="box key"><div class="lbl">Diagnostics on the standardised residuals</div>
+    <p>If the model is right, \(\hat v_t = \hat u_t/\hat\sigma_t\) should be approximately i.i.d. with variance 1. Check:</p>
+    <ol>
+      <li>\(\hat v_t\): no remaining autocorrelation (Ljung–Box on \(\hat v_t\)); otherwise fix the mean equation.</li>
+      <li>\(\hat v_t^2\): no autocorrelation (Ljung–Box on \(\hat v_t^2\)); otherwise the variance equation is inadequate.</li>
+      <li>ARCH-LM test on \(\hat v_t\): should <em>not</em> reject \(H_0\) of no remaining ARCH effects.</li>
+      <li>Distribution of \(\hat v_t\): Jarque–Bera, kurtosis; if still fat-tailed, use Student's \(t\) or rely on QML standard errors.</li>
+    </ol>
+    <p>If the diagnostics fail: a higher-order GARCH, an asymmetric model (EGARCH, GJR), a different distribution.</p>
+  </div>
+```
+
+## Asymmetric models: the leverage effect {#ch23-s5}
+
+```{=html}
+  <p>In the standard GARCH the shock enters as \(\varepsilon_{t-1}^2\): a return of \(+3\%\) and one of \(-3\%\) raise tomorrow's variance by the same amount. Financial markets do not behave like that. <strong>Leverage effect:</strong> negative returns increase volatility more than positive returns of the same size (bad news → higher volatility; good news → a smaller increase).</p>
+  <div class="box def"><div class="lbl">GJR-GARCH (Glosten, Jagannathan and Runkle, 1993), also called threshold GARCH (TGARCH)</div>
+    \[ \sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + \gamma\,\varepsilon_{t-1}^2 I_{t-1} + \beta\,\sigma_{t-1}^2, \qquad I_{t-1} = \begin{cases}1 & \text{if } \varepsilon_{t-1} < 0 \ (\text{bad news})\\ 0 & \text{if } \varepsilon_{t-1} \ge 0\end{cases} \]
+    <p>Impact of a positive shock: \(\alpha\). Impact of a negative shock: \(\alpha + \gamma\). Leverage effect: \(\gamma > 0\); test \(H_0: \gamma = 0\) with the \(t\)-ratio. Persistence (symmetric distribution): \(\alpha + \gamma/2 + \beta\).</p>
+  </div>
+  <div class="box def"><div class="lbl">EGARCH · exponential GARCH (Nelson, 1991)</div>
+    <p>As specified in the Python <code>arch</code> package, with \(z_t = \varepsilon_t/\sigma_t\) the standardised shock and \(E\lvert z_t\rvert = \sqrt{2/\pi}\) under normality:</p>
+    \[ \ln\sigma_t^2 = \omega + \beta\ln\sigma_{t-1}^2 + \alpha\left(\lvert z_{t-1}\rvert - E\lvert z_{t-1}\rvert\right) + \gamma\,z_{t-1} \]
+    <ul>
+      <li><strong>No positivity constraints:</strong> the model is for \(\ln\sigma_t^2\), so \(\sigma_t^2 > 0\) whatever the signs of the parameters.</li>
+      <li><strong>Magnitude effect</strong> \(\alpha\): the size of the shock, relative to its expected size.</li>
+      <li><strong>Sign effect</strong> \(\gamma\): the asymmetry. A negative shock moves \(\ln\sigma_t^2\) by \((\alpha - \gamma)\lvert z_{t-1}\rvert\), a positive one by \((\alpha + \gamma)\lvert z_{t-1}\rvert\). Leverage effect: \(\gamma < 0\) (note the opposite sign to GJR).</li>
+      <li><strong>Persistence</strong> \(\beta\): close to 1 means highly persistent volatility.</li>
+    </ul>
+  </div>
+  <figure>
+    <svg viewBox="0 0 560 250" role="img" aria-label="News impact curves. Horizontal axis: yesterday's shock, negative to the left and positive to the right. Vertical axis: today's conditional variance. The GARCH curve is a symmetric parabola with its minimum at zero. The GJR curve coincides with it for positive shocks and is steeper for negative shocks.">
+      <line x1="40" y1="215" x2="530" y2="215" class="svg-stroke" stroke-width="1"/>
+      <line x1="285" y1="20" x2="285" y2="215" class="svg-muted" stroke-width="1" stroke-dasharray="3 3"/>
+      <path d="M 75 96.5 Q 285 293.5 495 96.5" fill="none" class="svg-acc" stroke-width="2.2"/>
+      <path d="M 75 23 Q 180 195 285 195" fill="none" class="svg-gold" stroke-width="2.2"/>
+      <text x="285" y="234" text-anchor="middle" class="svg-txtm">0</text>
+      <text x="528" y="234" text-anchor="end" class="svg-txt">ε(t−1): good news →</text>
+      <text x="42" y="234" class="svg-txt">← bad news</text>
+      <text x="292" y="30" class="svg-txt">σ²(t)</text>
+      <line x1="372" y1="30" x2="396" y2="30" class="svg-gold" stroke-width="2.2"/><text x="402" y="34" class="svg-txt">GJR-GARCH</text>
+      <line x1="372" y1="50" x2="396" y2="50" class="svg-acc" stroke-width="2.2"/><text x="402" y="54" class="svg-txt">GARCH</text>
+      <text x="120" y="40" class="svg-txtm">bad news: α + γ</text>
+      <text x="296" y="209" class="svg-txtm">good news: α in both models</text>
+    </svg>
+    <figcaption>News impact curves: tomorrow's variance as a function of today's shock, holding \(\sigma_{t-1}^2\) fixed. GARCH is a parabola symmetric around zero; in the GJR model the left branch is steeper by \(\gamma\). That extra steepness is the leverage effect.</figcaption>
+  </figure>
+
+  <div class="box ex"><div class="lbl">Example · EGARCH(1,1) and GJR-GARCH(1,1)</div>
+<pre>
+egarch = arch_model(r, mean='Constant', vol='EGARCH', p=1, o=1, q=1).fit()
+
+Vol Model:                     EGARCH   Log-Likelihood: -1924.18   AIC: 3858.35   BIC: 3884.04
+                 coef    std err          t      P>|t|       95.0% Conf. Int.
+-----------------------------------------------------------------------------
+omega      6.6462e-03  5.680e-03      1.170      0.242 [-4.486e-03,1.778e-02]
+alpha[1]       0.1036  2.364e-02      4.383  1.173e-05    [5.726e-02,  0.150]
+gamma[1]      -0.1441  2.462e-02     -5.853  4.830e-09   [ -0.192,-9.583e-02]
+beta[1]        0.9829  5.697e-03    172.530      0.000      [  0.972,  0.994]
+
+gjr = arch_model(r, mean='Constant', vol='GARCH', p=1, o=1, q=1).fit()
+
+Vol Model:                  GJR-GARCH   Log-Likelihood: -1926.17   AIC: 3862.34   BIC: 3888.03
+                 coef    std err          t      P>|t|       95.0% Conf. Int.
+-----------------------------------------------------------------------------
+omega          0.0156  8.295e-03      1.880  6.005e-02 [-6.596e-04,3.185e-02]
+alpha[1]   5.7966e-10  3.102e-02  1.869e-08      1.000 [-6.080e-02,6.080e-02]
+gamma[1]       0.1371  3.038e-02      4.512  6.425e-06    [7.752e-02,  0.197]
+beta[1]        0.9183  2.871e-02     31.986 1.714e-224      [  0.862,  0.975]
+</pre>
+    <p><strong>EGARCH:</strong></p>
+    \[ \ln\hat\sigma_t^2 = 0.0066 + 0.983\ln\sigma_{t-1}^2 + 0.104\,(\lvert z_{t-1}\rvert - \sqrt{2/\pi}) - 0.144\,z_{t-1} \]
+    <p>\(\hat\beta = 0.983\): very high persistence. \(\hat\gamma = -0.144\) with \(t = -5.85\): a significant leverage effect (negative, as it must be in this parameterisation). A standardised shock of \(-2\) moves the log-variance by \(0.104(2 - 0.798) + 0.288 = +0.41\); a shock of \(+2\) by \(0.125 - 0.288 = -0.16\): good news of that size <em>lowers</em> volatility.</p>
+    <p><strong>GJR:</strong> \(\hat\gamma = 0.137\) (\(t = 4.51\)) is positive and significant, and \(\hat\alpha\) is estimated at its lower bound of zero: a positive shock has no effect on tomorrow's variance, a negative one raises it by 0.137 times its square. Persistence \(0 + 0.137/2 + 0.918 = 0.987\). Against the symmetric GARCH: \(LR = 2(1952.93 - 1926.17) = 53.5\) for one parameter.</p>
+    <p>Key takeaway for this sample: in an equity index over a period that contains a crash, volatility responds to bad news and hardly at all to good news. The symmetric news impact curve of the GARCH is rejected.</p>
+  </div>
+
+  <div class="box key"><div class="lbl">Example · model comparison summary</div>
+    <div class="tw"><table>
+      <tr><th>Model</th><th>Log-likelihood</th><th>AIC</th><th>BIC</th><th>Parameters (excluding \(\mu\))</th><th>\(Q(10)\) on \(\hat v_t^2\) (\(p\))</th></tr>
+      <tr><td>ARCH(1)</td><td class="num">−2283.81</td><td class="num">4573.6</td><td class="num">4589.0</td><td class="num">2</td><td class="num">445.5 (0.000)</td></tr>
+      <tr><td>GARCH(1,1)</td><td class="num">−1952.93</td><td class="num">3913.9</td><td class="num">3934.4</td><td class="num">3</td><td class="num">19.8 (0.031)</td></tr>
+      <tr><td>GARCH(1,1)-t</td><td class="num">−1917.77</td><td class="num">3845.5</td><td class="num">3871.2</td><td class="num">4</td><td class="num">14.3 (0.160)</td></tr>
+      <tr><td>EGARCH(1,1)</td><td class="num">−1924.18</td><td class="num">3858.4</td><td class="num">3884.0</td><td class="num">4</td><td class="num">19.4 (0.035)</td></tr>
+      <tr><td>GJR-GARCH(1,1)</td><td class="num">−1926.17</td><td class="num">3862.3</td><td class="num">3888.0</td><td class="num">4</td><td class="num">15.8 (0.106)</td></tr>
+      <tr><td>GJR-GARCH(1,1)-t</td><td class="num">−1896.12</td><td class="num"><span class="mark">3804.2</span></td><td class="num"><span class="mark">3835.1</span></td><td class="num">5</td><td class="num">11.3 (0.335)</td></tr>
+    </table></div>
+    <ul>
+      <li>The step from ARCH(1) to GARCH(1,1) is by far the largest: one parameter, 331 points of log-likelihood.</li>
+      <li>Fat tails and asymmetry each improve on the GARCH (by about 35 and 27 points) and are not substitutes: with both, the GJR-GARCH(1,1) with Student-t errors has the lowest AIC and BIC and the cleanest squared standardised residuals.</li>
+      <li>One diagnostic still fails in every model: Ljung–Box on the standardised residuals themselves gives \(Q(10) \approx 20\)–\(22\) (\(p \approx 0.02\)), the negative autocorrelation of the returns seen in Chapter 21. It is a problem of the <em>mean</em> equation. With <code>mean='AR', lags=1</code> the AR coefficient is \(-0.074\), and \(Q(10)\) falls to 14.0 (\(p = 0.17\)).</li>
+      <li>Recommendation: AR(1)–GJR-GARCH(1,1) with Student-t errors.</li>
+      <li>Forecasts (GARCH(1,1), made on the last day of 2010, a calm period): \(\sigma^2_{T+1\mid T} = 0.368\), a volatility of 0.61%, rising towards the long-run 1.93: 0.416 at 5 days, 0.475 at 10, 0.607 at 22. Ten-day volatility \(\sqrt{4.22} = 2.05\%\).</li>
+    </ul>
+  </div>
+```
+
+## GARCH-in-mean {#ch23-s6}
+
+```{=html}
+  <div class="box def"><div class="lbl">GARCH-M (Engle, Lilien and Robins, 1987)</div>
+    <p>Finance theory says risk should be compensated by a higher expected return. Let the return depend on its own volatility:</p>
+    \[ y_t = \mu + \delta\,\sigma_{t-1} + u_t,\quad u_t \sim N(0,\sigma_t^2), \qquad \sigma_t^2 = \omega + \alpha u_{t-1}^2 + \beta\sigma_{t-1}^2 \]
+    <p>\(\delta\) is a <strong>risk premium</strong> parameter: \(\delta > 0\) means higher volatility → higher expected return, the risk–return trade-off. Variants use \(\sigma_{t-1}^2\) or \(\ln\sigma_{t-1}^2\) (or the contemporaneous \(\sigma_t\)) in the mean. It is the one model of the family in which the variance equation feeds back into the mean equation.</p>
+  </div>
+```
+
+## Forecasting the variance {#ch23-s7}
+
+```{=html}
+  <p>Variance forecasts are produced like ARMA forecasts, by iterating the equation forward and replacing the unknown future \(\varepsilon^2\) with its expectation \(\sigma^2\). (Point forecasts in general are the subject of <a href="ch24.html#ch24">Chapter 24</a>.)</p>
+  <div class="box key"><div class="lbl">GARCH(1,1) forecasts made at time \(T\)</div>
+    \[ \sigma^2_{T+1\mid T} = \omega + \alpha\,\varepsilon_T^2 + \beta\,\sigma_T^2 \quad(\text{known at } T), \qquad \sigma^2_{T+2\mid T} = \omega + (\alpha+\beta)\,\sigma^2_{T+1\mid T}, \]
+    \[ \sigma^2_{T+s\mid T} = \bar\sigma^2 + (\alpha+\beta)^{s-1}\left(\sigma^2_{T+1\mid T} - \bar\sigma^2\right), \qquad \bar\sigma^2 = \frac{\omega}{1-\alpha-\beta} . \]
+    <ul>
+      <li>As \(s \to \infty\) the forecast converges to the unconditional variance \(\bar\sigma^2\): mean reversion.</li>
+      <li>The speed depends on \(\alpha + \beta\): the larger, the slower. With \(\alpha + \beta = 1\) (IGARCH) the forecasts do not converge.</li>
+      <li>Variance forecasts are additive over time (returns are serially uncorrelated): \(\operatorname{Var}(r_{T+1} + \dots + r_{T+h}) \approx \sum_{s=1}^{h}\sigma^2_{T+s\mid T}\). This is the input for a 10-day VaR or the volatility of a one-month option.</li>
+    </ul>
+  </div>
+  <figure>
+    <svg viewBox="0 0 560 240" role="img" aria-label="GARCH variance forecasts for horizons 1 to 60 with omega 0.02, alpha 0.08 and beta 0.90. Starting from a variance of 4 after a turbulent day the forecast decays towards the unconditional variance of 1; starting from 0.4 after a calm day it rises towards 1. The IGARCH forecast stays flat at 4.">
+      <line x1="50" y1="205" x2="540" y2="205" class="svg-stroke" stroke-width="1"/><line x1="50" y1="20" x2="50" y2="205" class="svg-stroke" stroke-width="1"/>
+      <line x1="50" y1="162.5" x2="540" y2="162.5" class="svg-muted" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="44" y="209" text-anchor="end" class="svg-txtm">0</text><text x="44" y="166" text-anchor="end" class="svg-txtm">1</text><text x="44" y="124" text-anchor="end" class="svg-txtm">2</text><text x="44" y="81" text-anchor="end" class="svg-txtm">3</text><text x="44" y="39" text-anchor="end" class="svg-txtm">4</text>
+      <text x="50" y="222" text-anchor="middle" class="svg-txtm">1</text><text x="208" y="222" text-anchor="middle" class="svg-txtm">20</text><text x="374" y="222" text-anchor="middle" class="svg-txtm">40</text><text x="540" y="222" text-anchor="middle" class="svg-txtm">60</text>
+      <text x="295" y="237" text-anchor="middle" class="svg-txt">forecast horizon s (days)</text>
+      <polyline fill="none" class="svg-gold" stroke-width="2.2" points="50.0,35.0 58.3,37.6 66.6,40.0 74.9,42.5 83.2,44.9 91.5,47.3 99.8,49.6 108.1,51.8 116.4,54.0 124.7,56.2 133.1,58.3 141.4,60.4 149.7,62.4 158.0,64.4 166.3,66.4 174.6,68.3 182.9,70.2 191.2,72.1 199.5,73.9 207.8,75.6 216.1,77.4 224.4,79.1 232.7,80.8 241.0,82.4 249.3,84.0 257.6,85.6 265.9,87.1 274.2,88.6 282.5,90.1 290.8,91.5 299.2,93.0 307.5,94.3 315.8,95.7 324.1,97.0 332.4,98.3 340.7,99.6 349.0,100.9 357.3,102.1 365.6,103.3 373.9,104.5 382.2,105.7 390.5,106.8 398.8,107.9 407.1,109.0 415.4,110.1 423.7,111.1 432.0,112.2 440.3,113.2 448.6,114.2 456.9,115.1 465.3,116.1 473.6,117.0 481.9,117.9 490.2,118.8 498.5,119.7 506.8,120.5 515.1,121.4 523.4,122.2 531.7,123.0 540.0,123.8"/>
+      <polyline fill="none" class="svg-acc" stroke-width="2.2" points="50.0,188.0 58.3,187.5 66.6,187.0 74.9,186.5 83.2,186.0 91.5,185.5 99.8,185.1 108.1,184.6 116.4,184.2 124.7,183.8 133.1,183.3 141.4,182.9 149.7,182.5 158.0,182.1 166.3,181.7 174.6,181.3 182.9,181.0 191.2,180.6 199.5,180.2 207.8,179.9 216.1,179.5 224.4,179.2 232.7,178.8 241.0,178.5 249.3,178.2 257.6,177.9 265.9,177.6 274.2,177.3 282.5,177.0 290.8,176.7 299.2,176.4 307.5,176.1 315.8,175.9 324.1,175.6 332.4,175.3 340.7,175.1 349.0,174.8 357.3,174.6 365.6,174.3 373.9,174.1 382.2,173.9 390.5,173.6 398.8,173.4 407.1,173.2 415.4,173.0 423.7,172.8 432.0,172.6 440.3,172.4 448.6,172.2 456.9,172.0 465.3,171.8 473.6,171.6 481.9,171.4 490.2,171.2 498.5,171.1 506.8,170.9 515.1,170.7 523.4,170.6 531.7,170.4 540.0,170.2"/>
+      <line x1="50" y1="35" x2="540" y2="35" class="svg-muted" stroke-width="1.4" stroke-dasharray="1 4"/>
+      <text x="536" y="29" text-anchor="end" class="svg-txtm">IGARCH (ω = 0): flat, no mean reversion</text>
+      <text x="240" y="60" class="svg-txt">after a turbulent day: σ²(T+1) = 4</text>
+      <text x="150" y="199" class="svg-txt">after a calm day: σ²(T+1) = 0.4</text>
+      <text x="536" y="156" text-anchor="end" class="svg-txtm">unconditional variance = 1</text>
+    </svg>
+    <figcaption>Variance forecasts from a GARCH(1,1) with \(\omega = 0.02\), \(\alpha = 0.08\), \(\beta = 0.90\) (returns in percent). Whatever today's level, the forecast reverts to \(\bar\sigma^2 = 1\); half of the gap is closed after 34 days.</figcaption>
+  </figure>
+  <div class="box ex"><div class="lbl">Worked example · the forecast by hand</div>
+    <p>\(\omega = 0.02\), \(\alpha = 0.08\), \(\beta = 0.90\), so \(\bar\sigma^2 = 0.02/0.02 = 1\). Today \(\sigma_T^2 = 2.2\) and the market fell by 5%: \(\varepsilon_T^2 = 25\).</p>
+    <ul>
+      <li>\(\sigma^2_{T+1\mid T} = 0.02 + 0.08\times25 + 0.90\times2.2\) \({}= 4.00\): volatility of 2% for tomorrow.</li>
+      <li>\(\sigma^2_{T+2\mid T} = 0.02 + 0.98\times4\) \({}= 3.94\).</li>
+      <li>\(\sigma^2_{T+10\mid T} = 1 + 0.98^{9}\times3\) \({}= 3.50\); \(\sigma^2_{T+35\mid T} = 1 + 0.98^{34}\times3\) \({}= 2.51\) (the half-life).</li>
+      <li>10-day variance: \(\sum_{s=1}^{10}\sigma^2_{T+s\mid T} = 10 + 3\,\frac{1-0.98^{10}}{0.02}\) \({}= 37.44\), a 10-day volatility of \(\sqrt{37.44} = 6.12\%\). The long-run answer \(\sqrt{10\times1} = 3.16\%\) would understate the risk by half; the "square-root-of-time" rule from tomorrow's variance, \(\sqrt{10\times4} = 6.32\%\), overstates it slightly because it ignores mean reversion.</li>
+    </ul>
+  </div>
+```
+
+## Worked example: the same steps when the true model is known {#ch23-s8}
+
+```{=html}
+  <p>With real data we never know the true model. To see how well the same steps recover it when we do, here is a simulated series: \(T = 2500\) daily returns in percent from a GJR-GARCH(1,1) with Student-t(8) shocks, \(\omega = 0.02\), \(\alpha = 0.03\), \(\gamma = 0.10\), \(\beta = 0.90\) (persistence \(0.03 + 0.05 + 0.90 = 0.98\)).</p>
+  <div class="box ex"><div class="lbl">Worked example · the nine steps on simulated data (Python)</div>
+<pre>
+Step 1-4  Describe and test
+mean 0.045   std 1.077   skewness -0.085   kurtosis 8.09   Jarque-Bera 2703.5 (p = 0.000)
+ACF returns  (lags 1-5):   -0.013   0.017  -0.034   0.012   0.027
+ACF squares  (lags 1-5):    0.235   0.173   0.193   0.172   0.115     Ljung-Box Q(10) = 604.0 (p = 0.000)
+ARCH-LM(5):  LM = 241.15 (p = 0.000)
+
+Step 5-7  Estimate, compare, check        (LB = Ljung-Box Q(10) on squared standardised residuals)
+Model             LogL       AIC      BIC    LB(10)  p-value   ARCH-LM(5)  p-value   kurtosis of z
+ARCH(1)       -3596.30    7198.6   7216.1    230.08    0.000       98.24     0.000        5.72
+GARCH(1,1)    -3481.24    6970.5   6993.8     24.58    0.006       21.31     0.001        4.66
+GARCH(1,1)-t  -3422.94    6855.9   6885.0     26.18    0.004       24.16     0.000        4.69
+GJR(1,1)-t    -3401.83    6815.7   6850.6     18.02    0.055       15.46     0.009        4.49
+EGARCH(1,1)-t -3406.09    6824.2   6859.1     22.83    0.011       21.06     0.001        4.56
+
+GJR-GARCH(1,1), Student's t          coef    std err         t      P>|t|
+mu                                 0.0438     0.0168     2.607      0.009
+omega                              0.0267     0.0073     3.650      0.000
+alpha[1]                           0.0115     0.0139     0.830      0.407
+gamma[1]                           0.1309     0.0240     5.461      0.000
+beta[1]                            0.9026     0.0159    56.679      0.000
+nu                                 6.3873     0.7240     8.821      0.000
+</pre>
+    <ul>
+      <li><strong>Describe:</strong> kurtosis 8.1, returns uncorrelated, squares strongly correlated, ARCH-LM rejects: the three stylised facts.</li>
+      <li><strong>ARCH(1) is not enough:</strong> \(Q(10) = 230\) on its squared standardised residuals. GARCH(1,1) removes most of it (24.6) and lowers AIC by 228.</li>
+      <li><strong>Fat tails:</strong> Student-t raises the log-likelihood by 58 for one parameter (\(LR = 116.6\)); \(\hat\nu \approx 6.4\).</li>
+      <li><strong>Leverage:</strong> \(\hat\gamma = 0.131\), \(t = 5.46\); \(LR = 2(3422.94 - 3401.83) = 42.2 > 3.84\). A negative shock has impact \(\hat\alpha + \hat\gamma = 0.142\), a positive one \(0.012\) (not significant): only bad news moves volatility. Persistence \(0.0115 + 0.1309/2 + 0.9026 = 0.980\), the true value. The EGARCH agrees (\(\hat\gamma = -0.085\), \(t = -5.05\), negative as it should be in that parameterisation).</li>
+      <li><strong>Choice:</strong> GJR-t has the lowest AIC and BIC and is the only model whose Ljung–Box on \(\hat v_t^2\) does not reject at 5%. The ARCH-LM(5) is still borderline (\(p = 0.009\)): with 2500 observations small departures are detectable, and no diagnostic is perfect even when, as here, the model estimated is the true one.</li>
+      <li><strong>Forecast</strong> (from the symmetric GARCH(1,1), \(\hat\omega = 0.0327\), \(\hat\alpha = 0.0997\), \(\hat\beta = 0.8729\)): \(\bar\sigma^2 = 0.0327/0.0274 = 1.193\), half-life 24.9 days; the sample ends in a calm period, \(\sigma^2_{T+1\mid T} = 0.780\), so the forecasts <em>rise</em>: 0.791 (2 days), 0.824 (5), 0.872 (10), 0.963 (22). 10-day variance 8.27, volatility 2.88%.</li>
+    </ul>
+  </div>
+
+  <div class="box def"><div class="lbl">Practical workflow</div>
+    <ol>
+      <li><strong>Examine the data:</strong> plot the returns, look for volatility clustering.</li>
+      <li><strong>Test for stationarity:</strong> ADF; transform if needed.</li>
+      <li><strong>Specify the mean equation:</strong> ACF and PACF, an ARMA if needed.</li>
+      <li><strong>Test for ARCH effects:</strong> ARCH-LM, correlogram of \(\hat u_t^2\).</li>
+      <li><strong>Estimate:</strong> start with GARCH(1,1).</li>
+      <li><strong>Compare models:</strong> AIC/BIC, significance, diagnostics.</li>
+      <li><strong>Check diagnostics:</strong> Ljung–Box on \(\hat v_t^2\), ARCH-LM on the standardised residuals.</li>
+      <li><strong>Consider extensions:</strong> asymmetric models, different distributions.</li>
+      <li><strong>Forecast</strong> the volatility.</li>
+    </ol>
+  </div>
+  <div class="box key"><div class="lbl">Summary: the GARCH family</div>
+    <div class="tw"><table>
+      <tr><th>Model</th><th>Variance equation</th><th>Feature</th></tr>
+      <tr><td>ARCH(q)</td><td>\(\sigma_t^2 = \omega + \sum_{i=1}^q\alpha_i\varepsilon_{t-i}^2\)</td><td>basic</td></tr>
+      <tr><td>GARCH(1,1)</td><td>\(\sigma_t^2 = \omega + \alpha\varepsilon_{t-1}^2 + \beta\sigma_{t-1}^2\)</td><td>parsimonious; the workhorse</td></tr>
+      <tr><td>IGARCH</td><td>\(\alpha + \beta = 1\)</td><td>unit root in the variance; EWMA</td></tr>
+      <tr><td>EGARCH</td><td>\(\ln\sigma_t^2 = \omega + \alpha(\lvert z_{t-1}\rvert - E\lvert z_{t-1}\rvert) + \gamma z_{t-1} + \beta\ln\sigma_{t-1}^2\)</td><td>asymmetry; no positivity constraints</td></tr>
+      <tr><td>GJR / TGARCH</td><td>\(\sigma_t^2 = \omega + \alpha\varepsilon_{t-1}^2 + \gamma\varepsilon_{t-1}^2 I_{t-1} + \beta\sigma_{t-1}^2\)</td><td>leverage</td></tr>
+      <tr><td>GARCH-M</td><td>\(y_t = \mu + \delta\sigma_{t-1} + u_t\)</td><td>risk premium</td></tr>
+    </table></div>
+    <p>What GARCH models are for: volatility forecasting (risk management, VaR, option pricing); understanding volatility dynamics (persistence, asymmetric responses to news); better inference (more efficient estimates and correct standard errors under conditional heteroskedasticity); portfolio optimisation with time-varying covariance matrices (multivariate GARCH).</p>
+    <p style="font-style:italic">"Volatility is not just noise — it contains valuable information." Robert Engle</p>
+  </div>
+
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>from arch import arch_model
+from statsmodels.stats.diagnostic import het_arch, acorr_ljungbox
+r = 100*np.log(p).diff().dropna()                                   # percent returns
+
+m = arch_model(r, mean='Constant', vol='GARCH', p=1, q=1).fit(disp='off')           # GARCH(1,1), normal
+# mean='AR', lags=1 : AR(1) mean      dist='t' or 'ged' : fat tails
+# vol='ARCH', p=1 : ARCH(1)           o=1 : GJR term        vol='EGARCH', p=1, o=1, q=1 : EGARCH
+print(m.summary()); m.loglikelihood, m.aic, m.bic
+a, b = m.params['alpha[1]'], m.params['beta[1]']
+a + b, m.params['omega']/(1-a-b), np.log(0.5)/np.log(a+b)           # persistence, long-run variance, half-life
+
+z = m.std_resid.dropna()                                            # standardised residuals
+acorr_ljungbox(z, lags=[10]); acorr_ljungbox(z**2, lags=[10]); het_arch(z, nlags=5)
+m.conditional_volatility.plot()                                     # sigma_t
+f = m.forecast(horizon=10); f.variance.iloc[-1]                     # sigma^2_{T+s|T}, s = 1..10
+np.sqrt(f.variance.iloc[-1].sum())                                  # 10-day volatility</code></pre>
+  </div>
+```
+
+## Exercises {#ch23-ex}
+
+```{=html}
+  <div class="box hw"><div class="lbl">Exercises</div>
+    <ol>
+      <li>Using the comparison table, test ARCH(1) against GARCH(1,1) with a likelihood ratio test, and verify the AIC and BIC of the GARCH(1,1) from its log-likelihood (\(T = 1259\), \(\ln1259 = 7.138\); count the mean \(\mu\) among the parameters).</li>
+      <li>A GJR-GARCH gives \(\hat\omega = 0.03\), \(\hat\alpha = 0.02\), \(\hat\gamma = 0.12\), \(\hat\beta = 0.90\) and yesterday \(\sigma_{t-1}^2 = 1\). Compute today's variance after a return of \(+2\%\) and after \(-2\%\). What is the persistence?</li>
+      <li>In the EGARCH of the example (\(\hat\alpha = 0.104\), \(\hat\gamma = -0.144\)), compute the effect on \(\ln\sigma_t^2\) of a standardised shock of \(+2\) and of \(-2\) (use \(\sqrt{2/\pi} = 0.798\)). Is the difference statistically meaningful?</li>
+      <li>After a GARCH(1,1) with normal errors, the standardised residuals give Ljung–Box \(Q(10) = 9.2\) on \(\hat v_t\), \(Q(10) = 31.5\) on \(\hat v_t^2\) and kurtosis 5.1 (\(\chi^2_{0.05}(10) = 18.3\)). What does each number say, and what would you try next?</li>
+      <li>\(\hat\omega = 0.05\), \(\hat\alpha = 0.10\), \(\hat\beta = 0.85\); today \(\sigma_T^2 = 1.2\), \(\varepsilon_T = -3\). Compute \(\sigma^2_{T+1\mid T}\), \(\sigma^2_{T+2\mid T}\), \(\sigma^2_{T+5\mid T}\), the long-run variance and the 5-day volatility.</li>
+      <li>In a GARCH-M, \(\hat\delta = 0.12\) with standard error 0.05. Interpret and test.</li>
+      <li>Python: reproduce the example of this chapter (<code>arch.data.sp500</code>, 2006–2010) with returns in percent and again with <code>r/100</code>. Compare the convergence messages, \(\hat\alpha\), \(\hat\beta\) and \(\hat\omega\). Then extend the sample to 1999–2018: do the leverage effect and the fat tails survive outside the crisis?</li>
+    </ol>
+    <details><summary>Solutions</summary>
+      <p><strong>1.</strong> \(LR = 2(-1952.93 + 2283.81)\) \({}= 661.76 > 3.84\): reject the restriction \(\beta = 0\). GARCH(1,1) has \(k = 4\) parameters (\(\mu, \omega, \alpha, \beta\)): \(AIC = 2(1952.93) + 8 = 3913.86\); \(BIC = 3905.86 + 4(7.138) = 3934.41\). Both match the output up to rounding.</p>
+      <p><strong>2.</strong> \(+2\%\): \(0.03 + 0.02\times4 + 0.90 = 1.01\). \(-2\%\): \(0.03 + (0.02+0.12)\times4 + 0.90 = 1.49\). Bad news raises the variance by 49%, good news by 1%. Persistence \(0.02 + 0.06 + 0.90 = 0.98\).</p>
+      <p><strong>3.</strong> \(z = +2\): \(0.104(2 - 0.798)\) \({}- 0.144\times2\) \({}= 0.125 - 0.288\) \({}= -0.163\). \(z = -2\): \(0.125 + 0.288 = +0.413\). Bad news raises the log-variance by 0.41, good news of the same size lowers it by 0.16. Yes: \(\hat\gamma\) has \(t = -5.85\).</p>
+      <p><strong>4.</strong> \(9.2 < 18.3\): no autocorrelation left in the mean, the mean equation is adequate. \(31.5 > 18.3\): ARCH effects remain, the variance equation is not adequate. Kurtosis 5.1: tails fatter than normal. Next: an asymmetric model (GJR or EGARCH) or a higher order, with Student-t errors; re-check the same three numbers.</p>
+      <p><strong>5.</strong> \(\sigma^2_{T+1} = 0.05 + 0.10\times9 + 0.85\times1.2\) \({}= 1.97\). \(\bar\sigma^2 = 0.05/0.05 = 1\). \(\sigma^2_{T+2} = 1 + 0.95\times0.97\) \({}= 1.9215\); \(\sigma^2_{T+5} = 1 + 0.95^4\times0.97\) \({}= 1.790\). Sum over 5 days: \(5 + 0.97(1-0.95^5)/0.05 = 5 + 0.97\times4.524\) \({}= 9.389\); 5-day volatility \(\sqrt{9.389} = 3.06\%\).</p>
+      <p><strong>6.</strong> \(t = 0.12/0.05 = 2.4 > 1.96\): a significant positive risk premium. One percentage point more of conditional volatility raises the expected daily return by 0.12 percentage points.</p>
+      <p><strong>7.</strong> With <code>r/100</code> the output shows \(\hat\alpha = 0.1000\), \(\hat\beta = 0.8800\): the starting values. In percent, 0.0854 and 0.9067; \(\hat\omega\) differs by a factor of \(100^2\) between the two scales when both converge. On the longer sample expect a significant \(\hat\gamma > 0\) and \(\hat\nu\) between 5 and 10 again: neither feature is special to the crisis.</p>
+    </details>
+  </div>
+```
+
+## Quick quiz {#ch23-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="23"></div>
+```
+

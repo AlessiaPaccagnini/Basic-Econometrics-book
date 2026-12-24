@@ -1,0 +1,134 @@
+# Deriving the OLS estimator {#ch4}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 4 · Weeks 1–2</div>
+  <p class="lede">Choose \(\hat\beta\) to make the residuals as small as possible, in the sum-of-squares sense.</p>
+  <div class="box goals" id="ch4-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="4-0"><span>write the loss function \(\hat U'\hat U\) and derive \(\hat\beta = (X'X)^{-1}X'Y\) in three steps</span></label></li>
+      <li><label><input type="checkbox" data-can="4-1"><span>interpret the first-order condition \(X'\hat U = 0\)</span></label></li>
+      <li><label><input type="checkbox" data-can="4-2"><span>compute \(\hat\beta\) by hand from \((X'X)^{-1}\) and \(X'Y\)</span></label></li>
+      <li><label><input type="checkbox" data-can="4-3"><span>obtain the slope and the constant of the simple regression as a special case</span></label></li>
+      <li><label><input type="checkbox" data-can="4-4"><span>read a CAPM regression: what \(\hat\alpha\) and \(\hat\beta\) measure</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span>The loss function and the key result first: know where you are going → <a href="#ch4-s1">Step 1 · expand the loss function</a> → <a href="#ch4-s2">Step 2 · first-order condition</a> → <a href="#ch4-s3">Step 3 · solve</a> → The two in-class examples, by hand → <a href="#ch4-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch4-s4">The same result by the method of moments</a> → <a href="#ch4-s5">A financial application: the CAPM</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch4-gstat"></span></p>
+  </div>
+
+  <p>Using Assumptions 1 to 4 we can derive the Ordinary Least Squares estimator \(\hat\beta_{OLS}\). Start from the model \(Y = X\beta + U\). For any candidate \(\hat\beta\) the residuals are</p>
+  \[ \hat U = Y - X\hat\beta = Y - \hat Y . \]
+  <div class="box def"><div class="lbl">Definition · the loss function</div>
+    <p>The loss function is the <strong>residual sum of squares</strong>,</p>
+    \[ \mathcal{L} = \hat U'\hat U = \sum_{t=1}^T \hat u_t^2 , \]
+    <p>where \(\hat U'\) is \((1\times T)\) and \(\hat U\) is \((T\times 1)\), so \(\mathcal L\) is a scalar. OLS chooses \(\hat\beta\) to <strong>minimise</strong> \(\mathcal L\).</p>
+  </div>
+```
+
+## Step 1 · expand the loss function {#ch4-s1}
+
+```{=html}
+  \[
+  \begin{aligned}
+  \mathcal L &= (Y - X\hat\beta)'(Y - X\hat\beta) \\
+  &= Y'Y - \hat\beta'X'Y - Y'X\hat\beta + \hat\beta'X'X\hat\beta \\
+  &= Y'Y - 2\hat\beta'X'Y + \hat\beta'X'X\hat\beta .
+  \end{aligned}
+  \]
+  <p>The two middle terms are combined because each is a scalar and a scalar equals its transpose: \(Y'X\hat\beta = (Y'X\hat\beta)' = \hat\beta'X'Y\).</p>
+```
+
+## Step 2 · first-order condition {#ch4-s2}
+
+```{=html}
+  <p>Minimise \(\mathcal L\) with respect to \(\hat\beta\), differentiating with respect to the (transposed) vector \(\hat\beta'\) and setting the derivative to zero:</p>
+  \[ \frac{\partial \mathcal L}{\partial \hat\beta'} = -2X'Y + 2X'X\hat\beta = 0 \qquad\text{(F.O.C.)} \]
+  <p>(Differentiating \(-2\hat\beta'X'Y\) with respect to \(\hat\beta'\) gives \(-2X'Y\), a \(K\times1\) vector; differentiating the quadratic form \(\hat\beta'X'X\hat\beta\) gives \(2X'X\hat\beta\), also \(K\times1\).)</p>
+```
+
+## Step 3 · solve {#ch4-s3}
+
+```{=html}
+  <p>Rearranging gives the normal equations</p>
+  \[ X'Y = X'X\hat\beta . \]
+  <p>Because \(\operatorname{rank}(X) = K\) (Assumption 4) the matrix \(X'X\) is invertible. Pre-multiply both sides by \((X'X)^{-1}\):</p>
+  \[ (X'X)^{-1}X'Y = \underbrace{(X'X)^{-1}X'X}_{=\,I_K}\,\hat\beta , \]
+  <p>so</p>
+  <div class="box key"><div class="lbl">Key result · the OLS estimator</div>
+    \[ \hat\beta_{OLS} = (X'X)^{-1}X'Y . \]
+  </div>
+
+  <p>The first-order condition can also be written as \(X'(Y - X\hat\beta) = 0\), i.e.</p>
+  \[ X'\hat U = 0 \qquad\Longleftrightarrow\qquad \sum_{t=1}^T x_{tj}\,\hat u_t = 0 \quad (j = 1,\dots,K), \]
+  <p>one equation per regressor: this is the matrix counterpart of \(\partial\text{RSS}/\partial\hat\beta_j = 0\). It says the residuals are <strong>orthogonal</strong> to every column of \(X\). Intuitively, \(X'Y\) is "like" \(\operatorname{Cov}(x,y)\) and \(X'X\) is "like" \(\operatorname{Var}(x)\), so \(\hat\beta\) can be read as covariance over variance.</p>
+```
+
+## The same result by the method of moments {#ch4-s4}
+
+```{=html}
+  <p>Assumption 1, \(E(u\mid x) = E(u) = 0\), also implies \(\operatorname{Cov}(x,u) = E(xu) - E(x)E(u) = E(xu) = 0\). With \(u = y - \beta_0 - \beta_1 x\) these are two <strong>population moment restrictions</strong>: \(E(y - \beta_0 - \beta_1 x) = 0\) and \(E[x(y - \beta_0 - \beta_1 x)] = 0\). The method of moments replaces population moments with their sample counterparts (the mean of a population is estimated by the sample average):</p>
+  \[ \frac{1}{n}\sum_i (y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0, \qquad \frac{1}{n}\sum_i x_i\,(y_i - \hat\beta_0 - \hat\beta_1 x_i) = 0 . \]
+  <p>The first gives \(\hat\beta_0 = \bar y - \hat\beta_1\bar x\); substituting into the second and rearranging,</p>
+  \[ \hat\beta_1 = \frac{\sum_i (x_i - \bar x)(y_i - \bar y)}{\sum_i (x_i - \bar x)^2} = \frac{\operatorname{cov}(x,y)}{\operatorname{var}(x)}, \qquad \text{provided } \sum_i (x_i-\bar x)^2 \ne 0. \]
+  <p>These are exactly the first-order conditions of the least-squares problem, multiplied by \(n\). The slope is the sample covariance between \(x\) and \(y\) over the sample variance of \(x\): positive if they are positively correlated, negative otherwise; all we need is that \(x\) varies in the sample.</p>
+
+  <div class="box hw"><div class="lbl">Homework · the simple-regression formulas</div>
+    <p>Assume \(y_t = \beta_1 + \beta_2 x_{2t} + u_t\). Using matrices and vectors (i.e. starting from \(\hat\beta = (X'X)^{-1}X'Y\) with \(X\) having two columns, a column of ones and \(x_{2t}\)) derive</p>
+    \[ \hat\beta_1 = \bar y - \hat\beta_2 \bar x, \qquad
+       \hat\beta_2 = \frac{\sum_t (x_t - \bar x)(y_t - \bar y)}{\sum_t (x_t - \bar x)^2} = \frac{\operatorname{Cov}(x_t, y_t)}{\operatorname{Var}(x_t)} . \]
+    <details><summary>Solution (as done in class)</summary>
+      <p>With \(X = [\,\mathbf 1\;\; x\,]\) (\(T\times2\)):</p>
+      \[ X'X = \begin{pmatrix} T & \sum x_t\\ \sum x_t & \sum x_t^2\end{pmatrix}, \qquad X'y = \begin{pmatrix}\sum y_t\\ \sum x_t y_t\end{pmatrix}. \]
+      <p>For a \(2\times2\) matrix \(A = \begin{pmatrix} a & b\\ c & d\end{pmatrix}\), \(A^{-1} = \frac{1}{ad - bc}\begin{pmatrix} d & -b\\ -c & a\end{pmatrix}\) (determinant times adjoint). Hence</p>
+      \[ (X'X)^{-1} = \frac{1}{T\sum x_t^2 - (\sum x_t)^2}\begin{pmatrix}\sum x_t^2 & -\sum x_t\\ -\sum x_t & T\end{pmatrix}, \]
+      \[ \hat\beta = (X'X)^{-1}X'y = \begin{pmatrix} \bar y - \hat\beta_2\bar x \\[4pt] \dfrac{\sum x_t y_t - T\bar x\bar y}{\sum x_t^2 - T\bar x^2}\end{pmatrix}, \]
+      <p>and \(\sum x_t y_t - T\bar x\bar y = \sum(x_t-\bar x)(y_t-\bar y)\), \(\sum x_t^2 - T\bar x^2 = \sum(x_t-\bar x)^2\).</p>
+    </details>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · by hand, with 22 observations</div>
+    <p>Data summaries from a regression of \(y\) on \(x\) and a constant: \(\sum x_t y_t = 830102\), \(T = 22\), \(\bar x = 416.5\), \(\bar y = 86.65\), \(\sum x_t^2 = 3919654\), RSS \(= 130.6\).</p>
+    \[ \hat\beta_2 = \frac{830102 - 22\times416.5\times86.65}{3919654 - 22\times416.5^2} = 0.35, \qquad \hat\beta_1 = 86.65 - 0.35\times416.5 = -59.12, \]
+    <p>so \(\hat y_t = -59.12 + 0.35\,x_t\). The standard error of the regression is \(s = \sqrt{\text{RSS}/(T-2)} = \sqrt{130.6/20} = 2.55\), and the standard errors of the coefficients (Chapter 7) are</p>
+    \[ \text{SE}(\hat\beta_1) = s\sqrt{\frac{\sum x_t^2}{T\big(\sum x_t^2 - T\bar x^2\big)}} = 3.35, \qquad \text{SE}(\hat\beta_2) = s\sqrt{\frac{1}{\sum x_t^2 - T\bar x^2}} = 0.0079 . \]
+    <p>We write the result as \(\hat y_t = \underset{(3.35)}{-59.12} + \underset{(0.0079)}{0.35}\,x_t\), standard errors in parentheses.</p>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · three regressors, 15 observations</div>
+    <p>For \(y = \beta_1 + \beta_2 x_2 + \beta_3 x_3 + u\) estimated over \(T = 15\) observations we are given</p>
+    \[ (X'X)^{-1} = \begin{pmatrix} 2.0 & 3.5 & -1.0\\ 3.5 & 1.0 & 6.5\\ -1.0 & 6.5 & 4.3\end{pmatrix}, \qquad X'y = \begin{pmatrix} -3.0\\ 2.2\\ 0.6\end{pmatrix}, \qquad \hat u'\hat u = 10.96 . \]
+    <p>Multiplying the matrix by the vector: \(\hat\beta = (1.10,\ -4.40,\ 19.88)'\). The estimate of the error variance is \(s^2 = \text{RSS}/(T-K) = 10.96/12 = 0.91\), the variance–covariance matrix of \(\hat\beta\) is \(s^2(X'X)^{-1}\), and the variances are its diagonal: \(0.91\times2.0 = 1.83\), \(0.91\times1.0 = 0.91\), \(0.91\times4.3 = 3.93\), so SE \(= 1.35,\ 0.96,\ 1.98\):</p>
+    \[ \hat y = \underset{(1.35)}{1.10} \;\underset{(0.96)}{-\,4.40}\,x_{2t} + \underset{(1.98)}{19.88}\,x_{3t}. \]
+  </div>
+
+  <div class="box hw"><div class="lbl">Homework · compute \(\hat\beta\) with numbers (Matlab or Python)</div>
+    \[ X = \begin{pmatrix} 1&-2\\1&5\\1&3\\1&8\\1&7\\1&10\\1&1\\1&-4\\1&-1\\1&6\end{pmatrix}, \qquad Y = \begin{pmatrix} 8\\6\\4\\2\\2\\4\\8\\8\\6\\6\end{pmatrix}. \qquad \text{Find } \hat\beta = (X'X)^{-1}X'Y. \]
+    <details><summary>Check your answer</summary>
+      <p>\(X'X = \begin{pmatrix}10 & 33\\ 33 & 305\end{pmatrix}\), \(X'Y = \begin{pmatrix}54\\102\end{pmatrix}\), \(\bar x = 3.3\), \(\bar y = 5.4\). Then \(\hat\beta_2 = \dfrac{102 - 10\times3.3\times5.4}{305 - 10\times3.3^2}\) \({}= \dfrac{-76.2}{196.1}\) \({}= -0.389\) and \(\hat\beta_1 = 5.4 + 0.389\times3.3 = 6.68\). The relation is negative: \(\hat y = 6.68 - 0.39\,x\), with \(R^2 = 0.61\).</p>
+<pre><code>import numpy as np
+X = np.array([[1,-2],[1,5],[1,3],[1,8],[1,7],[1,10],[1,1],[1,-4],[1,-1],[1,6]])
+Y = np.array([8,6,4,2,2,4,8,8,6,6])
+beta = np.linalg.inv(X.T @ X) @ X.T @ Y      # array([ 6.682, -0.389])</code></pre>
+    </details>
+  </div>
+```
+
+## A financial application: the CAPM {#ch4-s5}
+
+```{=html}
+  <p>The Capital Asset Pricing Model states</p>
+  \[ E(R_a) = R_f + \beta\,E(R_m - R_f), \]
+  <p>where \(E(R_a)\) is the expected return of an asset, \(R_f\) the risk-free return and \(R_m\) the return of the market. Written as a regression of the excess return of the asset on the excess return of the market, the slope is exactly the simple-regression formula above:</p>
+  \[ \hat\beta = \frac{\operatorname{Cov}\big(R_m - R_f,\; R_a\big)}{\operatorname{Var}\big(R_m - R_f\big)} . \]
+  <p>The CAPM beta is an OLS slope. We return to it in Chapter 11 when testing whether beta is stable over time.</p>
+```
+
+## Quick quiz {#ch4-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="4"></div>
+```
+

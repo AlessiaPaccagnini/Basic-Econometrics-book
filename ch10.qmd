@@ -1,0 +1,260 @@
+# Multicollinearity and dummy variables {#ch10}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 10 · Week 4</div>
+  <p class="lede">When the regressors are highly correlated the model cannot tell their effects apart.</p>
+  <div class="box goals" id="ch10-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="10-0"><span>explain what multicollinearity does to OLS and what it leaves intact</span></label></li>
+      <li><label><input type="checkbox" data-can="10-1"><span>detect it with correlations, the VIF and the condition number</span></label></li>
+      <li><label><input type="checkbox" data-can="10-2"><span>choose among the remedies and say what each one costs</span></label></li>
+      <li><label><input type="checkbox" data-can="10-3"><span>build and interpret additive and multiplicative dummies, and avoid the dummy trap</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch10-s1">Consequences</a> → <a href="#ch10-s2">Detection</a> → <a href="#ch10-s3">Remedies</a> → <a href="#ch10-s4">Dummy variables and the dummy trap</a> → <a href="#ch10-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span>Where the variance formula comes from → Ridge and lasso</p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch10-gstat"></span></p>
+  </div>
+
+  <div class="box def"><div class="lbl">Definition</div>
+    <p><strong>Multicollinearity</strong> is the violation of the assumption that no regressor is a perfect linear function of the others (Assumption 4). \(\beta_1\) is the impact of \(x_1\) on \(y\) holding everything else constant; if \(x_1\) moves together with \(x_2\), \(\beta_1\) also captures changes in \(x_2\) and interpretation becomes difficult.</p>
+    <ul>
+      <li><strong>Perfect</strong> multicollinearity: \(X'X\) cannot be inverted, the parameters cannot be estimated at all. Example: \(x_{3t} = 0.9\,x_{2t}\) for every \(t\) (the columns \((2, 3, \dots, 10)\) and \((1.8, 2.7, \dots, 9)\)); Matlab reports an error, other software may silently return a wrong regression.</li>
+      <li><strong>Imperfect</strong> multicollinearity: a strong statistical relation among regressors (say a correlation of 0.90) that significantly affects estimation. We can (eventually) compute \((X'X)^{-1}\), but with problems; a correlation of 0.10–0.20, or even 20–40%, is not a big problem.</li>
+    </ul>
+  </div>
+```
+
+## Consequences {#ch10-s1}
+
+```{=html}
+  <ul>
+    <li>Estimates remain <strong>unbiased</strong>, centred on the true values.</li>
+    <li>Variances and standard errors <strong>increase</strong>: the denominator of \(\operatorname{Var}(\hat\beta_j)\) shrinks as the correlation among regressors grows. The t-statistics fall.</li>
+    <li>Coefficients may show the <strong>opposite sign</strong> to the expected one, and become very sensitive to changes in specification.</li>
+    <li>The overall fit (\(R^2\)) and the predictive power are generally unaffected.</li>
+  </ul>
+  <div class="box key"><div class="lbl">Where the variance formula comes from · \(\operatorname{Var}(\hat\beta_1) = \sigma^2/[\text{TSS}_1(1 - R_1^2)]\)</div>
+    <p>Model \(y_i = \beta_0 + \beta_1 x_{1i} + \beta_2 x_{2i} + u_i\), \(\operatorname{Var}(u_i) = \sigma^2\).</p>
+    <ol class="steps">
+      <li><strong>Partial out \(x_2\)</strong> (auxiliary regression): \(x_{1i} = \hat\gamma_0 + \hat\gamma_1 x_{2i} + \hat r_{1i}\), with \(R_1^2 = 1 - \sum\hat r_{1i}^2/\text{TSS}_1\) and \(\text{TSS}_1 = \sum(x_{1i} - \bar x_1)^2\), so \(\sum_i \hat r_{1i}^2 = \text{TSS}_1(1 - R_1^2)\): the variation in \(x_1\) not explained by \(x_2\).</li>
+      <li><strong>Frisch–Waugh–Lovell:</strong> the multiple-regression estimator of \(\beta_1\) equals the simple regression of \(y\) on the residual \(\hat r_1\): \(\hat\beta_1 = \sum_i \hat r_{1i} y_i / \sum_i \hat r_{1i}^2\) (since \(\sum\hat r_{1i} = 0\) and \(\sum\hat r_{1i}x_{2i} = 0\)).</li>
+      <li><strong>Substitute the model.</strong> Using also \(\sum\hat r_{1i}x_{1i} = \sum\hat r_{1i}^2\): \(\hat\beta_1 = \beta_1 + \sum_i \hat r_{1i}u_i / \sum_i \hat r_{1i}^2\), so \(E(\hat\beta_1) = \beta_1\) (unbiased).</li>
+      <li><strong>Take the variance</strong> (conditional on \(X\), homoskedastic and uncorrelated errors): \(\operatorname{Var}(\hat\beta_1) = \sum\hat r_{1i}^2\sigma^2 / (\sum\hat r_{1i}^2)^2 = \sigma^2/\sum_i\hat r_{1i}^2\).</li>
+      <li><strong>Plug in step 1:</strong>
+        \[ \operatorname{Var}(\hat\beta_1) = \frac{\sigma^2}{\text{TSS}_1(1 - R_1^2)} = \frac{\sigma^2}{\text{TSS}_1}\cdot\underbrace{\frac{1}{1 - R_1^2}}_{\text{VIF}_1}. \]</li>
+    </ol>
+    <p><strong>Reading it.</strong> \(\sigma^2\) up → variance up (noisier \(y\)); \(\text{TSS}_1\) up → variance down (more spread in \(x_1\), larger \(T\)); \(R_1^2\) up → variance up: this is multicollinearity, and as \(R_1^2 \to 1\), \(\operatorname{Var}(\hat\beta_1) \to \infty\). With \(k\) regressors the same holds for each \(\hat\beta_j\), with \(R_j^2\) from regressing \(x_j\) on all the others. If \(x_1 \perp x_2\), \(R_1^2 = 0\) and we are back to the simple-regression formula \(\sigma^2/\text{TSS}_1\). In the dummy trap \(R_1^2 = 1\) exactly: the variance is infinite, \(\hat\beta_1\) is not defined. This is why \(\text{VIF}_j = 1/(1 - R_j^2)\) is the natural diagnostic.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In class · real money balances on two interest rates</div>
+    <p>Regressing real money balances <code>mp</code> on the federal funds rate <code>ffr</code> and the 3-month T-bill rate <code>tbr</code> (\(T = 200\)): \(R^2 = 0.9991\), both coefficients have the correct negative sign, but \(\operatorname{corr}(\text{ffr},\text{tbr}) = 0.9999\). Very high \(R^2\) with inflated standard errors: the classic symptom.</p>
+    <p>Simulated: DGP \(y = 10 + 0.4x_1 + 0.1x_2 + e\) with \(\operatorname{corr}(x_1,x_2) = 0.9998\), \(T = 200\):</p>
+<pre>
+smf.ols('y ~ x1 + x2', df).fit()
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      9.4389      0.384     24.586      0.000       8.682      10.196
+x1            -0.7359      0.395     -1.863      0.064      -1.515       0.043
+x2             1.2476      0.395      3.155      0.002       0.468       2.027
+R-squared: 0.9578   Cond. No. 5.62e+02
+</pre>
+    <p>\(R^2 = 0.96\), but \(\hat\beta_{x_1} = -0.74\) (true 0.4) and \(\hat\beta_{x_2} = 1.25\) (true 0.1): the wrong sign on \(x_1\), both far from the DGP, and identical standard errors of 0.395 for the two coefficients: the data cannot tell them apart. (Each simulation draws new data, so the exact numbers change from run to run; the pattern does not.)</p>
+  </div>
+```
+
+## Detection {#ch10-s2}
+
+```{=html}
+  <ol>
+    <li><strong>High \(R^2\) with all low t-statistics.</strong> If all t-statistics are significant with the expected signs, multicollinearity is unlikely to be a problem.</li>
+    <li><strong>High pairwise correlations</strong> among regressors (rule of thumb 0.80). With more than two regressors this misses relations among groups of variables.</li>
+    <li><strong>Variance Inflation Factor.</strong> Regress \(x_j\) on all the other regressors, take its \(R_j^2\) and compute
+      \[ \text{VIF}_j = \frac{1}{1 - R_j^2}. \]
+      Here \(x_j\) is the "suspect" variable, and the regression of \(x_{2t}\) on the other regressors, \(x_{2t} = \gamma_1 + \gamma_2 x_{3t} + \epsilon_t\) (e.g. hours spent on assignments explained by hours spent studying econometrics), is the <strong>auxiliary regression</strong>. Rule of thumb: VIF > 5, a multicollinearity problem but not a big one; VIF > 10, you need to solve it. That corresponds to \(R_j^2 > 0.80\) and \(0.90\). Example: \(R^2_{aux} = 0.999\) gives VIF \(= 1/0.001 = 1000\). In the simulated example VIF = 2675. The VIF is exactly the factor by which collinearity multiplies the variance: \(\operatorname{Var}(\hat\beta_j) = \dfrac{\sigma^2}{\text{TSS}_j}\,\text{VIF}_j\).</li>
+    <li><strong>Condition number</strong> of \(X\) (printed by Python as <code>Cond. No.</code>): the ratio of the largest to the smallest singular value of \(X\). It measures how sensitive the estimated coefficients are to small changes in the regressors.</li>
+  </ol>
+  <div class="box key"><div class="lbl">Key result · condition number</div>
+    <div class="tw"><table>
+      <tr><th>Condition number</th><th>Reading</th></tr>
+      <tr><td>&lt; 10</td><td>good stability, low chance of multicollinearity</td></tr>
+      <tr><td>10 – 30</td><td>potential multicollinearity; be cautious</td></tr>
+      <tr><td><strong>&gt; 30</strong></td><td>multicollinearity: unreliable estimates</td></tr>
+    </table></div>
+    <p>The Longley regression (Chapter 6) has condition number \(4.86\times10^9\) and \(R^2 = 0.995\) with several insignificant coefficients: a textbook case.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In Python · the three detection tools on the simulated data</div>
+<pre>
+corr(x1, x2) = 0.9998
+
+Auxiliary regression  smf.ols('x1 ~ x2', df).fit():  R-squared = 0.9996
+VIF(x1) = 1/(1 - 0.9996) = 2675.0
+
+variance_inflation_factor(X, j):   x1: 2675.0   x2: 2675.0
+np.linalg.cond(X) = 561.7
+</pre>
+<pre><code>from statsmodels.stats.outliers_influence import variance_inflation_factor
+import statsmodels.api as sm, numpy as np
+X = sm.add_constant(df[['x1', 'x2']])
+vif = [variance_inflation_factor(X.values, j) for j in range(X.shape[1])]
+kappa = np.linalg.cond(X)</code></pre>
+    <p>All three signals agree: VIF \(\gg 10\) and condition number \(\gg 30\).</p>
+  </div>
+```
+
+## Remedies {#ch10-s3}
+
+```{=html}
+  <ul>
+    <li><strong>Do nothing.</strong> If the aim is prediction, multicollinearity is not an issue; if the t-statistics are deflated but still significant, it is not a problem. The cure is often worse than the disease.</li>
+    <li><strong>Drop one of the collinear variables.</strong> Careful: this can introduce specification (omitted-variable) bias.</li>
+    <li><strong>Transform</strong> the variables: a linear combination of the collinear regressors, first differences, logs.</li>
+    <li><strong>Increase the sample size.</strong> This solves <em>micronumerosity</em> (too few observations relative to \(K\), whose symptoms look like multicollinearity) but not necessarily multicollinearity itself.</li>
+    <li><strong>Principal components.</strong> Summarise many regressors with a few factors that are linear combinations of them: \(K = 100\) regressors could be replaced by 2 factors.</li>
+    <li><strong>Ridge and lasso regression</strong>, from machine learning applied to big data: shrink the estimated coefficients towards zero by adding a penalty to the loss function.</li>
+  </ul>
+  <div class="box key"><div class="lbl">Ridge and lasso</div>
+    \[ \hat\beta_{OLS} = \arg\min_\beta \sum_{i=1}^T (y_i - x_i'\beta)^2, \qquad
+       \hat\beta_{ridge} = \arg\min_\beta \sum_{i=1}^T (y_i - x_i'\beta)^2 + \lambda\sum_{j=1}^K \beta_j^2, \qquad
+       \hat\beta_{lasso} = \arg\min_\beta \sum_{i=1}^T (y_i - x_i'\beta)^2 + \lambda\sum_{j=1}^K |\beta_j| . \]
+    <p>\(\lambda \in (0,\infty)\) is a tuning parameter: \(\lambda = 0\) gives back OLS, \(\lambda \to \infty\) shrinks everything to zero. In closed form \(\hat\beta_{ridge} = (X'X + \lambda I_K)^{-1}X'y\): adding \(\lambda\) on the diagonal improves the invertibility of \(X'X\) and avoids the problems caused by multicollinearity. The lasso (Least Absolute Shrinkage and Selection Operator) penalises \(|\beta_j|\) rather than \(\beta_j^2\); because the penalty is not squared, some coefficients are set exactly to zero, so it also selects variables. \(\lambda\) is chosen by cross-validation. Shrinkage trades a little bias for a large reduction in variance.</p>
+    <div class="tw"><table>
+      <tr><th>Simulated data (true 0.4, 0.1)</th><th>\(\hat\beta_1\)</th><th>\(\hat\beta_2\)</th><th></th></tr>
+      <tr><td>OLS, <code>LinearRegression().fit(X, y)</code></td><td class="num">−0.736</td><td class="num">1.248</td><td>wrong sign, unstable</td></tr>
+      <tr><td>Ridge, <code>Ridge(alpha=10)</code></td><td class="num">0.015</td><td class="num">0.496</td><td>shrunk, stable</td></tr>
+      <tr><td>Lasso, <code>Lasso(alpha=0.05)</code></td><td class="num">0.122</td><td class="num">0.389</td><td>shrunk, stable</td></tr>
+    </table></div>
+    <p>The shrunk estimates are biased too, but far less variable. With collinear regressors the <em>sum</em> \(\hat\beta_1 + \hat\beta_2 \approx 0.5\) is well identified; how it splits between the two is not.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In class · dropping a regressor: the trade-off</div>
+<pre>
+smf.ols('y ~ x1', df).fit()      dropping x2
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      9.5332      0.391     24.363      0.000       8.762      10.305
+x1             0.5102      0.008     65.329      0.000       0.495       0.526
+R-squared: 0.9557   Cond. No. 271.4
+</pre>
+    <p>Dropping \(x_2\) gives a stable, precise slope, but \(\hat\beta_1 = 0.51\) now absorbs the effect of \(x_2\) (true 0.4): the omitted-variable bias of Chapter 9. In this DGP both regressors matter, so there is no free lunch; with real data, theory decides which variable stays.</p>
+  </div>
+```
+
+## Dummy variables and the dummy trap {#ch10-s4}
+
+```{=html}
+  <div class="box def"><div class="lbl">Definition</div>
+    <p>A <strong>dummy</strong> is a variable that takes only the values 0 or 1. <strong>Seasonal dummies</strong> for quarterly data: \(D_1 = 1\) in the first quarter and 0 otherwise, \(D_2 = 1\) in the second quarter, and so on for \(D_3, D_4\).</p>
+  </div>
+  <h4>Additive dummies: a shift in the constant</h4>
+  <p>Let \(D^F_t = 1\) if the student is in the MSc in Finance and 0 if in Quantitative Finance, and regress the econometrics grade on hours of study and the dummy:</p>
+  \[ y_t = \beta_1 + \beta_2 x_{2t} + \gamma D^F_t + u_t \quad\Longrightarrow\quad
+     \begin{cases} y_t = (\beta_1 + \gamma) + \beta_2 x_{2t} + u_t & \text{(Finance)}\\ y_t = \beta_1 + \beta_2 x_{2t} + u_t & \text{(QF)} \end{cases} \]
+  <p>The two groups share the slope but have different intercepts: the effect of the dummy is an additional effect with respect to the constant (\(\gamma > 0\) means Finance students start higher).</p>
+  <figure>
+    <svg viewBox="0 0 420 190" role="img" aria-label="Left: two parallel lines with different intercepts, an additive dummy. Right: two lines from the same intercept with different slopes, a multiplicative dummy">
+      <g><line x1="30" y1="160" x2="190" y2="160" class="svg-stroke" stroke-width="1.2"/><line x1="30" y1="160" x2="30" y2="20" class="svg-stroke" stroke-width="1.2"/>
+        <line x1="30" y1="120" x2="185" y2="60" class="svg-gold" stroke-width="2"/><line x1="30" y1="145" x2="185" y2="85" class="svg-acc" stroke-width="2"/>
+        <text x="120" y="52" class="svg-txtm">F: β₁+γ</text><text x="135" y="105" class="svg-txtm">QF: β₁</text><text x="40" y="180" class="svg-txt">Additive dummy</text></g>
+      <g transform="translate(220,0)"><line x1="30" y1="160" x2="190" y2="160" class="svg-stroke" stroke-width="1.2"/><line x1="30" y1="160" x2="30" y2="20" class="svg-stroke" stroke-width="1.2"/>
+        <line x1="30" y1="140" x2="185" y2="40" class="svg-gold" stroke-width="2"/><line x1="30" y1="140" x2="185" y2="95" class="svg-acc" stroke-width="2"/>
+        <text x="110" y="40" class="svg-txtm">F: slope β₂+ρ</text><text x="130" y="115" class="svg-txtm">QF: slope β₂</text><text x="40" y="180" class="svg-txt">Multiplicative dummy</text></g>
+    </svg>
+    <figcaption>Additive dummy (different intercept, same slope) and multiplicative dummy (same intercept, different slope).</figcaption>
+  </figure>
+  <h4>Multiplicative dummies: a change in the slope</h4>
+  <p>Interact the dummy with the regressor, \(y_t = \beta_1 + \beta_2 x_{2t} + \rho\,(D^F_t \cdot x_{2t}) + u_t\): Finance students have slope \(\beta_2 + \rho\), QF students slope \(\beta_2\). Both together, \(y_t = \beta_1 + \beta_2 x_{2t} + \gamma D^F_t + \rho\,D^F_t x_{2t} + u_t\), give Finance students a different constant \((\beta_1 + \gamma)\) and a different slope \((\beta_2 + \rho)\), i.e. a separate regression line.</p>
+  <div class="box ex"><div class="lbl">In class · are girls better than boys at college?</div>
+    <p>College GPA on SAT score, total hours and high-school size, \(T = 4137\): \(\widehat{\text{colgpa}}\) \({}= 0.568 + 0.00195\,\text{sat}\) \({}+ 0.0025\,\text{tothrs}\) \({}- 0.019\,\text{hsize}\). Running the regression on the two sub-samples (<code>gpa2[gpa2.female==0]</code>, \(T = 2277\); <code>gpa2[gpa2.female==1]</code>, \(T = 1860\)) gives different coefficients but does not test the difference. Adding the dummy <code>female</code> (mean 0.45) to the pooled regression gives</p>
+    \[ \widehat{\text{colgpa}} = 0.350 + 0.00207\,\text{sat} + 0.00234\,\text{tothrs} - 0.019\,\text{hsize} + \underset{(0.018)}{0.223}\,\text{female}, \]
+    <p>with \(t = 12.08\) on the dummy: holding the other regressors constant, female students have a GPA 0.22 points higher. The interpretation is different from running two separate regressions: the dummy shifts the intercept only.</p>
+<pre>
+smf.ols('colgpa ~ sat + tothrs + hsize + female', df).fit()
+                 coef     std err          t     P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      0.3500       0.072      4.847     0.000       0.208       0.492
+sat            0.0021     6.6e-05     31.343     0.000       0.002       0.002
+tothrs         0.0023       0.000      9.075     0.000       0.002       0.003
+hsize         -0.0191       0.005     -3.635     0.000      -0.029      -0.009
+female         0.2233       0.018     12.084     0.000       0.187       0.260
+R-squared: 0.215      F-statistic: 283.6
+</pre>
+    <p>The dummy enters like any other regressor. Had <code>female</code> been a string column, <code>C(female)</code> would create the dummy automatically (dropping the first category).</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 440 210" role="img" aria-label="Predicted college GPA against SAT score: two parallel lines, females 0.223 above males">
+      <line x1="50" y1="175" x2="420" y2="175" class="svg-stroke" stroke-width="1.2"/><line x1="50" y1="175" x2="50" y2="15" class="svg-stroke" stroke-width="1.2"/>
+      <line x1="60" y1="150" x2="410" y2="58" class="svg-acc" stroke-width="2.2"/>
+      <line x1="60" y1="122" x2="410" y2="30" class="svg-gold" stroke-width="2.2"/>
+      <line x1="395" y1="62" x2="395" y2="34" class="svg-muted" stroke-width="1.2"/><text x="340" y="24" class="svg-txt">β̂₄ = 0.223</text>
+      <text x="230" y="140" class="svg-txtm">Males: β̂₀ + 0.0021 sat</text><text x="70" y="52" class="svg-txtm">Females: (β̂₀ + 0.223) + 0.0021 sat</text>
+      <text x="55" y="192" class="svg-txt">800</text><text x="225" y="192" class="svg-txt">1150</text><text x="395" y="192" class="svg-txt">1500</text><text x="200" y="206" class="svg-txt">SAT score</text>
+      <text x="12" y="120" class="svg-txt" transform="rotate(-90 12 120)">predicted GPA</text>
+    </svg>
+    <figcaption>Additive dummy: two parallel lines, vertical distance 0.223 at every SAT score (other regressors at their means).</figcaption>
+  </figure>
+  <div class="box ex"><div class="lbl">In Python · does the SAT slope differ by gender?</div>
+    <p>Add the interaction <code>female:sat</code> (<code>female*sat</code> would add both main effects and the interaction); \(H_0: \beta_5 = 0\), parallel lines.</p>
+<pre>
+smf.ols('colgpa ~ sat + tothrs + hsize + female + female:sat', df).fit()
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      0.3027      0.091      3.325      0.001       0.124       0.481
+sat            0.0021   8.45e-05     25.021      0.000       0.002       0.002
+tothrs         0.0023      0.000      9.085      0.000       0.002       0.003
+hsize         -0.0191      0.005     -3.638      0.000      -0.029      -0.009
+female         0.3412      0.139      2.446      0.014       0.068       0.615
+female:sat    -0.0001      0.000     -0.852      0.394      -0.000       0.000
+R-squared: 0.216
+</pre>
+    <p>\(\hat\beta_5 = -0.000115\), \(t = -0.85\), p = 0.39: do not reject \(H_0\), the SAT slope is the same for women and men, so the data favour the additive model (parallel lines). Note that the main effect of <code>female</code> jumps to 0.34 with se 0.14: with the interaction in, \(\beta_4\) is the gap at sat = 0, far outside the data.</p>
+  </div>
+  <div class="box key"><div class="lbl">How many dummies</div>
+    <p>Use <strong>one</strong> dummy when there are two categories, <strong>two</strong> dummies for three categories, and so on: always one fewer than the number of categories, because the omitted category is captured by the constant. Including \(D^F\) and \(D^{QF}\) together with the constant is the dummy trap below.</p>
+  </div>
+  <p>Consider quarterly consumption and income for 25 years. We consume more at Christmas, so there is a seasonality effect. Adding all four dummies to a regression that already has a constant:</p>
+  \[
+  X = \begin{pmatrix} 1 & x_{21} & D_{1,1} & D_{2,1} & D_{3,1} & D_{4,1}\\ 1 & x_{22} & 0 & 1 & 0 & 0\\ 1 & x_{23} & 0 & 0 & 1 & 0\\ 1 & x_{24} & 0 & 0 & 0 & 1\\ 1 & x_{25} & 1 & 0 & 0 & 0\\ \vdots & & & & & \end{pmatrix},
+  \qquad D_1 + D_2 + D_3 + D_4 = \text{column of ones}.
+  \]
+  <div class="box warn"><div class="lbl">The dummy trap</div>
+    <p>The constant is the sum of all the dummies, so one column of \(X\) is an exact linear combination of the others: perfect multicollinearity, \(\operatorname{rank}(X) < K\), and \((X'X)^{-1}\) does not exist. <strong>Solution: remove one dummy</strong> (the omitted quarter becomes the reference category), or drop the constant. Software usually drops one for you (<code>statsmodels</code> with <code>C(quarter)</code> drops the first category), but you can choose which one to omit.</p>
+    <p><strong>In matrix form.</strong> Suppose we include a dummy for every category together with the intercept, \(\text{colgpa}_i\) \({}= \beta_0 + \beta_1\text{sat}_i\) \({}+ \beta_4\text{female}_i\) \({}+ \beta_5\text{male}_i\) \({}+ u_i\), with two females (\(i = 1, 2\)) and two males (\(i = 3, 4\)):</p>
+    \[ X = \begin{pmatrix} 1 & \text{sat}_1 & 1 & 0\\ 1 & \text{sat}_2 & 1 & 0\\ 1 & \text{sat}_3 & 0 & 1\\ 1 & \text{sat}_4 & 0 & 1 \end{pmatrix}, \qquad \text{female} + \text{male} = \begin{pmatrix}1\\1\\0\\0\end{pmatrix} + \begin{pmatrix}0\\0\\1\\1\end{pmatrix} = \begin{pmatrix}1\\1\\1\\1\end{pmatrix} = \iota . \]
+    <p>Column 1 is an exact linear combination of columns 3 and 4, so \(\operatorname{rank}(X) = 3 < 4\), \(X'X\) is singular and \(\hat\beta = (X'X)^{-1}X'y\) does not exist. Equivalently \(\beta_0, \beta_4, \beta_5\) are not separately identified: adding \(c\) to \(\beta_0\) and subtracting \(c\) from both \(\beta_4\) and \(\beta_5\) leaves \(X\beta\) unchanged. Two equivalent fixes: <strong>(a)</strong> keep the intercept and drop one dummy, \(X = [\iota\ \text{sat}\ \text{female}]\), males are the base and \(\beta_4\) is the female − male difference; <strong>(b)</strong> keep all dummies and drop the intercept, \(X = [\text{sat}\ \text{female}\ \text{male}]\) with group-specific intercepts \(\alpha_F, \alpha_M\) and \(\alpha_F - \alpha_M = \beta_4\). Same logic for seasons: \(Q_1 + Q_2 + Q_3 + Q_4 = \iota\). <strong>Rule:</strong> with an intercept and a categorical variable with \(G\) categories, include \(G - 1\) dummies; the omitted one is the base group.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In class · log consumption on log income with seasonal dummies</div>
+    <p>\(T = 99\) quarterly observations. Without dummies: slope on \(\log\text{gdp}\) 0.695, \(R^2 = 0.467\). With \(s_1, s_2, s_3\) (and \(s_4\) dropped): slope 0.725, \(R^2 = 0.492\); the dummies are individually not significant at 5% (p-values 0.107, 0.930, 0.127).</p>
+  </div>
+  <h4>Seasonal dummies: dummies for time periods, not groups</h4>
+  <p>With quarterly (or monthly) data the level of \(y_t\) may differ systematically by season: retail sales, tourism, electricity demand. With \(Q_{2t} = 1\) if \(t\) is in quarter 2 and 0 otherwise, and \(Q_{3t}, Q_{4t}\) likewise,</p>
+  \[ y_t = \beta_0 + \beta_1 x_t + \delta_2 Q_{2t} + \delta_3 Q_{3t} + \delta_4 Q_{4t} + u_t . \]
+  <p>Base category Q1: \(\beta_0\) is the intercept in quarter 1, \(\delta_j\) is how much higher (or lower) \(y_t\) is in quarter \(j\) relative to Q1, holding \(x_t\) fixed. Test for seasonality: \(H_0: \delta_2 = \delta_3 = \delta_4 = 0\) with an F-test. With \(S\) seasons include \(S - 1\) dummies (3 for quarters, 11 for months).</p>
+  <div class="box ex"><div class="lbl">Example · retail sales with a linear trend</div>
+    \[ \widehat{\text{sales}}_t = 10.0 + 0.20\,t + 0.5\,Q_{2t} + 1.0\,Q_{3t} + 3.0\,Q_{4t} \]
+    <figure>
+      <svg viewBox="0 0 440 200" role="img" aria-label="Quarterly sales over three years: a rising trend line for Q1 and fitted values that sit above it by 0.5, 1.0 and 3.0 in Q2, Q3 and Q4">
+        <line x1="40" y1="170" x2="420" y2="170" class="svg-stroke" stroke-width="1.2"/><line x1="40" y1="170" x2="40" y2="15" class="svg-stroke" stroke-width="1.2"/>
+        <line x1="55" y1="150" x2="405" y2="106" class="svg-muted" stroke-width="1.5" stroke-dasharray="5 3"/>
+        <g class="svg-acc-f">
+          <circle cx="55" cy="150" r="3.5"/><circle cx="87" cy="137" r="3.5"/><circle cx="119" cy="125" r="3.5"/><circle cx="151" cy="87" r="3.5"/>
+          <circle cx="183" cy="134" r="3.5"/><circle cx="215" cy="121" r="3.5"/><circle cx="247" cy="109" r="3.5"/><circle cx="279" cy="71" r="3.5"/>
+          <circle cx="311" cy="118" r="3.5"/><circle cx="343" cy="105" r="3.5"/><circle cx="375" cy="93" r="3.5"/><circle cx="407" cy="55" r="3.5"/>
+        </g>
+        <line x1="407" y1="55" x2="407" y2="105" class="svg-gold" stroke-width="1.5"/><text x="356" y="48" class="svg-txt">δ̂₄ = 3.0</text>
+        <text x="48" y="186" class="svg-txt">Q1</text><text x="80" y="186" class="svg-txt">Q2</text><text x="112" y="186" class="svg-txt">Q3</text><text x="144" y="186" class="svg-txt">Q4</text>
+        <text x="176" y="186" class="svg-txt">Q1</text><text x="208" y="186" class="svg-txt">Q2</text><text x="240" y="186" class="svg-txt">Q3</text><text x="272" y="186" class="svg-txt">Q4</text>
+        <text x="304" y="186" class="svg-txt">Q1</text><text x="336" y="186" class="svg-txt">Q2</text><text x="368" y="186" class="svg-txt">Q3</text><text x="400" y="186" class="svg-txt">Q4</text>
+        <text x="50" y="28" class="svg-txt">dashed: trend only 10 + 0.2t (Q1 level)</text><text x="50" y="44" class="svg-txt">dots: fitted values with seasonal dummies</text>
+      </svg>
+      <figcaption>Every Q4 point sits \(\hat\delta_4 = 3.0\) above the Q1 trend line: the Christmas effect, holding the trend fixed.</figcaption>
+    </figure>
+  </div>
+```
+
+## Quick quiz {#ch10-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="10"></div>
+```
+

@@ -1,0 +1,148 @@
+# Review exercises: maximum likelihood, logit and probit, instrumental variables, time series {#review2 .unnumbered}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Final-exam review</div>
+  <p>Exam-style questions on Parts IV–V, built on Python outputs, with collapsed solutions. Same discipline as the mid-term set: name the method, state the null or the assumption, compute from the output, conclude and say what you would do next.</p>
+```
+
+## Exercise 1 · Maximum likelihood by hand
+
+```{=html}
+  <div class="box hw"><div class="lbl">Questions</div>
+    <ol>
+      <li>A trader's strategy wins on 14 of \(m = 20\) independent days. Write the likelihood and the log-likelihood of \(p\), derive the MLE, check the second-order condition and compute the estimate.</li>
+      <li>For \(y_i = \beta_1 + \beta_2 x_i + \varepsilon_i\), \(\varepsilon_i \sim N(0,\sigma^2)\) i.i.d., write the log-likelihood and show that the MLE of \(\sigma^2\) divides by \(T\). With \(T = 40\), \(k = 2\), \(\hat\sigma^2_{OLS} = 2.5\): what is \(\hat\sigma^2_{MLE}\) and its percentage bias?</li>
+      <li>Two nested models have log-likelihoods \(-412.6\) (restricted, one restriction) and \(-408.1\). Carry out the LR test at 5% and name the two other asymptotically equivalent tests.</li>
+    </ol>
+  </div>
+  <details><summary>Solution</summary>
+    <p><strong>1.</strong> \(L(p) = \binom{20}{14}p^{14}(1-p)^{6}\), \(\ell(p) = \text{const} + 14\ln p + 6\ln(1-p)\). F.O.C. \(14/p - 6/(1-p) = 0 \Rightarrow \hat p = 14/20 = 0.70\). S.O.C. \(\ell'' = -14/p^2 - 6/(1-p)^2 < 0\): a maximum. Estimator \(x/m\), estimate 0.70.</p>
+    <p><strong>2.</strong> \(\ell = -\frac{T}{2}\ln(2\pi\sigma^2) - \frac{1}{2\sigma^2}\sum(y_i - \beta_1 - \beta_2x_i)^2\). The F.O.C. for \(\beta\) are the OLS normal equations; \(\partial\ell/\partial\sigma^2\) \({}= -\frac{T}{2\sigma^2}\) \({}+ \frac{1}{2\sigma^4}\sum\hat\varepsilon_i^2\) \({}= 0 \Rightarrow \hat\sigma^2_{MLE}\) \({}= \sum\hat\varepsilon_i^2/T\). Since \(\hat\sigma^2_{OLS} = \sum\hat\varepsilon_i^2/(T-k)\): \(\hat\sigma^2_{MLE} = \frac{T-k}{T}\hat\sigma^2_{OLS} = \frac{38}{40}\times 2.5 = 2.375\), bias \(-k/T = -5\%\). Consistent but not unbiased; standard errors from it are 2.5% too small.</p>
+    <p><strong>3.</strong> \(LR = 2[\ell_U - \ell_R]\) \({}= 2(-408.1 + 412.6)\) \({}= 9.0 > \chi^2_{0.05}(1)\) \({}= 3.84\): reject the restriction. Wald (needs only the unrestricted model) and Lagrange multiplier/score (needs only the restricted one) are asymptotically equivalent.</p>
+  </details>
+```
+
+## Exercise 2 · Reading a logit output
+
+```{=html}
+  <div class="box ex"><div class="lbl">Output · bank customers, \(y = 1\) if the loan defaulted (\(T = 1{,}000\), default rate 18.7%)</div>
+<pre>
+                           Logit Regression Results
+==============================================================================
+Dep. Variable:                default   No. Observations:                 1000
+Method:                           MLE   Pseudo R-squ.:                  0.1843
+Log-Likelihood:               -393.04   LL-Null:                       -481.84
+                                        LLR p-value:                 2.911e-38
+===============================================================================
+                  coef    std err          z      P>|z|      [0.025      0.975]
+-------------------------------------------------------------------------------
+const           0.8851      0.629      1.407      0.160      -0.348       2.118
+debt_equity     0.8727      0.081     10.729      0.000       0.713       1.032
+roa            -5.1599      1.275     -4.048      0.000      -7.658      -2.662
+log_assets     -0.4466      0.077     -5.814      0.000      -0.597      -0.296
+===============================================================================
+Average marginal effects:  debt_equity 0.1064   roa -0.6289   log_assets -0.0544
+Classification at cut-off 0.5:  TN 790  FP 23  FN 139  TP 48      AUC 0.786
+</pre>
+  </div>
+  <div class="box hw"><div class="lbl">Questions</div>
+    <ol>
+      <li>Why not OLS? Give three reasons.</li>
+      <li>Interpret the coefficient on debt_equity as (a) a log-odds change, (b) an odds ratio, (c) a probability change. Which one would you report to a credit committee?</li>
+      <li>Compute the predicted default probability of a firm with debt_equity 2, roa 0.03, log_assets 9. What is its marginal effect of leverage, and why does it differ from the AME?</li>
+      <li>Verify the pseudo-\(R^2\) and explain the LLR p-value. Compute accuracy, sensitivity and specificity; comment on the 0.5 cut-off.</li>
+      <li>A probit on the same data gives 0.4954 on debt_equity. Reconcile the two numbers.</li>
+    </ol>
+  </div>
+  <details><summary>Solution</summary>
+    <p><strong>1.</strong> The linear probability model gives fitted probabilities outside \([0,1]\), is heteroskedastic by construction (\(p_i(1-p_i)\)), has a two-point error distribution, and imposes a constant marginal effect.</p>
+    <p><strong>2.</strong> (a) One more unit of leverage raises the log-odds of default by 0.873. (b) It multiplies the odds by \(e^{0.873} = 2.39\). (c) On average it raises the probability of default by 10.6 percentage points (AME). Report (c), with (b) as a complement; (a) is uninterpretable for a non-specialist.</p>
+    <p><strong>3.</strong> \(z = 0.8851 + 0.8727\times 2\) \({}- 5.1599\times 0.03\) \({}- 0.4466\times 9\) \({}= 0.8851 + 1.7454\) \({}- 0.1548 - 4.0194\) \({}= -1.544\); \(P = \Lambda(-1.544) = 1/(1+e^{1.544}) = 0.176\). Marginal effect of leverage for this firm: \(\Lambda(1-\Lambda)\beta = 0.176\times 0.824\times 0.873 = 0.127\). It exceeds the AME (0.106) because this firm sits closer to the steep part of the S-curve than the average firm; marginal effects depend on \(x\).</p>
+    <p><strong>4.</strong> Pseudo-\(R^2 = 1 - (-393.04)/(-481.84)\) \({}= 1 - 0.8157 = 0.184\). LLR: \(LR = 2(-393.04 + 481.84) = 177.6 \sim \chi^2_3\), p \(\approx 10^{-38}\): the three regressors jointly matter. Accuracy \((790+48)/1000 = 83.8\%\); sensitivity \(48/(48+139) = 25.7\%\); specificity \(790/(790+23) = 97.2\%\). Predicting "no default" for everyone would already score 81.3%, so accuracy flatters; at 0.5 the model misses three defaults in four. Lower the cut-off toward the base rate (0.19) if missed defaults are costly; the AUC (0.79) does not depend on the cut-off.</p>
+    <p><strong>5.</strong> \(0.8727/0.4954 = 1.76\): the logistic index has variance \(\pi^2/3 = 3.29\) against 1 for the normal, so logit coefficients are about 1.6–1.8 times probit ones. The marginal effects (0.106 vs 0.108) and predicted probabilities agree.</p>
+  </details>
+```
+
+## Exercise 3 · Endogeneity and 2SLS
+
+```{=html}
+  <div class="box ex"><div class="lbl">Output · returns to schooling, \(T = 428\) working married women; instruments: mother's and father's schooling</div>
+<pre>
+OLS   ln(wage) = -0.665 + 0.1029 educ          se(educ) = 0.014   t = 7.43          R-squared = 0.115
+First stage   educ = 5.694 + 0.302 meduc + 0.286 feduc     R-squared = 0.402   F(2,425) = 142.6
+2SLS  ln(wage) = -0.214 + 0.0618 educ          se(educ) = 0.022   t = 2.80   95% CI [0.019, 0.105]
+Sargan  n R^2 = 1.16  (chi2(1), p = 0.28)        Wu-Hausman  t = 2.44 (p = 0.015)
+</pre>
+  </div>
+  <div class="box hw"><div class="lbl">Questions</div>
+    <ol>
+      <li>Explain why educ is likely endogenous and in which direction OLS is biased. Show with the formula for \(\operatorname{plim}\hat\beta_{OLS}\) that the bias does not vanish as \(T\) grows.</li>
+      <li>State the two conditions the instruments must satisfy, and say which one each line of the output speaks to.</li>
+      <li>The 2SLS standard error is 0.022 against 0.014 for OLS. Compute the ratio of variances and relate it to the first-stage \(R^2\). Is \(\hat\beta_{2SLS}\) BLUE?</li>
+      <li>Interpret the Sargan and Wu–Hausman results. Which estimate do you report, and how do you read 0.0618?</li>
+      <li>Why must the standard errors not be taken from an OLS of \(\ln(wage)\) on the first-stage fitted values?</li>
+    </ol>
+  </div>
+  <details><summary>Solution</summary>
+    <p><strong>1.</strong> Ability is in \(\varepsilon\) and raises both wages and schooling, so \(\operatorname{Cov}(educ,\varepsilon) > 0\). \(\operatorname{plim}\hat\beta_{OLS} = \beta + \operatorname{Cov}(x,\varepsilon)/\operatorname{Var}(x) > \beta\): upward bias (also measurement error in schooling could bias downward; here ability dominates). The second term is a ratio of population moments, independent of \(T\): inconsistency, not just bias.</p>
+    <p><strong>2.</strong> Relevance, \(\operatorname{plim} Z'X/T \ne 0\): the first stage, with \(F = 142.6 \gg 10\) (strong instruments, first-stage \(R^2 = 0.40\)). Exogeneity, \(\operatorname{plim} Z'\varepsilon/T = 0\): untestable directly; argued (parents' schooling affects the daughter's wage only through her schooling) and partly checked by the Sargan test since there are two instruments for one endogenous regressor.</p>
+    <p><strong>3.</strong> \((0.022/0.014)^2 = 2.5 \approx 1/R^2_{\text{first stage}} = 1/0.40\): IV uses only the 40% of the variation in schooling explained by the instruments. \(\hat\beta_{2SLS}\) is consistent but biased in finite samples and not efficient: not BLUE. The premium is paid to obtain consistency.</p>
+    <p><strong>4.</strong> Sargan 1.16 \(< 3.84\): the over-identifying restriction is not rejected; the two instruments give compatible estimates (evidence for, not proof of, validity). Wu–Hausman \(t = 2.44\), \(p = 0.015\): OLS and 2SLS differ by more than sampling error, schooling is endogenous, report 2SLS. One more year of schooling raises the hourly wage by about 6.2% (\(e^{0.0618}-1 = 6.4\%\)), against the 10.3% OLS overstated.</p>
+    <p><strong>5.</strong> The manual second stage computes residuals with \(\hat X\) instead of \(X\), so \(\hat\sigma^2\) and the standard errors are wrong; the correct 2SLS variance is \(\hat\sigma^2(X'P_ZX)^{-1}\) with \(\hat\sigma^2\) from \(y - X\hat\beta_{2SLS}\). Use an IV routine or the formula.</p>
+  </details>
+```
+
+## Exercise 4 · Stationarity and ARMA
+
+```{=html}
+  <div class="box hw"><div class="lbl">Questions</div>
+    <ol>
+      <li>\(Y_t = 2 + 0.8 Y_{t-1} + \varepsilon_t\), \(\sigma^2 = 4\). Is it stationary? Compute the mean, the variance, \(\rho_1, \rho_2, \rho_3\) and the PACF at lags 1 and 2.</li>
+      <li>\(Y_t = \varepsilon_t - 0.5\varepsilon_{t-1}\). Compute \(\gamma_0, \rho_1, \rho_2\); is it invertible? Write the first three terms of its AR(∞) representation.</li>
+      <li>\(Y_t = 1.3 Y_{t-1} - 0.4 Y_{t-2} + \varepsilon_t\). Check stationarity through the characteristic roots and through the three AR(2) inequalities.</li>
+      <li>A sample correlogram with \(T = 400\) shows ACF 0.45, −0.10, −0.15, −0.04 and PACF 0.45, −0.37, 0.12, −0.05. Which models would you estimate, and how would you choose among them?</li>
+    </ol>
+  </div>
+  <details><summary>Solution</summary>
+    <p><strong>1.</strong> \(\lvert 0.8\rvert < 1\): stationary. Mean \(c/(1-\phi) = 2/0.2 = 10\); \(\gamma_0 = \sigma^2/(1-\phi^2) = 4/0.36 = 11.1\); \(\rho_k = 0.8^k\): 0.8, 0.64, 0.512; PACF \(\phi_{11} = 0.8\), \(\phi_{22} = (\rho_2 - \rho_1^2)/(1-\rho_1^2) = 0\).</p>
+    <p><strong>2.</strong> \(\gamma_0 = (1+0.25)\sigma^2 = 1.25\sigma^2\); \(\rho_1 = \theta/(1+\theta^2) = -0.5/1.25 = -0.4\); \(\rho_2 = 0\). Root of \(1 - 0.5z = 0\) is \(z = 2 > 1\): invertible. \(\varepsilon_t = Y_t + 0.5Y_{t-1} + 0.25Y_{t-2} + \dots\), i.e. \(Y_t = -0.5Y_{t-1} - 0.25Y_{t-2} - \dots + \varepsilon_t\).</p>
+    <p><strong>3.</strong> \(1 - 1.3z + 0.4z^2\) \({}= 0 \Rightarrow z\) \({}= (1.3 \pm\sqrt{1.69-1.6})/0.8\) \({}= (1.3\pm 0.3)/0.8\): \(z = 2\) and \(z = 1.25\), both outside the unit circle: stationary (real roots, so geometric decay without oscillation). Inequalities: \(\phi_1+\phi_2 = 0.9 < 1\) ✓, \(\phi_2 - \phi_1 = -1.7 < 1\) ✓, \(\lvert\phi_2\rvert = 0.4 < 1\) ✓. Persistent: sum of coefficients 0.9.</p>
+    <p><strong>4.</strong> Band \(\pm 0.098\). The PACF cuts off after lag 2 (0.45, −0.37, then inside the band), the ACF tails off: an AR(2) is the first candidate; the negative \(\rho_2\) with positive \(\rho_1\) suggests complex roots or an MA component, so also estimate ARMA(1,1) and ARMA(2,1). Choose by AIC/BIC among models whose residuals pass Ljung–Box; prefer the smaller model when BIC and AIC disagree unless the extra term is clearly significant.</p>
+  </details>
+```
+
+## Exercise 5 · Unit roots, spurious regression and cointegration
+
+```{=html}
+  <div class="box ex"><div class="lbl">Output</div>
+<pre>
+Series A (log stock index), T = 300, ADF with constant and trend:
+   d A_t = 0.021 + 0.00004 t - 0.018 A_{t-1} + 0.21 d A_{t-1} + e_t        tau = -1.62      KPSS(trend) = 0.231
+Series B (log dividends), T = 300:                                        tau = -1.90      KPSS(trend) = 0.198
+First differences: ADF  dA: -11.4   dB: -9.8
+
+Regression in levels:  A = 3.12 + 0.94 B      t = 28.4   R-squared = 0.73   DW = 0.21
+ADF on the residuals (no constant): -3.71        Engle-Granger 5% critical value: -3.34
+ECM: d A_t = 0.004 - 0.12 u_{t-1} + 0.65 d B_t        t(alpha) = -3.9   DW = 1.97
+</pre>
+  </div>
+  <div class="box hw"><div class="lbl">Questions</div>
+    <ol>
+      <li>Write the null and alternative of the ADF regression for series A, decide at 5% (\(-3.42\)), and explain the role of the term \(0.21\,\Delta A_{t-1}\). What does KPSS (critical value 0.146) add? What is the order of integration of A and B?</li>
+      <li>Looking only at the levels regression, could it be spurious? Which number makes you suspicious and why would \(t = 28.4\) not reassure you?</li>
+      <li>Carry out the Engle–Granger test and explain why its critical value is not the DF one.</li>
+      <li>Interpret the ECM: long-run elasticity, impact effect, speed of adjustment, half-life. Why are the ECM standard errors valid when those of the levels regression were not?</li>
+      <li>What would change in your answer to 4 if the ADF on the residuals had been \(-2.1\)?</li>
+    </ol>
+  </div>
+  <details><summary>Solution</summary>
+    <p><strong>1.</strong> \(H_0: \delta = 0\) (unit root), \(H_1: \delta < 0\) (trend-stationary). \(\tau = -1.62 > -3.42\): do not reject, A has a unit root. The lagged difference is the "augmentation", absorbing serial correlation so that \(e_t\) is white noise; without it the test is mis-sized. KPSS 0.231 \(> 0.146\) rejects trend-stationarity: both tests agree. Same for B (\(-1.90\); 0.198). First differences reject decisively: A and B are \(I(1)\).</p>
+    <p><strong>2.</strong> Two \(I(1)\) series regressed in levels: spurious unless cointegrated. DW \(= 0.21\) with \(R^2 = 0.73\) (\(R^2 > DW\)) is the Granger–Newbold alarm. The \(t\)-statistic is no reassurance because under no cointegration it diverges with \(T\); it does not have a \(t\) distribution.</p>
+    <p><strong>3.</strong> ADF on \(\hat u_t\): \(-3.71 < -3.34\): reject no cointegration at 5%; A and B share a stochastic trend (prices and dividends, as the present-value model predicts). The DF critical values do not apply because \(\hat u_t\) is an OLS residual, already chosen to be as close to stationary as possible, which biases \(\tau\) downward; Engle–Granger's values are more negative to compensate.</p>
+    <p><strong>4.</strong> Long run: a 1% rise in dividends raises the index by 0.94% (the cointegrating coefficient). Impact: 0.65% in the same period. Speed: 12% of the gap closed per period, \(t = -3.9\) significant; half-life \(\ln 0.5/\ln 0.88 = 5.4\) periods. All variables in the ECM are \(I(0)\) (differences and a stationary equilibrium error), so OLS inference is standard; in the levels regression the residual was \(I(0)\) only because of cointegration, and even then the levels \(t\)-statistics are non-standard (super-consistent \(\hat\beta\), but distorted \(t\)).</p>
+    <p><strong>5.</strong> \(-2.1 > -3.34\): no cointegration; the levels regression would be spurious, the ECM misspecified (no equilibrium to correct to), and the only valid model would be in first differences, \(\Delta A_t\) on \(\Delta B_t\), losing any long-run interpretation.</p>
+  </details>
+```
+

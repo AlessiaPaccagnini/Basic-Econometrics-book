@@ -1,0 +1,216 @@
+# Reading the output and goodness of fit {#ch6}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 6 · Weeks 3–4</div>
+  <p class="lede">What each line of a regression table means, and how well the line fits.</p>
+  <div class="box goals" id="ch6-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="6-0"><span>read every line of a Python regression table</span></label></li>
+      <li><label><input type="checkbox" data-can="6-1"><span>compute \(R^2\) and \(\bar R^2\) from TSS, ESS and RSS, and say when \(R^2\) misleads</span></label></li>
+      <li><label><input type="checkbox" data-can="6-2"><span>compute the RMSE and interpret it in the units of \(y\)</span></label></li>
+      <li><label><input type="checkbox" data-can="6-3"><span>compare models with AIC, BIC and HQ</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span>The anatomy of the output (the two examples at the start) → <a href="#ch6-s1">The coefficient of determination \(R^2\)</a> → <a href="#ch6-s2">Adjusted \(R^2\)</a> → <a href="#ch6-s4">Information criteria</a> → <a href="#ch6-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch6-s3">RMSE: prediction error in the units of \(y\)</a> → The GPA and house-price examples</p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch6-gstat"></span></p>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · the Longley employment data (Python)</div>
+    <p>Total employment regressed on six macro variables for \(T = 16\) annual observations:</p>
+    \[ \text{TOTEMP}_t = \beta_1 + \beta_2\,\text{GNPDEFL}_t + \beta_3\,\text{GNP}_t + \beta_4\,\text{UNEMP}_t + \beta_5\,\text{ARMED}_t + \beta_6\,\text{POP}_t + \beta_7\,\text{YEAR}_t + u_t \]
+<pre><code>import statsmodels.api as sm
+data = sm.datasets.longley.load_pandas()
+X = sm.add_constant(data.exog)     # adds the column of ones
+y = data.endog
+model = sm.OLS(y, X).fit()
+print(model.summary())</code></pre>
+<div class="out-lbl">Output</div>
+<pre>                            OLS Regression Results
+==============================================================================
+Dep. Variable:                 TOTEMP   R-squared:                       0.995
+Model:                            OLS   Adj. R-squared:                  0.992
+Method:                 Least Squares   F-statistic:                     330.3
+No. Observations:                  16   Prob (F-statistic):           4.98e-10
+Df Residuals:                       9   Log-Likelihood:                -109.62
+Df Model:                           6   AIC:                             233.2
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+const      -3.482e+06    8.9e+05     -3.911      0.004    -5.5e+06   -1.47e+06
+GNPDEFL       15.0619     84.915      0.177      0.863    -177.029     207.153
+GNP           -0.0358      0.033     -1.070      0.313      -0.112       0.040
+UNEMP         -2.0202      0.488     -4.136      0.003      -3.125      -0.915
+ARMED         -1.0332      0.214     -4.822      0.001      -1.518      -0.549
+POP           -0.0511      0.226     -0.226      0.826      -0.563       0.460
+YEAR        1829.1515    455.478      4.016      0.003     798.788    2859.515
+==============================================================================
+Omnibus:                        0.749   Durbin-Watson:                   2.559
+Prob(Omnibus):                  0.688   Jarque-Bera (JB):                0.684
+Skew:                           0.420   Prob(JB):                        0.710
+Kurtosis:                       2.434   Cond. No.                     4.86e+09
+==============================================================================</pre>
+    <p>Reading the header: <code>No. Observations</code> is \(T = 16\). <code>Df Model</code> is \(K - 1 = 6\) (the slopes). <code>Df Residuals</code> is \(T - K = 16 - 6 - 1 = 9\), the degrees of freedom left after estimating 7 coefficients.</p>
+    <p>The column <code>coef</code> is the vector \(\hat\beta\). Each estimate carries two pieces of information:</p>
+    <ul>
+      <li>its <strong>sign</strong>, the direction of the impact on \(y\);</li>
+      <li>its <strong>magnitude</strong>, the marginal effect \(\partial y_t/\partial x_{jt} = \beta_j\), conditional on no change in the other regressors.</li>
+    </ul>
+    <p>Example: if GNP increases by one point, the impact on total employment is \(-0.0358\) (holding the other regressors fixed). The remaining columns are explained in Chapter 7. The bottom block (Omnibus, Jarque–Bera, Durbin–Watson, condition number) is the subject of Chapters 10–13.</p>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · the same anatomy for the consumption function</div>
+    <p>Consumption on income for the 40 individuals of Chapter 1, <code>smf.ols('consumption ~ income', data).fit().summary()</code>:</p>
+<pre>                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:            consumption   R-squared:                       0.993
+Model:                            OLS   Adj. R-squared:                  0.993
+Method:                 Least Squares   F-statistic:                     5211.
+No. Observations:                  40   AIC:                             13.26
+Df Residuals:                      38   BIC:                             16.64
+Df Model:                           1                                         
+==============================================================================
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept     52.0088      1.202     43.266      0.000      49.575      54.442
+income         0.8353      0.012     72.188      0.000       0.812       0.859
+==============================================================================
+Omnibus:                        3.628   Durbin-Watson:                   1.989
+Prob(Omnibus):                  0.163   Jarque-Bera (JB):                2.497
+Skew:                           0.436   Prob(JB):                        0.287
+Kurtosis:                       2.140   Cond. No.                     2.83e+03
+==============================================================================
+strong multicollinearity or other numerical problems.</pre>
+    <p>\(T = 40\), <code>Df Model</code> \(= K-1 = 1\), <code>Df Residuals</code> \(= T-K = 38\). The estimated marginal propensity to consume is 0.835 (standard error 0.012). Intro macro says the MPC is 0.8: is 0.8 wrong? In this sample, yes; in the population, not clear. We may have a slightly weird sample that by pure chance gives 0.835 when the true value is 0.8. We need a formal procedure to decide whether the difference between 0.835 and 0.8 is large enough to reject the idea that the true MPC is 0.8. That is Chapter 7.</p>
+  </div>
+
+  <p>Sometimes you get estimates that are not what you expect. Two possibilities: something is wrong in the regression (sample size \(T\), problems with the \(X\)s), or the coefficient is simply not statistically significant. Before testing, look at how well the model fits.</p>
+```
+
+## The coefficient of determination $R^2$ {#ch6-s1}
+
+```{=html}
+  <p>Define three sums of squares around the mean \(\bar y\):</p>
+  \[
+  \text{TSS} = \sum_{t=1}^T (y_t - \bar y)^2, \qquad
+  \text{ESS} = \sum_{t=1}^T (\hat y_t - \bar y)^2, \qquad
+  \text{RSS} = \sum_{t=1}^T (y_t - \hat y_t)^2 = \sum_t \hat u_t^2 .
+  \]
+  <p>Total, explained (given \(\hat y = X\hat\beta\)) and residual sum of squares. Each observation is an explained part plus an unexplained part, \(y_t = \hat y_t + \hat u_t\). If the regression includes a constant,</p>
+  \[ \text{TSS} = \text{ESS} + \text{RSS} . \]
+  <details><summary>Proof that TSS = ESS + RSS</summary>
+    \[ \sum_t (y_t - \bar y)^2 = \sum_t \big[(y_t - \hat y_t) + (\hat y_t - \bar y)\big]^2 = \sum_t \hat u_t^2 + 2\sum_t \hat u_t(\hat y_t - \bar y) + \sum_t (\hat y_t - \bar y)^2 . \]
+    <p>The cross term is zero by the algebraic properties of Chapter 5: \(\sum_t \hat u_t \hat y_t = \hat Y'\hat U = 0\) and \(\bar y\sum_t\hat u_t = 0\). Both need the constant in the regression, which is why the decomposition fails without it.</p>
+  </details>
+  <p>Equivalently, \(R^2\) is the squared correlation coefficient between \(y\) and \(\hat y\).</p>
+  <div class="box key"><div class="lbl">Key result · \(R^2\)</div>
+    \[ R^2 = \frac{\text{ESS}}{\text{TSS}} = 1 - \frac{\text{RSS}}{\text{TSS}}, \qquad R^2 \in [0, 1]. \]
+    <ul>
+      <li>\(R^2 = 0\): RSS = TSS, ESS = 0. Nothing is explained; this is the model \(y_t = \beta_1 + u_t\) with no other regressors.</li>
+      <li>\(R^2 = 1\): RSS = 0, TSS = ESS. There are no residuals: the line passes exactly through every point. This is not a regression but an <strong>interpolation</strong>.</li>
+      <li>\(R^2 = 0.8\) means the model fits the data well: 80% of the variation in \(y\) around its mean is explained.</li>
+    </ul>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 520 190" role="img" aria-label="Left: interpolation, a curve passing exactly through three points. Right: regression, a straight line with residual gaps to the points">
+      <g transform="translate(20,10)">
+        <line x1="30" y1="150" x2="220" y2="150" class="svg-stroke" stroke-width="1.2"/><line x1="30" y1="150" x2="30" y2="15" class="svg-stroke" stroke-width="1.2"/>
+        <path d="M55 120 Q 110 110 140 70 T 200 30" fill="none" class="svg-gold" stroke-width="2"/>
+        <g class="svg-gold-f"><circle cx="55" cy="120" r="4"/><circle cx="140" cy="70" r="4"/><circle cx="200" cy="30" r="4"/></g>
+        <text x="30" y="175" class="svg-txt">Interpolation: R² = 1, no residuals</text>
+      </g>
+      <g transform="translate(280,10)">
+        <line x1="30" y1="150" x2="220" y2="150" class="svg-stroke" stroke-width="1.2"/><line x1="30" y1="150" x2="30" y2="15" class="svg-stroke" stroke-width="1.2"/>
+        <line x1="40" y1="130" x2="210" y2="40" class="svg-acc" stroke-width="2"/>
+        <g class="svg-stroke" stroke-width="1" stroke-dasharray="3 3"><line x1="70" y1="114" x2="70" y2="95"/><line x1="120" y1="88" x2="120" y2="105"/><line x1="170" y1="61" x2="170" y2="45"/></g>
+        <g class="svg-gold-f"><circle cx="70" cy="95" r="4"/><circle cx="120" cy="105" r="4"/><circle cx="170" cy="45" r="4"/></g>
+        <text x="30" y="175" class="svg-txt">Regression: residuals remain</text>
+      </g>
+    </svg>
+    <figcaption>With very few observations a model can fit perfectly. That is interpolation, not evidence of a good model.</figcaption>
+  </figure>
+
+  <div class="box warn"><div class="lbl">Two warnings about \(R^2\)</div>
+    <p><strong>No constant.</strong> If the regression has no constant, TSS \(\ne\) ESS + RSS and \(R^2\) can be negative. Always include the constant.</p>
+    <p><strong>Rule.</strong> \(R^2\) should be high, but do not trust very high values. Usually \(R^2 \approx 1\) when there are few observations (\(T\) small) or when something else is wrong (Chapter 10: the Longley regression has \(R^2 = 0.995\) and a huge condition number).</p>
+  </div>
+```
+
+## Adjusted $R^2$ {#ch6-s2}
+
+```{=html}
+  <p>\(R^2\) never falls when a regressor is added, even an irrelevant one. The adjusted \(R^2\) penalises the loss of degrees of freedom:</p>
+  \[ \bar R^2 = 1 - \frac{\text{RSS}/(T-K)}{\text{TSS}/(T-1)} . \]
+  <p>Equivalently, \(\bar R^2 = 1 - \frac{T-1}{T-K}(1 - R^2)\). Here \(T-K\) are the degrees of freedom of RSS and \(T-1\) those of TSS (one is lost to the constant). If we add a regressor, \(K\) rises and unless \(R^2\) rises by more than an offsetting amount, \(\bar R^2\) falls. It is useful to detect irrelevant regressors in a multiple regression: if we have many \(x\)s we can use \(\bar R^2\) to assess the goodness of fit despite losing degrees of freedom. Usually \(\bar R^2 < R^2\) (in the Longley output, 0.992 against 0.995).</p>
+  <div class="box warn"><div class="lbl">Problems with \(R^2\) as a measure of fit</div>
+    <ol>
+      <li>It is defined in terms of variation about the mean of \(y\): if the model is rearranged so that the dependent variable changes (levels vs logs, say), \(R^2\) changes. You can only compare models with the <strong>same dependent variable</strong> using \(R^2\).</li>
+      <li>It never falls when regressors are added, which is what \(\bar R^2\) corrects.</li>
+      <li>It is often 0.9 or higher in time-series regressions, without this meaning much.</li>
+      <li>\(\bar R^2\) is a "soft" rule, with no distribution to test it against.</li>
+    </ol>
+  </div>
+```
+
+## RMSE: prediction error in the units of $y$ {#ch6-s3}
+
+```{=html}
+  <p>The <strong>root mean squared error</strong> measures the average size of the residuals in the same units as the dependent variable. There are two versions:</p>
+  <div class="box key"><div class="lbl">Key result · RMSE, two versions</div>
+    \[ \text{RMSE}_T = \sqrt{\frac{\sum_{t=1}^T (y_t - \hat y_t)^2}{T}} = \sqrt{\frac{\text{RSS}}{T}}, \qquad
+       \text{RMSE}_{T-K} = \sqrt{\frac{\text{RSS}}{T-K}} = \hat\sigma . \]
+    <p>Divide by \(T\) when you measure prediction error on the sample (machine learning, forecasting, comparing models with the same number of parameters). Divide by \(T-K\) when you want an unbiased estimate of \(\sigma\): this is the <em>standard error of regression</em> \(\hat\sigma\) of Chapter 5, the one Python reports. Lower is better; it is sensitive to outliers because errors are squared.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In class · five house prices</div>
+    <p>Actual prices (thousands): 250, 270, 300, 340, 370. Model A, price on size (\(K = 2\)), predicts 245, 268, 305, 332, 378, so the residuals are 5, 2, −5, 8, −8 and \(\text{RSS}_A = 25 + 4 + 25 + 64 + 64 = 182\). Model B adds bedrooms (\(K = 3\)) and predicts 248, 271, 299, 338, 372: residuals 2, −1, 1, 2, −2, \(\text{RSS}_B = 14\). With \(\bar y = 306\), \(\text{TSS} = 9720\).</p>
+    <div class="tw"><table>
+      <tr><th>Metric</th><th>Model A (K = 2)</th><th>Model B (K = 3)</th></tr>
+      <tr><td>RMSE (÷T)</td><td class="num">\(\sqrt{182/5} = 6.03\)</td><td class="num">\(\sqrt{14/5} = 1.67\)</td></tr>
+      <tr><td>RMSE (÷(T−K)) = \(\hat\sigma\)</td><td class="num">\(\sqrt{182/3} = 7.79\)</td><td class="num">\(\sqrt{14/2} = 2.65\)</td></tr>
+      <tr><td>\(R^2 = 1 - \text{RSS}/\text{TSS}\)</td><td class="num">0.981</td><td class="num">0.999</td></tr>
+      <tr><td>\(\bar R^2\)</td><td class="num">0.975</td><td class="num">0.997</td></tr>
+      <tr><td>AIC \(= T\log(\text{RSS}/T) + 2K\)</td><td class="num">22.0</td><td class="num">11.1</td></tr>
+      <tr><td>BIC \(= T\log(\text{RSS}/T) + K\log T\)</td><td class="num">21.2</td><td class="num">10.0</td></tr>
+    </table></div>
+    <p>Model B wins on all three dimensions of model evaluation: <strong>prediction power</strong> (RMSE), <strong>goodness of fit</strong> (\(R^2\), \(\bar R^2\)) and <strong>parsimony</strong> (AIC, BIC). With \(T = 5\) the exercise is only an illustration of the arithmetic.</p>
+  </div>
+```
+
+## Information criteria {#ch6-s4}
+
+```{=html}
+  <p>\(\bar R^2\) is a "soft" rule with no distribution. <strong>Information criteria</strong> do the same job, penalising extra regressors, with a penalty that grows faster, and they are printed in every Python output (<code>AIC</code>, <code>BIC</code>). All are built from the fit (the residual sum of squares) plus a penalty on the number of parameters \(K\):</p>
+  <div class="box key"><div class="lbl">Key result · AIC, BIC, HQ</div>
+    \[ \text{AIC} = \log\!\Big(\frac{\text{RSS}}{T}\Big) + \frac{2K}{T}, \qquad
+       \text{BIC} = \log\!\Big(\frac{\text{RSS}}{T}\Big) + \frac{K\log T}{T}, \qquad
+       \text{HQ} = \log\!\Big(\frac{\text{RSS}}{T}\Big) + \frac{2K\log\log T}{T}. \]
+    <p><strong>The smaller, the better.</strong> Compare models with the same dependent variable and choose the one with the lowest criterion. BIC (Schwarz) has the heaviest penalty once \(T > 8\) (\(\log T > 2\)), so it prefers smaller models than AIC (Akaike) when the two disagree; Hannan–Quinn sits in between.</p>
+    <p>Python computes them from the log-likelihood of Chapter 14 rather than from \(\log(\text{RSS}/T)\): \(\text{AIC} = -2\ell + 2K\), \(\text{BIC} = -2\ell + K\log T\). The ranking of models is the same, only the scale differs, so compare the printed values only across models.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In class · college GPA, adding one regressor at a time (\(T = 4137\))</div>
+    <div class="tw"><table>
+      <tr><th>Model</th><th>K</th><th>R²</th><th>adj. R²</th><th>AIC</th><th>BIC</th></tr>
+      <tr><td>sat</td><td class="num">2</td><td class="num">0.167</td><td class="num">0.167</td><td class="num">7532.0</td><td class="num">7544.7</td></tr>
+      <tr><td>+ tothrs</td><td class="num">3</td><td class="num">0.185</td><td class="num">0.185</td><td class="num">7442.3</td><td class="num">7461.3</td></tr>
+      <tr><td>+ hsize</td><td class="num">4</td><td class="num">0.188</td><td class="num">0.187</td><td class="num">7432.2</td><td class="num">7457.5</td></tr>
+      <tr><td>+ hsperc</td><td class="num">5</td><td class="num">0.287</td><td class="num">0.287</td><td class="num">6893.9</td><td class="num">6925.5</td></tr>
+      <tr><td>+ female</td><td class="num">6</td><td class="num">0.299</td><td class="num">0.298</td><td class="num">6829.7</td><td class="num">6867.6</td></tr>
+      <tr><td>+ athlete</td><td class="num">7</td><td class="num">0.301</td><td class="num">0.300</td><td class="num"><strong>6817.2</strong></td><td class="num"><strong>6861.5</strong></td></tr>
+    </table></div>
+    <p>\(R^2\) can only rise as regressors are added; \(\bar R^2\), AIC and BIC fall only when the new regressor earns its place. Here all three agree and we keep the full model. In time series (ARIMA, GARCH, later in the course) information criteria are the main tool for choosing the number of lags.</p>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · a hedonic house-price model</div>
+    <p>Des Rosiers and Thériault (1996) explain monthly rent (Canadian dollars) for 13,378 apartments in the Quebec City region with twelve characteristics: log age, number of bedrooms, area per room, dummies for elevator, basement and no lease, outdoor and indoor parking spaces, log distance to the CBD, share of single-parent families in the area, distance to the nearest shopping centre, vacancy difference. Each coefficient is the dollar rent per month of a feature: +48.47 per bedroom, +88.51 for an elevator, −53.10 per log-unit of age, −15.90 for a basement unit, with \(\bar R^2 = 0.65\) and a regression F of 2082. Examine the signs against what you expect a priori: distance to the CBD comes out positive (+5.84) when a negative sign was expected.</p>
+  </div>
+```
+
+## Quick quiz {#ch6-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="6"></div>
+```
+

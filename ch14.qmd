@@ -1,0 +1,152 @@
+# Maximum likelihood estimation {#ch14}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 14 · Week 5</div>
+  <p class="lede">A second way to estimate parameters: choose the values that make the observed sample most plausible. It gives OLS back for the linear model, and it is the tool we will use for ARIMA and GARCH.</p>
+  <div class="box goals" id="ch14-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="14-0"><span>write a likelihood and a log-likelihood for an i.i.d. sample</span></label></li>
+      <li><label><input type="checkbox" data-can="14-1"><span>find an MLE with the first- and second-order conditions (binomial example)</span></label></li>
+      <li><label><input type="checkbox" data-can="14-2"><span>show that MLE and OLS give the same \(\hat\beta\) under normality, and a different \(\hat\sigma^2\)</span></label></li>
+      <li><label><input type="checkbox" data-can="14-3"><span>list the properties of the MLE</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch14-s1">The idea</a> → <a href="#ch14-s2">The likelihood function</a> → <a href="#ch14-s3">Finding \(\hat\theta_{MLE}\)</a> → <a href="#ch14-s4">MLE of the simple regression</a> → <a href="#ch14-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch14-s5">Growth rates, levels and logs</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch14-gstat"></span></p>
+  </div>
+```
+
+## The idea {#ch14-s1}
+
+```{=html}
+  <p>We have a parameter \(\theta\) which is unknown; the purpose is to find an estimator \(\hat\theta\) for it. Let \(x_1, x_2, \dots, x_m\) be a random sample drawn from a population \(X_1, \dots, X_M\) (\(M\) the size of the population). We use the sample observations to get the estimate \(\hat\theta\).</p>
+  <figure>
+    <svg viewBox="0 0 520 170" role="img" aria-label="A large ellipse labelled population with X one to X M, a smaller ellipse labelled sample with x one to x m, and an arrow from the sample back to the population labelled theta hat">
+      <ellipse cx="120" cy="75" rx="95" ry="60" fill="none" class="svg-stroke" stroke-width="1.5"/>
+      <text x="120" y="68" text-anchor="middle" class="svg-txt">X₁ X₂ X₃ …</text><text x="120" y="88" text-anchor="middle" class="svg-txt">X_M</text>
+      <text x="120" y="155" text-anchor="middle" class="svg-txtm">POPULATION, M observations</text>
+      <ellipse cx="410" cy="75" rx="70" ry="45" fill="none" class="svg-acc" stroke-width="1.5"/>
+      <text x="410" y="70" text-anchor="middle" class="svg-txt">x₁ x₂ x₃</text><text x="410" y="90" text-anchor="middle" class="svg-txt">… x_m</text>
+      <text x="410" y="140" text-anchor="middle" class="svg-txtm">SAMPLE, m observations</text>
+      <line x1="338" y1="75" x2="222" y2="75" class="svg-acc" stroke-width="1.6" marker-end="url(#arr)"/>
+      <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="svg-acc-f"/></marker></defs>
+      <text x="280" y="66" text-anchor="middle" class="svg-txt">θ̂</text>
+    </svg>
+    <figcaption>The sample is used to say something about the population parameter \(\theta\).</figcaption>
+  </figure>
+  <p>We know that the population has a probability mass function (pmf) or probability density function (pdf) which is a function of the unknown \(\theta\). In maximum likelihood estimation we look for the estimator \(\hat\theta\) that <strong>maximises the likelihood</strong>, the plausibility of having \(\theta\), using the sample observations, assuming \(x_1,\dots,x_m\) are i.i.d. random variables.</p>
+```
+
+## The likelihood function {#ch14-s2}
+
+```{=html}
+  \[ L(\underbrace{\theta}_{\text{parameter to estimate}} \mid \underbrace{x_1, x_2, \dots, x_m}_{\text{sample observations, fixed and i.i.d.}}) \]
+  <p>How can we write \(L\)? Each observation has a single pdf \(f(x_i \mid \theta)\). Because the observations are i.i.d. the <strong>joint pdf</strong> is the product of the single pdfs:</p>
+  \[ f(x_1, \dots, x_m \mid \theta) = f(x_1\mid\theta)\cdot f(x_2\mid\theta)\cdots f(x_m\mid\theta) = \prod_{i=1}^m f(x_i\mid\theta). \]
+  <div class="box key"><div class="lbl">Key result · likelihood and log-likelihood</div>
+    \[ L(\theta \mid x_1,\dots,x_m) = \prod_{i=1}^m f(x_i\mid\theta), \qquad
+       \ell(\theta \mid x_1,\dots,x_m) = \log L = \sum_{i=1}^m \log f(x_i\mid\theta). \]
+    <p><strong>Trick.</strong> We take a monotonic transformation, the natural log, because \(\log(a\cdot b) = \log a + \log b\): the product becomes a sum, which makes calculations easy and lets non-linear models be estimated. The maximum of \(\ell\) is at the same \(\theta\) as the maximum of \(L\).</p>
+  </div>
+```
+
+## Finding $\hat\theta_{MLE}$ {#ch14-s3}
+
+```{=html}
+  <ol class="steps">
+    <li>Calculate the <strong>first order condition</strong> (F.O.C.): \(\dfrac{\partial \ell(\theta)}{\partial\theta} = 0\).</li>
+    <li>Check the <strong>second order condition</strong> (S.O.C.): it should be <strong>negative</strong>, to ensure a maximum point. The log-likelihood is a concave function around \(\hat\theta_{MLE}\).</li>
+  </ol>
+  <figure>
+    <svg viewBox="0 0 420 150" role="img" aria-label="A concave log-likelihood curve with its maximum marked at theta hat MLE">
+      <line x1="40" y1="125" x2="400" y2="125" class="svg-stroke" stroke-width="1.2"/><line x1="40" y1="125" x2="40" y2="15" class="svg-stroke" stroke-width="1.2"/>
+      <path d="M70 118 Q 220 -40 370 118" fill="none" class="svg-acc" stroke-width="2"/>
+      <line x1="220" y1="125" x2="220" y2="40" class="svg-stroke" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="220" y="142" text-anchor="middle" class="svg-txt">θ̂_MLE</text><text x="24" y="22" class="svg-txt">ℓ(θ)</text>
+      <text x="300" y="60" class="svg-txtm">S.O.C. &lt; 0</text>
+    </svg>
+    <figcaption>At the maximum the slope is zero (F.O.C.) and the curvature is negative (S.O.C.).</figcaption>
+  </figure>
+
+  <div class="box key"><div class="lbl">Properties of \(\hat\theta_{MLE}\)</div>
+    <ol>
+      <li><strong>Consistent but not unbiased.</strong> Unbiasedness would be \(E(\hat\theta) = \theta\) (as \(E(\hat\beta) = \beta\) for OLS); the MLE has only the asymptotic, large-sample property \(\operatorname{plim}\hat\theta_{MLE} \to \theta\).</li>
+      <li><strong>Asymptotically normal.</strong> \(\sqrt{T}\,(\hat\theta_{MLE} - \theta) \to N(0, V)\), where \(V\) is the variance–covariance matrix and \(\sqrt T\) the speed of convergence, \(T\) the sample size. Compare OLS, where \(\hat\beta_{OLS} \sim N(\beta, \sigma^2(X'X)^{-1})\) exactly under normality; for the MLE we take the difference \(\hat\theta_{MLE} - \theta\), which converges to zero at speed \(\sqrt T\).</li>
+      <li><strong>Asymptotically efficient.</strong></li>
+    </ol>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · a binomial example: free throws</div>
+    <p>You attempt \(m = 6\) free throws (i.i.d.) and succeed in \(x = 5\) of them. The unknown \(\theta\) is \(p\), the probability to win. Assume \(X \sim \text{Binomial}(m, p)\):</p>
+    \[ f(x\mid p) = \binom{m}{x} p^x (1-p)^{m-x}, \qquad \binom{m}{x} = \frac{m!}{x!\,(m-x)!}, \qquad m! = 6! = 6\cdot5\cdot4\cdot3\cdot2\cdot1 = 720. \]
+    <p>Likelihood and log-likelihood:</p>
+    \[ L(p\mid x) = \binom{m}{x} p^x(1-p)^{m-x}, \qquad \ell(p\mid x) = \log\binom{m}{x} + x\log p + (m-x)\log(1-p). \]
+    <p>F.O.C.: \(\ell'(p\mid x) = \dfrac{x}{\hat p} - \dfrac{m-x}{1-\hat p} = 0\). Re-arranging,</p>
+    \[ \hat p_{MLE} = \frac{x}{m} \qquad\text{(maximum likelihood estimator)}. \]
+    <p>S.O.C.: \(\ell''(p\mid x) = -\dfrac{x}{p^2} - \dfrac{m-x}{(1-p)^2} < 0\), a maximum. \(\hat p = x/m\) is the <strong>estimator</strong>; to get the <strong>estimate</strong> we substitute the numbers: \(\hat p_{MLE} = 5/6\).</p>
+  </div>
+```
+
+## MLE of the simple regression {#ch14-s4}
+
+```{=html}
+  <p>We want to derive \(\hat\theta_{MLE}\) for \(y_i = \beta_1 + \beta_2 x_i + \varepsilon_i\) with \(\varepsilon_i = y_i - \beta_1 - \beta_2 x_i \overset{i.i.d.}{\sim} N(0,\sigma^2)\). The parameter vector is \(\theta = (\beta_1, \beta_2, \sigma^2)\). The likelihood of observation \(i\) is the normal density of \(\varepsilon_i\):</p>
+  \[ \frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left[-\frac{(y_i - \beta_1 - \beta_2 x_i)^2}{2\sigma^2}\right], \]
+  <p>so that, for \(N\) observations,</p>
+  \[ L = \prod_{i=1}^T \frac{1}{\sqrt{2\pi\sigma^2}}\, e^{-\frac{(y_i-\beta_1-\beta_2x_i)^2}{2\sigma^2}} = \left[\frac{1}{\sqrt{2\pi\sigma^2}}\right]^T \prod_{i=1}^T e^{-\frac{(y_i-\beta_1-\beta_2x_i)^2}{2\sigma^2}}, \]
+  \[ \ell = \log L = N\log\left[\frac{1}{\sqrt{2\pi\sigma^2}}\right] - \frac{1}{2\sigma^2}\sum_{i=1}^T (y_i - \beta_1 - \beta_2 x_i)^2 . \]
+  <p>For given \(\sigma^2\), maximising \(\ell\) over \(\beta_1,\beta_2\) means minimising \(\sum_i (y_i - \beta_1 - \beta_2 x_i)^2\): exactly the OLS problem of Chapter 4.</p>
+  <h4>First order conditions</h4>
+  \[ \frac{\partial\ell}{\partial\beta_1} = \frac{2}{2\hat\sigma^2}\sum_{i=1}^T (y_i - \hat\beta_1 - \hat\beta_2 x_i) = 0 \;\Longrightarrow\; \text{(divide by } T) \quad \hat\beta_{1,MLE} = \bar y - \hat\beta_2\bar x, \]
+  \[ \frac{\partial\ell}{\partial\beta_2} = \frac{2}{2\hat\sigma^2}\sum_{i=1}^T x_i\,(y_i - \hat\beta_1 - \hat\beta_2 x_i) = 0 \;\Longrightarrow\; \text{(replacing } \hat\beta_1) \quad \hat\beta_{2,MLE} = \frac{\sum_i (x_i-\bar x)(y_i-\bar y)}{\sum_i (x_i-\bar x)^2}, \]
+  \[ \frac{\partial\ell}{\partial\sigma^2} = -\frac{T}{2}\frac{1}{\hat\sigma^2} + \frac12\sum_{i=1}^N\frac{(y_i-\hat\beta_1-\hat\beta_2x_i)^2}{\hat\sigma^4} = 0 \;\Longrightarrow\; \hat\sigma^2_{MLE} = \frac{\sum_{i=1}^T (y_i-\hat\beta_1-\hat\beta_2x_i)^2}{T} = \frac{\sum_i \hat\varepsilon_i^2}{T}. \]
+
+  <div class="box key"><div class="lbl">Remember · MLE versus OLS</div>
+    <div class="tw"><table>
+      <tr><th></th><th>MLE</th><th>OLS</th><th></th></tr>
+      <tr><td>\(\hat\beta_1\)</td><td colspan="2">same</td><td></td></tr>
+      <tr><td>\(\hat\beta_2\)</td><td colspan="2">same</td><td></td></tr>
+      <tr><td>\(\hat\sigma^2\)</td><td>\(\dfrac{\sum_i \hat\varepsilon_i^2}{T}\)</td><td>\(\dfrac{\sum_i \hat\varepsilon_i^2}{T-K}\)</td><td><strong>different</strong></td></tr>
+    </table></div>
+    <ul>
+      <li>Hence \(\hat\sigma^2_{MLE}\) is <strong>biased</strong> (it divides by \(N\) rather than by the degrees of freedom \(T-K\)), and the MLE is only <em>asymptotically</em> efficient.</li>
+      <li>Even if the MLE is not BLUE like OLS, it is a good estimator because it is <strong>flexible</strong> (we can change the distribution) and it works in a <strong>non-linear world</strong>.</li>
+      <li>In time series we are going to use it to estimate <strong>ARIMA</strong> and <strong>GARCH</strong> models.</li>
+    </ul>
+  </div>
+```
+
+## Growth rates, levels and logs {#ch14-s5}
+
+```{=html}
+  <p>A reminder that connects to Chapter 9. The growth rate in levels is \(g = \dfrac{Y_t - Y_{t-1}}{Y_{t-1}}\times100\); in logs it is \(g = [\log Y_t - \log Y_{t-1}]\times100\), the same thing to a first approximation. In \(y_t = \beta_1 + \beta_2 x_t + u_t\) the slope \(\hat\beta_2 = \partial y_t/\partial x_t\) is a marginal effect; in \(\log y_t = \beta_1 + \beta_2\log x_t + u_t\) it is an elasticity.</p>
+
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>import numpy as np
+from scipy.optimize import minimize
+from scipy.stats import norm
+
+def negloglik(theta, y, x):               # theta = (b1, b2, log sigma2)
+    b1, b2, logs2 = theta
+    s2 = np.exp(logs2)                     # keeps sigma2 positive
+    return -norm.logpdf(y, loc=b1 + b2*x, scale=np.sqrt(s2)).sum()
+
+res = minimize(negloglik, x0=[0, 0, 0], args=(y, x))
+b1, b2, s2 = res.x[0], res.x[1], np.exp(res.x[2])   # b1, b2 equal OLS; s2 = RSS/N
+
+# the binomial example
+from scipy.stats import binom
+p_grid = np.linspace(0.01, 0.99, 99)
+p_hat = p_grid[np.argmax(binom.logpmf(5, 6, p_grid))]   # 0.83 = 5/6</code></pre>
+  </div>
+```
+
+## Quick quiz {#ch14-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="14"></div>
+```
+

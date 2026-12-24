@@ -1,0 +1,207 @@
+# Formula sheet for the mid-term {#formulas .unnumbered}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Mid-term · Revision</div>
+  <p class="lede">Everything in one place, in the order of the course: the OLS derivation, the three properties and their proofs, inference, goodness of fit, and every test with its distribution, hypotheses, statistic and decision rule. Each item links back to the chapter where it is explained.</p>
+```
+
+## 1 · The model and the assumptions (Ch. 2, Ch. 3)
+
+```{=html}
+  <p>\(y = X\beta + u\), \(y\) is \(T \times 1\), \(X\) is \(T \times K\) (first column of ones, so \(K\) counts the constant), \(\beta\) is \(K \times 1\).</p>
+  <div class="box key"><div class="lbl">Classical (Gauss–Markov) assumptions</div>
+    <ol>
+      <li>\(E(u) = 0\)</li>
+      <li>\(\operatorname{Var}(u_t) = \sigma^2\) for all \(t\) (homoskedasticity)</li>
+      <li>\(\operatorname{Cov}(u_t, u_s) = 0\) for \(t \ne s\) (no autocorrelation); 2 and 3 together: \(E(uu') = \sigma^2 I_T\)</li>
+      <li>\(X\) non-stochastic (or independent of \(u\)) with \(\operatorname{rank}(X) = K\): no perfect multicollinearity</li>
+      <li>\(u \sim N(0, \sigma^2 I_T)\): needed only for exact finite-sample inference</li>
+    </ol>
+  </div>
+```
+
+## 2 · OLS derivation (Ch. 4)
+
+```{=html}
+  <div class="box key"><div class="lbl">Loss function, first-order condition, estimator</div>
+    \[ \mathcal L(\hat\beta) = \hat u'\hat u = (y - X\hat\beta)'(y - X\hat\beta) = y'y - 2\hat\beta'X'y + \hat\beta'X'X\hat\beta \]
+    \[ \frac{\partial \mathcal L}{\partial \hat\beta'} = -2X'y + 2X'X\hat\beta = 0 \;\Longrightarrow\; X'X\hat\beta = X'y \;\Longrightarrow\; \hat\beta = (X'X)^{-1}X'y \]
+    <p>Second-order condition: \(\partial^2\mathcal L/\partial\hat\beta\,\partial\hat\beta' = 2X'X\), positive definite, so it is a minimum. The normal equations \(X'\hat u = 0\) say the residuals are orthogonal to every regressor (and sum to zero when there is a constant).</p>
+    <p>Simple regression (\(K = 2\)): \(\hat\beta_2 = \dfrac{\sum(x_t - \bar x)(y_t - \bar y)}{\sum(x_t - \bar x)^2} = \dfrac{\widehat{\operatorname{Cov}}(x,y)}{\widehat{\operatorname{Var}}(x)}\), \(\hat\beta_1 = \bar y - \hat\beta_2\bar x\).</p>
+  </div>
+```
+
+## 3 · Properties of OLS and their proofs (Ch. 5)
+
+```{=html}
+  <div class="box key"><div class="lbl">Unbiasedness (uses assumptions 1 and 4)</div>
+    \[ \hat\beta = (X'X)^{-1}X'(X\beta + u) = \beta + (X'X)^{-1}X'u \;\Longrightarrow\; E(\hat\beta) = \beta + (X'X)^{-1}X'E(u) = \beta \]
+  </div>
+  <div class="box key"><div class="lbl">Variance (adds assumptions 2 and 3)</div>
+    \[ \operatorname{Var}(\hat\beta) = E\big[(\hat\beta-\beta)(\hat\beta-\beta)'\big] = (X'X)^{-1}X'\,E(uu')\,X(X'X)^{-1} = \sigma^2 (X'X)^{-1} \]
+    <p>Simple regression: \(\operatorname{Var}(\hat\beta_2) = \dfrac{\sigma^2}{\sum(x_t-\bar x)^2}\). With several regressors: \(\operatorname{Var}(\hat\beta_j) = \dfrac{\sigma^2}{\text{TSS}_j(1 - R_j^2)}\), \(\text{VIF}_j = 1/(1-R_j^2)\).</p>
+    <p>Unbiased estimator of the error variance: \(\hat\sigma^2 = \dfrac{\hat u'\hat u}{T-K} = \dfrac{\text{RSS}}{T-K}\); its square root is the standard error of the regression. Standard error of \(\hat\beta_j\): \(\text{se}(\hat\beta_j) = \sqrt{\hat\sigma^2 [(X'X)^{-1}]_{jj}}\).</p>
+  </div>
+  <div class="box key"><div class="lbl">Efficiency: the Gauss–Markov theorem (BLUE)</div>
+    <p>Under assumptions 1–4, OLS has the smallest variance among all linear unbiased estimators. Proof sketch: any linear estimator is \(\tilde\beta = Cy\) with \(C = (X'X)^{-1}X' + D\); unbiasedness for every \(\beta\) requires \(DX = 0\); then \(\operatorname{Var}(\tilde\beta) = \sigma^2(X'X)^{-1} + \sigma^2 DD'\), and \(DD'\) is positive semi-definite, so \(\operatorname{Var}(\tilde\beta) - \operatorname{Var}(\hat\beta) \ge 0\). Normality is not needed. If 2 or 3 fail, OLS is still unbiased but no longer best: GLS is.</p>
+  </div>
+  <div class="box key"><div class="lbl">Consistency</div>
+    \[ \hat\beta = \beta + \Big(\tfrac{1}{T}X'X\Big)^{-1}\tfrac{1}{T}X'u, \qquad \operatorname{plim}\tfrac{1}{T}X'X = Q \text{ (finite, non-singular)}, \quad \operatorname{plim}\tfrac{1}{T}X'u = 0 \;\Longrightarrow\; \operatorname{plim}\hat\beta = \beta \]
+    <p>Equivalently, \(\hat\beta\) is unbiased and \(\operatorname{Var}(\hat\beta) = \sigma^2(X'X)^{-1} \to 0\) as \(T \to \infty\). Omitted-variable bias \(\beta_2\delta_1\) does not vanish with \(T\): inconsistency.</p>
+  </div>
+  <div class="box key"><div class="lbl">Distribution (adds assumption 5)</div>
+    \[ \hat\beta \sim N\big(\beta,\ \sigma^2(X'X)^{-1}\big), \qquad \frac{(T-K)\hat\sigma^2}{\sigma^2} \sim \chi^2(T-K), \qquad \frac{\hat\beta_j - \beta_j}{\text{se}(\hat\beta_j)} \sim t(T-K) \]
+  </div>
+```
+
+## 4 · Inference (Ch. 7)
+
+```{=html}
+  <div class="box key"><div class="lbl">The four ingredients, the t-test, confidence interval, p-value</div>
+    <p>Every test: (1) distribution under \(H_0\); (2) \(H_0\) and \(H_1\); (3) statistic; (4) significance level \(\alpha\) → critical value → decision.</p>
+    \[ t = \frac{\hat\beta_j - \beta_j^0}{\text{se}(\hat\beta_j)} \sim t(T-K) \text{ under } H_0: \beta_j = \beta_j^0 \qquad\text{(t-ratio: } \beta_j^0 = 0\text{)} \]
+    <p>Two-sided: reject if \(|t| > t_{\alpha/2}(T-K)\); one-sided: compare with \(t_\alpha\). Rule of thumb for large \(T\): \(|t| > 1.96\) at 5% (2.58 at 1%, 1.645 at 10%).</p>
+    \[ \text{CI}_{1-\alpha}: \quad \hat\beta_j \pm t_{\alpha/2}(T-K)\,\text{se}(\hat\beta_j) \qquad\text{(contains } \beta_j^0 \iff \text{do not reject at } \alpha\text{)} \]
+    <p><strong>p-value</strong>: the probability, under \(H_0\), of a statistic at least as extreme as the one observed; reject if p-value \(< \alpha\). <strong>Degrees of freedom</strong>: \(T - K\) for t and \(\hat\sigma^2\) (observations minus estimated coefficients, constant included). Type I error = rejecting a true \(H_0\) (probability \(\alpha\)); type II = not rejecting a false one; power = \(1 - \) P(type II).</p>
+  </div>
+```
+
+## 5 · Goodness of fit and model comparison (Ch. 6)
+
+```{=html}
+  <div class="box key"><div class="lbl">R², adjusted R², RMSE, information criteria</div>
+    \[ \text{TSS} = \sum(y_t - \bar y)^2 = \text{ESS} + \text{RSS}, \qquad R^2 = \frac{\text{ESS}}{\text{TSS}} = 1 - \frac{\text{RSS}}{\text{TSS}} \in [0,1] \text{ (with a constant)} \]
+    \[ \bar R^2 = 1 - \frac{\text{RSS}/(T-K)}{\text{TSS}/(T-1)} = 1 - (1 - R^2)\frac{T-1}{T-K} \;\le\; R^2, \quad \text{can fall when a regressor is added} \]
+    \[ \text{RMSE} = \sqrt{\text{RSS}/T} \ \text{ or } \ \sqrt{\text{RSS}/(T-K)} = \hat\sigma \qquad \text{AIC} = T\log\frac{\text{RSS}}{T} + 2K, \quad \text{BIC} = T\log\frac{\text{RSS}}{T} + K\log T, \quad \text{HQ} = T\log\frac{\text{RSS}}{T} + 2K\log\log T \]
+    <p>Information criteria (equivalently \(2K - 2\log L\) and \(K\log T - 2\log L\)): <strong>smaller is better</strong>; BIC penalises parameters more than AIC when \(\log T > 2\), i.e. \(T > 7\). Compare only models with the same dependent variable and sample.</p>
+  </div>
+```
+
+## 6 · The F-test (Ch. 8)
+
+```{=html}
+  <div class="box key"><div class="lbl">Restricted vs unrestricted, the two forms, the link with t</div>
+    \[ F = \frac{(\text{RSS}_R - \text{RSS}_{UR})/m}{\text{RSS}_{UR}/(T-K)} = \frac{(R^2_{UR} - R^2_R)/m}{(1 - R^2_{UR})/(T-K)} \sim F(m,\ T-K) \text{ under } H_0 \]
+    <p>\(m\) = number of restrictions, \(K\) = parameters of the unrestricted model; reject (restrictions false) if \(F > F_\alpha(m, T-K)\). The \(R^2\) form needs the same dependent variable in both models. Overall significance, \(H_0: \beta_2 = \dots = \beta_K = 0\), \(m = K-1\), \(\text{RSS}_R = \text{TSS}\): \(F = \dfrac{R^2/(K-1)}{(1-R^2)/(T-K)}\), the "F-statistic" of the Python output.</p>
+    <p><strong>One restriction</strong> (\(m = 1\)): \(F = t^2\), and in the simple regression the overall F equals the square of the t-ratio of the slope, \(F(1, T-2) = t(T-2)^2\). Also \(R^2 = t^2/(t^2 + T - 2)\) in that case.</p>
+  </div>
+```
+
+## 7 · Specification tests (Ch. 9, Ch. 10, Ch. 11)
+
+```{=html}
+  <div class="tw"><table>
+    <tr><th>Test</th><th>\(H_0\)</th><th>Statistic</th><th>Distribution</th><th>Reject \(H_0\) means</th></tr>
+    <tr><td><strong>Ramsey RESET</strong></td><td>\(\gamma_2 = \gamma_3 = 0\) on \(\hat y^2, \hat y^3\) added to the model</td><td>\(F = \dfrac{(\text{RSS}_R - \text{RSS}_{UR})/m}{\text{RSS}_{UR}/(T-K)}\)</td><td>\(F(m, T-K)\)</td><td>misspecification (functional form, omitted variables); does not say what</td></tr>
+    <tr><td><strong>Chow</strong></td><td>\(\beta^{(1)} = \beta^{(2)}\), same coefficients in two sub-samples</td><td>\(F = \dfrac{[\text{RSS} - (\text{RSS}_1 + \text{RSS}_2)]/k}{(\text{RSS}_1 + \text{RSS}_2)/(T - 2k)}\)</td><td>\(F(k, T-2k)\)</td><td>structural break / parameters not stable</td></tr>
+    <tr><td><strong>Predictive failure</strong></td><td>model of period 1 predicts period 2 (\(T_2\) short)</td><td>\(F = \dfrac{(\text{RSS} - \text{RSS}_1)/T_2}{\text{RSS}_1/(T_1 - k)}\)</td><td>\(F(T_2, T_1 - k)\)</td><td>model breaks down out of sample</td></tr>
+    <tr><td><strong>Jarque–Bera</strong></td><td>normal residuals: \(b_1 = 0\), \(b_2 = 3\)</td><td>\(JB = T\left[\dfrac{b_1^2}{6} + \dfrac{(b_2-3)^2}{24}\right]\)</td><td>\(\chi^2(2)\), 5% c.v. 5.99</td><td>non-normal (skewed or fat-tailed) residuals</td></tr>
+    <tr><td><strong>Omnibus</strong> (D'Agostino–Pearson)</td><td>normality</td><td>\(K^2 = Z_1(b_1)^2 + Z_2(b_2)^2\)</td><td>\(\chi^2(2)\)</td><td>as JB, better in small samples</td></tr>
+    <tr><td><strong>VIF</strong> (not a test)</td><td>—</td><td>\(\text{VIF}_j = 1/(1 - R_j^2)\), \(R_j^2\) from \(x_j\) on the other regressors</td><td>rules: 5–10 a problem, \(>10\) serious; condition number \(>30\)</td><td>multicollinearity: unbiased but imprecise</td></tr>
+  </table></div>
+  <p>Skewness \(b_1 = \frac{1}{T}\sum\hat u_t^3/\hat\sigma^3\), kurtosis \(b_2 = \frac{1}{T}\sum\hat u_t^4/\hat\sigma^4\). Omitted-variable bias: \(E(\tilde\beta_1) = \beta_1 + \beta_2\delta_1\), \(\delta_1 = \operatorname{Cov}(x_1,x_2)/\operatorname{Var}(x_1)\); zero only if \(\beta_2 = 0\) or \(\delta_1 = 0\). Irrelevant variable: unbiased, variance \(\times\) VIF.</p>
+```
+
+## 8 · Heteroskedasticity (Ch. 12)
+
+```{=html}
+  <div class="tw"><table>
+    <tr><th>Test</th><th>\(H_0\)</th><th>Auxiliary regression</th><th>Statistic</th><th>Distribution</th></tr>
+    <tr><td><strong>Breusch–Pagan</strong></td><td>\(\sigma_t^2 = \sigma^2\) for all \(t\)</td><td>\(\hat u_t^2\) on \(x_1, \dots, x_k\)</td><td>\(LM = T\,R^2_{aux}\) (or the F of the auxiliary regression)</td><td>\(\chi^2(k)\)</td></tr>
+    <tr><td><strong>White</strong></td><td>homoskedasticity</td><td>\(\hat u_t^2\) on the \(x\)s, their squares and cross-products (\(q\) slopes)</td><td>\(LM = T\,R^2_{aux}\)</td><td>\(\chi^2(q)\)</td></tr>
+    <tr><td><strong>Goldfeld–Quandt</strong></td><td>same variance in two groups</td><td>two separate regressions</td><td>\(G = \dfrac{\text{RSS}_2/(T_2-k)}{\text{RSS}_1/(T_1-k)}\), larger on top</td><td>\(F(T_2-k, T_1-k)\)</td></tr>
+  </table></div>
+  <div class="box key"><div class="lbl">Consequences and remedies</div>
+    <p>OLS unbiased and consistent, not efficient; \(\operatorname{Var}(\hat\beta_{OLS})\) \({}= (X'X)^{-1}X'\Omega X(X'X)^{-1}\) \({}\ne \sigma^2(X'X)^{-1}\), so t, F and intervals are invalid. <strong>White (HC) standard errors</strong>: keep \(\hat\beta_{OLS}\), use the robust variance. <strong>WLS</strong>: if \(\operatorname{Var}(u_t) = \sigma_t^2\), divide the equation by \(\sigma_t\) (weight \(1/\sigma_t^2\)); \(\operatorname{Var}(u_t) = \sigma^2 x_t\) → divide by \(\sqrt{x_t}\); \(\operatorname{Var}(u_t) = \sigma^2 x_t^2\) → divide by \(x_t\). <strong>FGLS</strong>: regress \(\log\hat u_t^2\) on the \(z\)s, weights \(1/\exp(\hat g_t)\). <strong>GLS</strong>: transform with \(L\) such that \(L\Omega L' = I\), \(L'L = \Omega^{-1}\); OLS on \(Ly = LX\beta + Lu\) gives \(\hat\beta_{GLS} = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y\), \(\operatorname{Var} = \sigma^2(X'\Omega^{-1}X)^{-1}\), BLUE when \(\Omega\) is known; WLS is GLS with diagonal \(\Omega\). General OLS variance under \(\Omega \ne I\): \(\sigma^2(X'X)^{-1}X'\Omega X(X'X)^{-1}\).</p>
+  </div>
+```
+
+## 9 · Serial correlation (Ch. 13)
+
+```{=html}
+  <div class="tw"><table>
+    <tr><th>Test</th><th>\(H_0\)</th><th>Statistic</th><th>Decision</th></tr>
+    <tr><td><strong>Durbin–Watson</strong></td><td>\(\rho = 0\) in \(u_t = \rho u_{t-1} + \varepsilon_t\)</td><td>\(DW = \dfrac{\sum_{t=2}^T(\hat u_t - \hat u_{t-1})^2}{\sum_{t=1}^T \hat u_t^2} \approx 2(1-\hat\rho) \in [0,4]\)</td><td>\(DW < d_L\): reject, \(\rho > 0\); \(d_U < DW < 4 - d_U\): do not reject; \(DW > 4 - d_L\): reject, \(\rho < 0\); otherwise inconclusive. Not valid with a lagged \(y\).</td></tr>
+    <tr><td><strong>Breusch–Godfrey</strong></td><td>\(\rho_1 = \dots = \rho_r = 0\)</td><td>\(\hat u_t\) on the \(x\)s and \(\hat u_{t-1}, \dots, \hat u_{t-r}\); \(LM = (T-r)R^2_{aux}\)</td><td>\(\chi^2(r)\); reject if \(LM > \chi^2_\alpha(r)\). Any order, valid with lagged \(y\), no inconclusive zone.</td></tr>
+  </table></div>
+  <div class="box key"><div class="lbl">Consequences and remedies</div>
+    <p>OLS unbiased, not efficient; standard errors biased (too small with \(\rho > 0\)), t inflated, \(R^2\) overstated. <strong>Newey–West (HAC)</strong> standard errors: keep OLS, robust to heteroskedasticity and autocorrelation up to the chosen lag. <strong>GLS for AR(1)</strong>: quasi-difference, \(y_t - \rho y_{t-1}\) \({}= \beta_1(1-\rho)\) \({}+ \beta_2(x_{2t} - \rho x_{2,t-1})\) \({}+ \dots + \varepsilon_t\); first observation \(\sqrt{1-\rho^2}\,y_1\) (Prais–Winsten) or dropped (Cochrane–Orcutt). <strong>FGLS</strong>: \(\hat\rho = 1 - DW/2\) or from \(\hat u_t\) on \(\hat u_{t-1}\), iterate to convergence. \(\Omega\) for AR(1): \(\dfrac{\sigma_\varepsilon^2}{1-\rho^2}[\rho^{|t-s|}]\). Often the real fix is a missing lag in the model.</p>
+    <p><strong>Aitken (1935):</strong> for \(\operatorname{Var}(u) = \sigma^2\Omega\) with \(\Omega\) known, \(\hat\beta_{GLS} = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y\) is BLUE and \(\operatorname{Var}(\hat\beta_{GLS}) = \sigma^2(X'\Omega^{-1}X)^{-1} \le \operatorname{Var}(\hat\beta_{OLS})\); Gauss–Markov is the case \(\Omega = I\). Feasible versions: WLS (Ch. 12), Cochrane–Orcutt 1949 / Prais–Winsten 1954 (Ch. 13).</p>
+  <p><strong>Numerical routes to a standard error</strong> (not examined in the mid-term): sandwich \((X'X)^{-1}[\sum_t \hat u_t^2 x_t x_t' + \text{lag terms}](X'X)^{-1}\); cluster: sum the meat by group, needs many groups; bootstrap: resample \(B\) times, sd of \(\hat\beta^{(b)}\) (pairs / wild / block / cluster); Monte Carlo: simulate from a known DGP to measure bias, size and power.</p>
+  </div>
+```
+
+## 10 · Functional forms and dummies (Ch. 9, Ch. 10)
+
+```{=html}
+  <div class="tw"><table>
+    <tr><th>Model</th><th>\(\hat\beta_2\) is</th><th>Reading</th></tr>
+    <tr><td>\(y = \beta_1 + \beta_2 x\)</td><td>marginal effect</td><td>\(\Delta y = \beta_2\Delta x\); elasticity at the means \(\beta_2\bar x/\bar y\)</td></tr>
+    <tr><td>\(\log y = \beta_1 + \beta_2\log x\)</td><td>elasticity</td><td>\(\%\Delta y = \beta_2\,\%\Delta x\)</td></tr>
+    <tr><td>\(\log y = \beta_1 + \beta_2 x\)</td><td>semi-elasticity</td><td>\(\%\Delta y = 100\beta_2\,\Delta x\) (exact: \(100(e^{\beta_2}-1)\))</td></tr>
+    <tr><td>\(y = \beta_1 + \beta_2\log x\)</td><td>semi-elasticity</td><td>\(\Delta y = (\beta_2/100)\,\%\Delta x\)</td></tr>
+    <tr><td>\(y = \beta_1 + \beta_2 x + \beta_3 x^2\)</td><td>—</td><td>\(\partial y/\partial x = \beta_2 + 2\beta_3 x\); turning point \(x^* = -\beta_2/(2\beta_3)\)</td></tr>
+    <tr><td>dummy \(D\), additive / interaction \(D\cdot x\)</td><td>intercept shift / slope shift</td><td>\(G\) categories → \(G-1\) dummies with a constant (dummy trap otherwise)</td></tr>
+  </table></div>
+```
+
+## 11 · Maximum likelihood (Ch. 14)
+
+```{=html}
+  <div class="box key"><div class="lbl">Normal regression</div>
+    \[ \log L(\beta, \sigma^2) = -\frac{T}{2}\log(2\pi) - \frac{T}{2}\log\sigma^2 - \frac{(y - X\beta)'(y - X\beta)}{2\sigma^2}, \qquad \hat\beta_{ML} = (X'X)^{-1}X'y = \hat\beta_{OLS}, \qquad \hat\sigma^2_{ML} = \frac{\text{RSS}}{T} \ (\text{biased; OLS uses } T-K) \]
+    <p>Three equivalent routes to the same \(\hat\beta\) under normality: least squares, method of moments (\(X'\hat u = 0\)), maximum likelihood. MLE is consistent, asymptotically normal and efficient; likelihood ratio \(LR = 2(\log L_{UR} - \log L_R) \sim \chi^2(m)\).</p>
+  </div>
+```
+
+## 12 · After the mid-term: Cramér–Rao, logit and probit, IV (Ch. 15, Ch. 16, Ch. 17)
+
+```{=html}
+  <div class="box key"><div class="lbl">Not examined in the mid-term</div>
+    <p><strong>Cramér–Rao:</strong> \(\operatorname{Var}(\hat\theta) \ge 1/\mathcal I(\theta)\), \(\mathcal I = -E[\partial^2\ell/\partial\theta^2]\); normal regression \(\mathcal I(\beta) = X'X/\sigma^2\). \(E[\hat\sigma^2_{MLE}] = \frac{T-k}{T}\sigma^2\). Tests: \(LR = 2[\ell_U - \ell_R] \sim \chi^2_r\); Wald \(\hat\theta_j/se\); LM \(= T R^2_{aux}\).</p>
+    <p><strong>Binary choice:</strong> \(P(y=1\mid x) = F(x'\beta)\), probit \(F = \Phi\), logit \(F = \Lambda = e^{z}/(1+e^{z})\); \(\ell = \sum[y_i\ln F_i + (1-y_i)\ln(1-F_i)]\); marginal effect \(f(x'\beta)\beta_j\) with \(f = \phi\) or \(\Lambda(1-\Lambda)\); AME \(= \frac1T\sum f(x_i'\hat\beta)\hat\beta_j\); odds \(= e^{x'\beta}\), odds ratio \(e^{\beta_j}\); \(\beta_{logit} \approx 1.6\,\beta_{probit}\); pseudo-\(R^2 = 1 - \ell/\ell_0\).</p>
+    <p><strong>IV / 2SLS:</strong> endogeneity \(\operatorname{Cov}(X,\varepsilon) \ne 0\), \(\operatorname{plim}\hat\beta_{OLS} = \beta + \operatorname{Cov}(X,\varepsilon)/\operatorname{Var}(X)\). Instrument: \(\operatorname{plim} Z'X/T \ne 0\) (relevance), \(\operatorname{plim} Z'\varepsilon/T = 0\) (exogeneity). \(\hat\beta_{IV} = (Z'X)^{-1}Z'y = \operatorname{Cov}(Z,y)/\operatorname{Cov}(Z,X)\): consistent, biased in finite samples, \(\operatorname{Var}(\hat\beta_{IV})/\operatorname{Var}(\hat\beta_{OLS}) = 1/R^2_{X,Z}\). 2SLS: \(\hat\beta = (X'P_ZX)^{-1}X'P_Zy\), \(P_Z = Z(Z'Z)^{-1}Z'\). Tests: first-stage \(F > 10\); Sargan \(nR^2 \sim \chi^2_{m-k}\); Hausman \(\chi^2_k\).</p>
+  </div>
+```
+
+## 13 · Time series (Ch. 18, Ch. 19, Ch. 20)
+
+```{=html}
+  <div class="box key"><div class="lbl">Not examined in the mid-term</div>
+    <p><strong>Stationarity:</strong> \(E(Y_t) = \mu\), \(\gamma_k = \operatorname{Cov}(Y_t, Y_{t-k})\) independent of \(t\); \(\rho_k = \gamma_k/\gamma_0\), bands \(\pm 1.96/\sqrt T\); Ljung–Box \(Q = T(T+2)\sum_{k\le m}\hat\rho_k^2/(T-k) \sim \chi^2_m\). AR(1): \(\gamma_0 = \sigma^2/(1-\phi^2)\), \(\rho_k = \phi^k\), PACF cuts at 1, mean \(c/(1-\phi)\). MA(1): \(\gamma_0 = (1+\theta^2)\sigma^2\), \(\rho_1 = \theta/(1+\theta^2)\), \(\rho_k = 0\) beyond; invertible iff \(\lvert\theta\rvert < 1\). AR(p) stationary iff roots of \(\Phi(z)\) outside the unit circle (AR(2): \(\phi_1+\phi_2 < 1\), \(\phi_2-\phi_1 < 1\), \(\lvert\phi_2\rvert < 1\)). Wold: \(Y_t = \sum\psi_j\varepsilon_{t-j}\).</p>
+    <p><strong>Correlogram algebra:</strong> \(\phi_{22} = (\rho_2-\rho_1^2)/(1-\rho_1^2)\). AR(2): \(\rho_1 = \phi_1/(1-\phi_2)\), \(\rho_2 = \phi_1\rho_1+\phi_2\), \(\phi_{22} = \phi_2\). MA(2): \(\rho_1 = \theta_1(1+\theta_2)/(1+\theta_1^2+\theta_2^2)\), \(\rho_2 = \theta_2/(1+\theta_1^2+\theta_2^2)\). ARMA(1,1): \(\rho_1 = (1+\phi\theta)(\phi+\theta)/(1+2\phi\theta+\theta^2)\), \(\rho_k = \phi\rho_{k-1}\). Band \(\pm2/\sqrt T\). AR(1): \(R^2 = \phi^2\). Over-differencing: \(\rho_1 = -0.5\), \(\phi_{kk} = -1/(k+1)\).</p>
+    <p><strong>Unit roots:</strong> random walk \(\operatorname{Var}(Y_t) = t\sigma^2\), \(\rho_k(t) = \sqrt{1-k/t}\). DF: \(\Delta Y_t = a_0 + a_2t + \delta Y_{t-1} (+\sum\gamma_j\Delta Y_{t-j}) + \varepsilon_t\), \(H_0: \delta = 0\), \(\tau = \hat\delta/se\); 5% critical values \(-1.95\) / \(-2.89\) / \(-3.45\) (none / constant / trend). KPSS: \(H_0\) stationarity, reject if \(> 0.463\) (level), \(0.146\) (trend). ARIMA(p,d,q): ARMA on \(\Delta^d Y_t\); AIC \(= -2\ell + 2k\), BIC \(= -2\ell + k\ln T\). HP: \(\min\sum(Y_t-\tau_t)^2 + \lambda\sum(\Delta^2\tau_{t+1})^2\), \(\lambda = 1600\).</p>
+    <p><strong>Cointegration:</strong> spurious regression: \(t \to \infty\), DW \(\to 0\), rule \(R^2 > DW\). Engle–Granger: ADF on \(\hat u_t\) of the levels regression, 5% critical value about \(-3.34\). ECM: \(\Delta y_t = \gamma + \alpha\hat u_{t-1} + \delta\Delta x_t + \varepsilon_t\), \(\alpha < 0\) speed of adjustment, half-life \(\ln 0.5/\ln(1+\alpha)\), \(\beta\) long run, \(\delta\) short run.</p>
+  </div>
+```
+
+## 14 · Volatility: ARCH and GARCH (Ch. 21, Ch. 22, Ch. 23)
+
+```{=html}
+  <div class="box key"><div class="lbl">Not examined in the mid-term</div>
+    <p><strong>ARCH(1):</strong> \(\varepsilon_t \mid I_{t-1} \sim N(0,\sigma_t^2)\), \(\sigma_t^2 = \omega + \alpha\varepsilon_{t-1}^2\); \(\bar\sigma^2 = \omega/(1-\alpha)\); \(\varepsilon_t^2 = \omega + \alpha\varepsilon_{t-1}^2 + \nu_t\) (AR(1) in the squares). ARCH(q): \(\omega > 0\), \(\alpha_i \ge 0\), \(\sum\alpha_i < 1\). <strong>ARCH-LM:</strong> \(\hat u_t^2\) on \(q\) lags, \(LM = TR^2 \sim \chi^2(q)\), \(H_0\): no ARCH.</p>
+    <p><strong>GARCH(1,1):</strong> \(\sigma_t^2 = \omega + \alpha\varepsilon_{t-1}^2 + \beta\sigma_{t-1}^2\); \(\bar\sigma^2 = \omega/(1-\alpha-\beta)\), stationary iff \(\alpha + \beta < 1\); ARCH(∞): \(\sigma_t^2 = \omega/(1-\beta) + \alpha\sum\beta^i\varepsilon_{t-1-i}^2\); ARMA(1,1): \(\varepsilon_t^2 = \omega + (\alpha+\beta)\varepsilon_{t-1}^2 + \nu_t - \beta\nu_{t-1}\). Persistence \(\alpha + \beta\); \(\partial\sigma_{t+h}^2/\partial\varepsilon_t^2 = \alpha(\alpha+\beta)^{h-1}\); half-life \(\ln0.5/\ln(\alpha+\beta)\).</p>
+    <p><strong>IGARCH:</strong> \(\alpha + \beta = 1\), \(\sigma_t^2 = \omega + \sigma_{t-1}^2 + \alpha(\varepsilon_{t-1}^2 - \sigma_{t-1}^2)\); forecasts \(\sigma_{t+1}^2 + (h-1)\omega\). EWMA: \(\sigma_t^2 = \lambda\sigma_{t-1}^2 + (1-\lambda)r_{t-1}^2\), \(\lambda = 0.94\).</p>
+    <p><strong>Estimation:</strong> \(\log L = -\frac T2\log(2\pi) - \frac12\sum\log\sigma_t^2 - \frac12\sum\varepsilon_t^2/\sigma_t^2\); \(AIC = -2\log L + 2k\), \(BIC = -2\log L + k\ln T\); \(LR = 2(\log L_U - \log L_R) \sim \chi^2(m)\). Diagnostics on \(\hat v_t = \hat u_t/\hat\sigma_t\): Ljung–Box on \(\hat v_t\) and \(\hat v_t^2\), ARCH-LM, kurtosis.</p>
+    <p><strong>Asymmetry:</strong> GJR \(\sigma_t^2 = \omega + \alpha\varepsilon_{t-1}^2 + \gamma\varepsilon_{t-1}^2I(\varepsilon_{t-1} < 0) + \beta\sigma_{t-1}^2\), leverage \(\gamma > 0\), persistence \(\alpha + \gamma/2 + \beta\). EGARCH \(\ln\sigma_t^2 = \omega\) \({}+ \beta\ln\sigma_{t-1}^2\) \({}+ \alpha(\lvert z_{t-1}\rvert - \sqrt{2/\pi})\) \({}+ \gamma z_{t-1}\), leverage \(\gamma < 0\). GARCH-M: \(y_t = \mu + \delta\sigma_{t-1} + u_t\).</p>
+    <p><strong>Variance forecasts:</strong> \(\sigma^2_{T+1\mid T} = \omega + \alpha\varepsilon_T^2 + \beta\sigma_T^2\); \(\sigma^2_{T+s\mid T} = \bar\sigma^2 + (\alpha+\beta)^{s-1}(\sigma^2_{T+1\mid T} - \bar\sigma^2)\); \(h\)-day variance \(\approx \sum_{s=1}^h\sigma^2_{T+s\mid T}\).</p>
+  </div>
+```
+
+## 15 · Forecasting (Ch. 24, Ch. 25, Ch. 26)
+
+```{=html}
+  <div class="box key"><div class="lbl">Not examined in the mid-term</div>
+    <p><strong>Forecasts:</strong> best predictor \(E[Y_{T+h}\mid I_T]\). AR(1): \(\mu + \phi^h(x_T - \mu)\), \(\mu = c/(1-\phi)\); error variance \(\sigma^2\sum_{j=0}^{h-1}\phi^{2j}\). MA(1): \(\theta\varepsilon_T\) for \(h = 1\), mean after. ARMA(1,1): \(\phi x_T + \theta\varepsilon_T\), then \(\phi x_{T+h-1\mid T}\). Random walk: \(y_T\), error variance \(h\sigma^2\). Direct: \(y_{t+h} = c^{(h)} + \phi^{(h)}y_t + \varepsilon^{(h)}_{t+h}\) (HAC). Interval: forecast \(\pm 1.96\) se.</p>
+    <p><strong>Accuracy:</strong> \(e = y - \hat y\); MFE \(= \bar e\); MAE \(= \overline{\lvert e\rvert}\); RMSE \(= \sqrt{\overline{e^2}}\); MAPE \(= 100\,\overline{\lvert e/y\rvert}\); Theil's \(U = RMSE_{model}/RMSE_{benchmark}\). Volatility: QLIKE \(= \log\hat\sigma^2 + \sigma^2/\hat\sigma^2\).</p>
+    <p><strong>Tests:</strong> Mincer–Zarnowitz \(y_{t+h} = \alpha + \beta\hat y_{t+h\mid t} + \eta\), \(H_0: (0,1)\). Diebold–Mariano \(d_t = L(e_{1t}) - L(e_{2t})\), \(DM = \bar d/\sqrt{\widehat{LRV}_d/P} \sim N(0,1)\). Clark–West (nested) \(\hat f_t = e_{1t}^2 - [e_{2t}^2 - (\hat y_{1t} - \hat y_{2t})^2]\), reject if \(CW > 1.645\). Amisano–Giacomini: DM on log predictive scores. PIT \(= F^f(y_{t+h}) \sim U(0,1)\).</p>
+    <p><strong>Design:</strong> recursive (from \(t = 1\), growing) or rolling (fixed \(R\)); \(P = T - R - h + 1\); \(R \approx 0.5T\) to \(0.75T\).</p>
+  </div>
+
+  <div class="box warn"><div class="lbl">Reading the Python output · where each number lives</div>
+    <p>Top block: R-squared, Adj. R-squared, F-statistic and Prob(F) (overall significance), Log-Likelihood, AIC, BIC, No. Observations \(T\), Df Residuals \(T-K\), Df Model \(K-1\). Coefficient block: coef, std err, t = coef/std err, P&gt;|t|, 95% interval = coef ± \(t_{0.025}\)·std err. Bottom block: Omnibus and Prob(Omnibus), Jarque–Bera and Prob(JB), Skew, Kurtosis (normality); Durbin–Watson (serial correlation); Cond. No. (multicollinearity). Not printed: Breusch–Pagan, White, Goldfeld–Quandt, Breusch–Godfrey, RESET, Chow (run them from <code>statsmodels.stats.diagnostic</code> or by hand).</p>
+  </div>
+```
+

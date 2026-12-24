@@ -1,0 +1,226 @@
+# GARCH, persistence and IGARCH {#ch22}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 22 · Lecture 11</div>
+  <p class="lede">One extra term, yesterday's variance, turns ARCH into the workhorse of financial econometrics. How long a volatility shock lasts is governed by one number, \(\alpha + \beta\); when it reaches 1 the shock never dies.</p>
+  <div class="box goals" id="ch22-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="22-0"><span>write the GARCH(1,1) and interpret \(\omega\), \(\alpha\) and \(\beta\)</span></label></li>
+      <li><label><input type="checkbox" data-can="22-1"><span>compute the unconditional variance, the persistence and the half-life of a shock</span></label></li>
+      <li><label><input type="checkbox" data-can="22-2"><span>explain why GARCH(1,1) is an ARCH(∞)</span></label></li>
+      <li><label><input type="checkbox" data-can="22-3"><span>describe IGARCH and its link with RiskMetrics</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch22-s1">The GARCH model</a> → <a href="#ch22-s2">Persistence</a> → <a href="#garchlab">The GARCH lab</a> → <a href="#ch22-s4">When \(\alpha + \beta = 1\): the IGARCH model</a> → <a href="#ch22-ex">Exercises</a> → <a href="#ch22-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span>FIGARCH</p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch22-gstat"></span></p>
+  </div>
+```
+
+## The GARCH model {#ch22-s1}
+
+```{=html}
+  <div class="box def"><div class="lbl">GARCH(1,1) · Generalised ARCH (Bollerslev, 1986)</div>
+    \[ \sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + \beta\,\sigma_{t-1}^2 \]
+    <ul>
+      <li>\(\sigma_t^2\): conditional variance at time \(t\).</li>
+      <li>\(\alpha\,\varepsilon_{t-1}^2\): the <strong>ARCH term</strong>, news about volatility from the previous period. \(\alpha\) says how <em>reactive</em> volatility is to a shock.</li>
+      <li>\(\beta\,\sigma_{t-1}^2\): the <strong>GARCH term</strong>, the persistence of volatility. \(\beta\) says how much of yesterday's variance carries over.</li>
+    </ul>
+    <p>It is like an ARMA(1,1) for the variance equation. Constraints: \(\omega > 0\), \(\alpha \ge 0\), \(\beta \ge 0\) (non-negativity) and \(\alpha + \beta < 1\) (stationarity).</p>
+    <p><strong>GARCH(p,q):</strong> \(\sigma_t^2 = \omega + \sum_{i=1}^q \alpha_i\varepsilon_{t-i}^2 + \sum_{j=1}^p \beta_j\sigma_{t-j}^2\), with \(\sum\alpha_i + \sum\beta_j < 1\). In practice GARCH(1,1) is usually sufficient.</p>
+  </div>
+
+  <div class="box key"><div class="lbl">GARCH(1,1) is an ARCH(∞)</div>
+    <p>Substitute \(\sigma_{t-1}^2 = \omega + \alpha\varepsilon_{t-2}^2 + \beta\sigma_{t-2}^2\) into the equation, then \(\sigma_{t-2}^2\), and so on:</p>
+    \[ \sigma_t^2 = \omega(1 + \beta + \beta^2 + \dots) + \alpha\left(\varepsilon_{t-1}^2 + \beta\varepsilon_{t-2}^2 + \beta^2\varepsilon_{t-3}^2 + \dots\right) = \frac{\omega}{1-\beta} + \alpha\sum_{i=0}^{\infty}\beta^i\,\varepsilon_{t-1-i}^2 . \]
+    <p>An infinite-order ARCH with geometrically declining weights \(\alpha, \alpha\beta, \alpha\beta^2, \dots\), obtained with three parameters. This is the same trick as writing an AR(1) as an MA(∞).</p>
+  </div>
+
+  <div class="box key"><div class="lbl">Unconditional variance and the ARMA(1,1) form</div>
+    <p>Take expectations of the variance equation, with \(E(\varepsilon_t^2) = E(\sigma_t^2)\) \({}= \bar\sigma^2\) under stationarity: \(\bar\sigma^2 = \omega + \alpha\bar\sigma^2 + \beta\bar\sigma^2\), so</p>
+    \[ \bar\sigma^2 = \frac{\omega}{1 - \alpha - \beta}, \qquad \text{which exists if } \alpha + \beta < 1 . \]
+    <p>With \(\nu_t = \varepsilon_t^2 - \sigma_t^2\), substitute \(\sigma_t^2 = \varepsilon_t^2 - \nu_t\) on both sides: \(\varepsilon_t^2 - \nu_t = \omega + \alpha\varepsilon_{t-1}^2 + \beta(\varepsilon_{t-1}^2 - \nu_{t-1})\), that is</p>
+    \[ \varepsilon_t^2 = \omega + (\alpha + \beta)\,\varepsilon_{t-1}^2 + \nu_t - \beta\,\nu_{t-1} . \]
+    <p>The squared innovation follows an <strong>ARMA(1,1)</strong> with AR coefficient \(\alpha + \beta\) and MA coefficient \(-\beta\). The autocorrelations of the squares decay at rate \(\alpha + \beta\): slowly when the sum is near 1, which is what the correlogram of the squared S&amp;P 500 residuals showed.</p>
+  </div>
+
+  <div class="box def"><div class="lbl">Why GARCH is better than ARCH</div>
+    <ol>
+      <li><strong>More parsimonious.</strong> GARCH(1,1) captures what might need an ARCH(20) or more, and avoids overfitting.</li>
+      <li><strong>Less likely to violate non-negativity.</strong> Three parameters to constrain instead of twenty.</li>
+      <li><strong>Better empirical performance.</strong> More stable estimates and better out-of-sample forecasts.</li>
+    </ol>
+    <p>Rule of thumb: GARCH(1,1) is usually sufficient for most financial applications.</p>
+  </div>
+```
+
+## Persistence {#ch22-s2}
+
+```{=html}
+  <div class="box ex"><div class="lbl">In class · quick poll</div>
+    <p>You estimate a GARCH(1,1) on daily S&amp;P 500 returns. What is \(\hat\alpha + \hat\beta\)? (A) around 0.50, shocks die quickly; (B) around 0.75; (C) around 0.90; (D) around 0.98.</p>
+    <details><summary>Answer</summary>
+      <p><strong>D, around 0.98.</strong> Typical estimates on daily S&amp;P 500 returns in percent: \(\hat\omega\) small, \(\hat\alpha \approx 0.08\) (shock effect), \(\hat\beta \approx 0.90\) (persistence effect), \(\hat\alpha + \hat\beta \approx 0.98\). A volatility shock today still affects volatility months from now. On our 2006–2010 sample the estimates of Chapter 23 are 0.085 and 0.907: a sum of 0.99.</p>
+    </details>
+  </div>
+  <div class="box key"><div class="lbl">Persistence and half-life</div>
+    <p>The effect of today's squared shock on the conditional variance \(h\) days ahead is</p>
+    \[ \frac{\partial\sigma_{t+h}^2}{\partial\varepsilon_t^2} = \alpha(\alpha+\beta)^{h-1} \to 0 \quad\text{as } h \to \infty \text{ when } \alpha + \beta < 1 : \]
+    <p>exponential decay, that is <strong>mean reversion</strong> of the variance to \(\bar\sigma^2\). The <strong>half-life</strong> is the number of periods for half of a shock to disappear:</p>
+    \[ \text{half-life} = \frac{\ln 0.5}{\ln(\alpha+\beta)}, \qquad \alpha+\beta = 0.98:\ \frac{\ln 0.5}{\ln 0.98} = 34 \text{ days}. \]
+    <div class="tw"><table>
+      <tr><th>\(\alpha+\beta\)</th><td class="num">0.50</td><td class="num">0.75</td><td class="num">0.90</td><td class="num">0.95</td><td class="num">0.98</td><td class="num">0.99</td><td class="num">1</td></tr>
+      <tr><th>half-life (days)</th><td class="num">1.0</td><td class="num">2.4</td><td class="num">6.6</td><td class="num">13.5</td><td class="num">34.3</td><td class="num">69.0</td><td class="num">∞</td></tr>
+    </table></div>
+    <p>Examples from the literature: S&amp;P 500 \((\hat\alpha, \hat\beta) = (0.08, 0.91)\), FTSE 100 \((0.09, 0.90)\), USD/EUR \((0.05, 0.94)\): the sum is 0.99 in all three.</p>
+  </div>
+  <figure>
+    <img src="images/fig-34.jpg" alt="Squared S&amp;P 500 returns from 2006 to 2010 in grey, a constant variance as a horizontal dashed line and the GARCH(1,1) conditional variance as a red line that rises sharply in autumn 2008 and decays slowly through 2009." style="width:100%;display:block;border:1px solid var(--rule);border-radius:4px" loading="lazy">
+    <figcaption>Which would you trust? Constant variance (dashed), GARCH(1,1) conditional variance (red) and squared returns, a noisy proxy for realised volatility (grey). Class figure.</figcaption>
+  </figure>
+  <figure>
+    <img src="images/fig-35.jpg" alt="September to December 2008. Top panel: daily returns between minus 10 and plus 11 percent. Bottom panel: squared returns, the GARCH conditional variance climbing from about 3 to above 25 in October and falling slowly, and the constant variance flat near 3." style="width:100%;display:block;border:1px solid var(--rule);border-radius:4px" loading="lazy">
+    <figcaption>The crisis period: GARCH adapts to the volatility regime in real time, the constant variance does not. Note how slowly the red line comes down: that is \(\alpha + \beta\) close to 1.</figcaption>
+  </figure>
+
+  <div class="box ex"><div class="lbl">In class · game: match the parameters</div>
+    <p>Three assets were estimated with a GARCH(1,1). Match each asset to its parameters.</p>
+    <p>Assets: (A) 10-year Treasury bond, (B) S&amp;P 500 index, (C) Bitcoin.</p>
+    <p>Parameter sets: (1) \(\alpha = 0.05\), \(\beta = 0.94\); (2) \(\alpha = 0.15\), \(\beta = 0.80\); (3) \(\alpha = 0.03\), \(\beta = 0.96\).</p>
+    <p>Hints: a higher \(\alpha\) means shocks have a bigger immediate impact; a higher \(\beta\) means volatility is more persistent. Which asset is the most "jumpy"? Which the most stable?</p>
+    <details><summary>Answer</summary>
+      <div class="tw"><table>
+        <tr><th>Asset</th><th>\(\alpha\)</th><th>\(\beta\)</th><th>\(\alpha+\beta\)</th><th>Interpretation</th></tr>
+        <tr><td>10-year Treasury (3)</td><td class="num">0.03</td><td class="num">0.96</td><td class="num">0.99</td><td>low shock impact, very smooth: a stable, institutional market</td></tr>
+        <tr><td>S&amp;P 500 (1)</td><td class="num">0.05</td><td class="num">0.94</td><td class="num">0.99</td><td>news moves volatility, but smoothly; high persistence</td></tr>
+        <tr><td>Bitcoin (2)</td><td class="num">0.15</td><td class="num">0.80</td><td class="num">0.95</td><td>high shock impact, "jumpy": wild swings, retail-driven</td></tr>
+      </table></div>
+      <p>Key insight: \(\alpha\) tells you how reactive volatility is to news.</p>
+    </details>
+  </div>
+```
+
+## The GARCH lab {#garchlab}
+
+```{=html}
+  <p>Move \(\alpha\) and \(\beta\) and watch a simulated series of 1,000 daily returns with its conditional volatility. \(\omega\) is set so that the unconditional variance stays at 1 whenever \(\alpha + \beta < 1\), so that only the <em>dynamics</em> change.</p>
+  <div class="game" id="glab">
+    <div class="nn-sliders" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.1rem 1.6rem">
+      <label>α · reaction to news <span id="glab-va"></span><input type="range" id="glab-a" min="0" max="0.4" step="0.01" value="0.08"></label>
+      <label>β · persistence <span id="glab-vb"></span><input type="range" id="glab-b" min="0" max="0.99" step="0.01" value="0.90"></label>
+    </div>
+    <div class="nn-btns" id="glab-presets">
+      <button type="button" data-p="0,0">Constant variance</button>
+      <button type="button" data-p="0.4,0">ARCH(1)</button>
+      <button type="button" data-p="0.05,0.94">S&amp;P 500</button>
+      <button type="button" data-p="0.15,0.80">Bitcoin</button>
+      <button type="button" data-p="0.06,0.94">IGARCH</button>
+      <button type="button" class="primary" id="glab-new">New shocks</button>
+    </div>
+    <svg id="glab-svg" viewBox="0 0 640 300" role="img" aria-label="Simulated returns and their conditional volatility for the chosen GARCH parameters" style="width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--rule);border-radius:6px"></svg>
+    <div class="nn-verdict" id="glab-verdict"></div>
+  </div>
+```
+
+## When $\alpha + \beta = 1$: the IGARCH model {#ch22-s4}
+
+```{=html}
+  <p>As \(\alpha + \beta \to 1\) the unconditional variance \(\omega/(1-\alpha-\beta) \to \infty\), shocks to volatility have permanent effects, and long-horizon forecast intervals become unreliable. Engle and Bollerslev (1986) proposed to impose the unit root, as ARIMA does for the mean.</p>
+  <div class="box def"><div class="lbl">IGARCH(1,1) · Integrated GARCH</div>
+    \[ r_t = \mu + \varepsilon_t, \qquad \varepsilon_t = \sigma_t z_t,\ z_t \sim \text{i.i.d.}(0,1), \qquad \sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + (1-\alpha)\,\sigma_{t-1}^2 \]
+    <p>The constraint \(\beta = 1 - \alpha\) is imposed (one parameter fewer). Rearranging,</p>
+    \[ \sigma_t^2 = \omega + \sigma_{t-1}^2 + \alpha\left(\varepsilon_{t-1}^2 - \sigma_{t-1}^2\right): \]
+    <p>the conditional variance is a random walk with drift \(\omega\). In the ARMA form, \(\varepsilon_t^2 = \omega + \varepsilon_{t-1}^2 + \nu_t - \beta\nu_{t-1}\) is an <strong>ARIMA(0,1,1)</strong> for the squared innovation, hence "integrated". General IGARCH(p,q): \(\sum\alpha_i + \sum\beta_j = 1\).</p>
+  </div>
+  <div class="box key"><div class="lbl">Properties</div>
+    <ul>
+      <li><strong>Persistence of shocks:</strong> \(\partial\sigma_{t+h}^2/\partial\varepsilon_t^2 = \alpha\cdot1^{h-1}\) \({}= \alpha\) for every \(h\). A shock has a permanent effect on volatility forecasts; there is no mean reversion.</li>
+      <li><strong>Stationarity:</strong> IGARCH is <em>not</em> covariance stationary (the unconditional variance does not exist), but it <em>is</em> strictly stationary under mild conditions (Nelson, 1990): the distribution of returns is time-invariant and ergodic. It can be a valid model despite the unit root in the variance, unlike a random walk in the mean.</li>
+      <li><strong>Forecasts:</strong> \(E_t[\sigma_{t+h}^2] = \sigma_{t+1}^2 + (h-1)\,\omega\): they grow linearly with the horizon if \(\omega > 0\) and are flat at \(\sigma_{t+1}^2\) if \(\omega = 0\). Compare with the mean-reverting GARCH forecast in <a href="ch23.html#ch23">Chapter 23</a>.</li>
+    </ul>
+  </div>
+  <div class="box def"><div class="lbl">EWMA and RiskMetrics</div>
+    <p>IGARCH(1,1) with \(\omega = 0\) is the <strong>exponentially weighted moving average</strong> used by RiskMetrics:</p>
+    \[ \sigma_t^2 = \lambda\,\sigma_{t-1}^2 + (1-\lambda)\,r_{t-1}^2, \qquad \lambda = 0.94 \text{ for daily data } (0.97 \text{ is also common}), \]
+    <p>that is \(\alpha = 1-\lambda = 0.06\), \(\beta = \lambda = 0.94\). No parameter is estimated: today's variance is a weighted average of all past squared returns with weights \((1-\lambda)\lambda^{i}\).</p>
+  </div>
+  <p><strong>When to use IGARCH:</strong> the estimated \(\hat\alpha + \hat\beta\) is very close to 1 and a formal test does not reject \(H_0: \alpha + \beta = 1\); the focus is on short-horizon forecasting and VaR; parsimony matters. <strong>Caution:</strong> long-horizon forecasts may be unrealistic; no mean reversion conflicts with economic intuition; and an estimated sum near 1 may be produced by a structural break or a change of regime in the level of volatility that the model has not been told about (the same trap as a break mistaken for a unit root in <a href="ch19.html#ch19">Chapter 19</a>).</p>
+  <div class="box def"><div class="lbl">In between: FIGARCH</div>
+    <p>IGARCH may be "too persistent". The fractionally integrated GARCH, FIGARCH(1,\(d\),1), replaces the difference \((1-L)\) with \((1-L)^d\), \(0 < d < 1\):</p>
+    \[ \sigma_t^2 = \omega + \beta\sigma_{t-1}^2 + \left[1 - \beta L - (1-\phi L)(1-L)^d\right]\varepsilon_t^2 . \]
+    <p>\(d = 0\): standard GARCH (short memory, exponential decay). \(d = 1\): IGARCH (unit root). \(0 < d < 1\): <strong>long memory</strong>, volatility shocks decay hyperbolically, more slowly than in GARCH but not for ever. Another alternative is the Component GARCH.</p>
+  </div>
+```
+
+## Exercises {#ch22-ex}
+
+```{=html}
+  <div class="box hw"><div class="lbl">Exercises</div>
+    <ol>
+      <li>A GARCH(1,1) on daily returns in percent gives \(\hat\omega = 0.02\), \(\hat\alpha = 0.08\), \(\hat\beta = 0.90\). Compute the unconditional variance, the unconditional daily and annualised volatility (252 days), the persistence and the half-life.</li>
+      <li>For the same model write the first four ARCH(∞) weights on \(\varepsilon_{t-1}^2, \dots, \varepsilon_{t-4}^2\). How many lags until the weight falls below 0.01?</li>
+      <li>Derive the ARMA(1,1) representation of \(\varepsilon_t^2\) and give its AR and MA coefficients for the model in 1.</li>
+      <li>Two assets: X with \((\alpha, \beta) = (0.20, 0.70)\) and Y with \((0.04, 0.95)\). Which reacts more to today's news? In which does a shock last longer? Compute both half-lives.</li>
+      <li>With RiskMetrics (\(\lambda = 0.94\)), yesterday's variance was 1.5 and yesterday's return \(-3\%\). Compute today's variance and volatility. What is the 10-day-ahead forecast of the daily variance?</li>
+      <li>Explain the sentence "IGARCH is strictly stationary but not covariance stationary" and why a structural break in the level of volatility can make a stationary GARCH look like an IGARCH.</li>
+    </ol>
+    <details><summary>Solutions</summary>
+      <p><strong>1.</strong> \(\bar\sigma^2 = 0.02/(1-0.98) = 1.0\); daily volatility 1%; annualised \(\sqrt{252} \times 1 = 15.9\%\). Persistence 0.98; half-life \(\ln0.5/\ln0.98 = 34.3\) days.</p>
+      <p><strong>2.</strong> \(\alpha\beta^{i}\): 0.080, 0.072, 0.0648, 0.0583. \(0.08 \times 0.9^{i} < 0.01\) needs \(i > \ln(0.125)/\ln(0.9) = 19.7\): from the 21st lag. An ARCH model would need about 20 lags to do what GARCH(1,1) does with one \(\beta\).</p>
+      <p><strong>3.</strong> See the key box above: \(\varepsilon_t^2 = 0.02 + 0.98\,\varepsilon_{t-1}^2 + \nu_t - 0.90\,\nu_{t-1}\).</p>
+      <p><strong>4.</strong> X reacts more (\(\alpha = 0.20\) against 0.04). Persistence: X 0.90, half-life 6.6 days; Y 0.99, half-life 69 days. Y is smoother day to day, but a shock lasts ten times longer.</p>
+      <p><strong>5.</strong> \(\sigma_t^2 = 0.94 \times 1.5 + 0.06 \times 9\) \({}= 1.41 + 0.54\) \({}= 1.95\); volatility \(\sqrt{1.95} = 1.40\%\). The 10-day-ahead forecast is also 1.95: with \(\omega = 0\) EWMA forecasts are flat.</p>
+      <p><strong>6.</strong> The joint distribution of the returns does not change over time (strict stationarity; Nelson, 1990), but its second moment is infinite, so the mean–variance–autocovariance definition of <a href="ch18.html#ch18">Chapter 18</a> cannot hold. If volatility moves from a low to a high average level, a model with one constant \(\omega\) can only fit both regimes by treating the shift as an extremely persistent shock, which pushes \(\hat\alpha + \hat\beta\) towards 1.</p>
+    </details>
+  </div>
+```
+
+## Quick quiz {#ch22-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="22"></div>
+
+<script>
+(function(){
+  /* ===== Part VI: GARCH lab ===== */
+  var svg=document.getElementById('glab-svg');if(!svg)return;
+  var NS='http://www.w3.org/2000/svg';
+  function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+  function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
+  function randn(){var u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+  var sa=document.getElementById('glab-a'),sb=document.getElementById('glab-b'),va=document.getElementById('glab-va'),vb=document.getElementById('glab-vb'),ver=document.getElementById('glab-verdict');
+  var T=1000,B=300,z=[];
+  function draw(){z=[];for(var i=0;i<T+B;i++)z.push(randn())}
+  function update(){
+    var a=+sa.value,b=+sb.value,p=a+b;va.textContent=a.toFixed(2);vb.textContent=b.toFixed(2);
+    var ig=p>=0.9995,om=ig?0.01:(1-p),s2=ig?1:1,e=0,r=[],sd=[],t;
+    for(t=0;t<T+B;t++){s2=(t===0)?1:om+a*e*e+b*s2;if(s2>400)s2=400;e=Math.sqrt(s2)*z[t];if(t>=B){r.push(e);sd.push(Math.sqrt(s2))}}
+    var m=0,v=0,k=0;r.forEach(function(x){m+=x});m/=T;r.forEach(function(x){v+=(x-m)*(x-m)});v/=T;r.forEach(function(x){k+=Math.pow(x-m,4)});k=k/T/(v*v);
+    var c0=0,c1=0,q=r.map(function(x){return (x-m)*(x-m)}),mq=v;for(t=0;t<T;t++){c0+=(q[t]-mq)*(q[t]-mq);if(t>0)c1+=(q[t]-mq)*(q[t-1]-mq)}
+    clear(svg);var W=640,H=300,L=34,R=8,top=10,bot=H-22,mid=(top+bot)/2,mx=4;r.forEach(function(x,i){mx=Math.max(mx,Math.abs(x),2*sd[i])});mx=Math.min(mx,14);var sc=(bot-top)/2/mx;
+    function X(i){return L+i*(W-L-R)/(T-1)}
+    function Y(x){return mid-Math.max(-mx,Math.min(mx,x))*sc}
+    var up=[],dn=[],pts=[],i;for(i=0;i<T;i++){up.push(X(i).toFixed(1)+','+Y(2*sd[i]).toFixed(1));dn.unshift(X(i).toFixed(1)+','+Y(-2*sd[i]).toFixed(1));pts.push(X(i).toFixed(1)+','+Y(r[i]).toFixed(1))}
+    el('polygon',{points:up.concat(dn).join(' '),'class':'svg-gold-f',opacity:0.28},svg);
+    el('line',{x1:L,y1:mid,x2:W-R,y2:mid,'class':'svg-muted','stroke-width':0.6},svg);
+    el('polyline',{points:pts.join(' '),fill:'none','class':'svg-acc','stroke-width':0.8},svg);
+    [-1,1].forEach(function(s){var val=s*Math.round(mx/2);el('text',{x:L-4,y:Y(val)+4,'text-anchor':'end','class':'svg-txtm'},svg).textContent=(val>0?'':'−')+Math.abs(val)});
+    el('text',{x:L-4,y:mid+4,'text-anchor':'end','class':'svg-txtm'},svg).textContent='0';
+    el('text',{x:L,y:H-6,'class':'svg-txtm'},svg).textContent='returns (%) and the band ±2σ(t), 1,000 days';
+    var hl=p>0&&p<1?Math.log(0.5)/Math.log(p):0;
+    ver.className='nn-verdict'+(ig?' rej':'');
+    var name=(a===0&&b===0)?'Constant variance':(b===0?'ARCH(1)':(a===0?'β without α: the variance converges to a constant, nothing ever shocks it':(ig?'IGARCH':'GARCH(1,1)')));
+    ver.innerHTML='<strong>'+name+'.</strong> Persistence α + β = '+p.toFixed(2)+(ig?': <strong>no unconditional variance</strong>, shocks to volatility never die out (ω fixed at 0.01 here).':'; unconditional variance 1 (ω = '+om.toFixed(2)+'); half-life '+(p<=0?'0':hl.toFixed(1))+' days.')+' This sample: variance '+v.toFixed(2)+', kurtosis '+k.toFixed(1)+' (normal: 3), first autocorrelation of the squares '+(c1/c0).toFixed(2)+'.';
+  }
+  sa.addEventListener('input',function(){if(+sa.value+ +sb.value>1){sb.value=(1-+sa.value).toFixed(2)}update()});
+  sb.addEventListener('input',function(){if(+sa.value+ +sb.value>1){sa.value=(1-+sb.value).toFixed(2)}update()});
+  Array.prototype.forEach.call(document.querySelectorAll('#glab-presets button'),function(bt){bt.addEventListener('click',function(){var p=bt.getAttribute('data-p').split(',');sa.value=p[0];sb.value=p[1];update()})});
+  document.getElementById('glab-new').addEventListener('click',function(){draw();update()});
+  draw();update();
+})();
+</script>
+```
+

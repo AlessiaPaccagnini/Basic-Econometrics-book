@@ -1,0 +1,14 @@
+# Three ways to estimate a parameter {#appD}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Appendix D</div>
+  <p>A refresher from the first lecture. OLS is one of three general approaches, and for the simplest problem, estimating a population mean, all three give the sample average.</p>
+  <ul>
+    <li><strong>Method of moments.</strong> A moment is a summary statistic of a population distribution (mean, variance). Replace population moments with their sample counterparts: estimate \(\mu\) with \(\hat\mu = \frac1n\sum_i Y_i = \bar Y\) (unbiased and consistent); estimate \(\sigma^2\) with \(\hat\sigma^2 = \frac1n\sum_i (Y_i - \bar Y)^2\) (consistent but biased). Section "the same result by the method of moments" in Chapter 4 derives OLS this way.</li>
+    <li><strong>Maximum likelihood.</strong> (Chapters 14–16 for the full treatment and the logit/probit application.) For a random sample from a density \(f(Y\mid\theta)\), the likelihood is the joint density \(L(\theta; Y) = \prod_i f(Y_i\mid\theta)\) and the log-likelihood \(\ln L = \sum_i \ln f(Y_i\mid\theta)\). Choose the \(\theta\) that maximises the likelihood of observing the actual sample. MLE is the most efficient estimator but needs the correct specification of \(f\) for consistency. <a href="ch14.html#ch14">Chapter 14</a> develops it.</li>
+    <li><strong>Least squares.</strong> Minimise the sum of squared deviations between actual and fitted values: \(\hat\mu = \arg\min_\mu \sum_i (Y_i - \mu)^2\) (do not forget the second-order condition). Chapter 4 applies this to the regression line.</li>
+  </ul>
+```
+

@@ -1,0 +1,16 @@
+# Homework collected {#appB}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Appendix B</div>
+  <ol>
+    <li><strong>Week 2.</strong> Assuming \(y_t = \beta_1 + \beta_2 x_{2t} + u_t\), derive with matrices and vectors \(\hat\beta_1 = \bar y - \hat\beta_2\bar x\) and \(\hat\beta_2 = \sum(x_t-\bar x)(y_t-\bar y)/\sum(x_t-\bar x)^2\) \({}= \operatorname{Cov}(x,y)/\operatorname{Var}(x)\). (<a href="ch04.html#ch4">Chapter 4</a>)</li>
+    <li><strong>Week 2 (numerical).</strong> With the \(10\times2\) matrix \(X\) and the vector \(Y\) given in Chapter 4, compute \(\hat\beta = (X'X)^{-1}X'Y\) in Matlab or Python. (<a href="ch04.html#ch4">Chapter 4</a>)</li>
+    <li><strong>Week 3.</strong> With \(\hat\beta_{OLS} = 5\) and \(\widehat{\operatorname{Var}}(\hat\beta_{OLS}) = 1\), test \(H_0: \beta = 0\) vs \(H_1: \beta > 0\) at \(\alpha = 5\%\): find the one-sided critical \(t\) and write out the test. (<a href="ch07.html#ch7">Chapter 7</a>)</li>
+    <li><strong>For interest.</strong> With \(\hat y_t = 20.3 + 0.5091 x_t\), SE \(= 0.2561\), \(T = 22\), test \(H_0: \beta = 0\) and \(H_0: \beta = 2\) with the confidence-interval approach. (<a href="ch07.html#ch7">Chapter 7</a>)</li>
+    <li><strong>Part VI.</strong> Download five years of daily prices of a stock index; compute returns in percent; run the nine steps of the practical workflow: plot, ADF, correlogram of returns and of squared residuals, ARCH-LM, GARCH(1,1), then Student-t, GJR and EGARCH; build the comparison table and check the standardised residuals of the preferred model. (<a href="ch23.html#ch23">Chapter 23</a>, exercise 7)</li>
+    <li><strong>Part VII.</strong> On the same returns, run a pseudo out-of-sample exercise for the conditional variance: GARCH(1,1) against the EWMA with \(\lambda = 0.94\) and a constant variance, one day ahead, rolling window. Compare with QLIKE using \(r_t^2\) as the proxy, and test the difference with Diebold–Mariano. (<a href="ch25.html#ch25">Chapter 25</a>, <a href="ch26.html#ch26">Chapter 26</a>)</li>
+  </ol>
+```
+

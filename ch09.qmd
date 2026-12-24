@@ -1,0 +1,319 @@
+# Misspecification {#ch9}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 9 · Week 4</div>
+  <p class="lede">Before any equation can be estimated it must be completely specified: the right variables, the right functional form, the right error.</p>
+  <div class="box goals" id="ch9-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="9-0"><span>state what happens to bias and variance when a relevant variable is omitted or an irrelevant one is included</span></label></li>
+      <li><label><input type="checkbox" data-can="9-1"><span>compute the omitted-variable bias and predict its sign</span></label></li>
+      <li><label><input type="checkbox" data-can="9-2"><span>interpret slopes in level-level, log-log, log-level and level-log models</span></label></li>
+      <li><label><input type="checkbox" data-can="9-3"><span>find the turning point of a quadratic</span></label></li>
+      <li><label><input type="checkbox" data-can="9-4"><span>run and read Ramsey's RESET test</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch9-s1">Omitting a relevant variable</a> → <a href="#ch9-s2">Including an irrelevant variable</a> → <a href="#ch9-s5">Levels and logs: marginal effects, elasticities, semi-elasticities</a> → <a href="#ch9-s4">Quadratic terms: when is it time to retire?</a> → <a href="#ch9-s6">Detecting mis-specification</a> → <a href="#ch9-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch9-s3">Wrong functional form</a> → The variance calculations and the Monte Carlo table</p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch9-gstat"></span></p>
+  </div>
+
+  <p>Specifying an econometric equation means choosing the "correct" explanatory variables, the "correct" functional form and the "correct" form of the error term. Specification error arises from (i) omitting a relevant variable, (ii) including an irrelevant variable, (iii) adopting the wrong functional form, (iv) endogenous explanatory variables. The first three are covered here.</p>
+  <div class="box ex"><div class="lbl">Recap · the same regression in levels and in logs (<code>wage2</code>, \(T = 935\))</div>
+    <p>Monthly wage on age and education, <code>smf.ols('wage ~ age + educ', df).fit()</code>:</p>
+<pre>
+                 coef     std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept   -549.7496     152.823     -3.597      0.000    -849.666    -249.833
+age           20.9134       3.969      5.269      0.000      13.124      28.703
+educ          60.5769       5.615     10.788      0.000      49.556      71.597
+R-squared: 0.133      F-statistic: 71.38     Prob (F-statistic): 0.000
+</pre>
+    <p>\(\hat\beta_{educ} = 60.6\): one more year of education means $60.6 more per month, holding age fixed; both slopes significant at 1%; the interval is \(\hat\beta \pm 1.96\,\text{se}\); age and education explain 13% of the variation in wages. Now the same data with <code>np.log(wage)</code> as dependent variable:</p>
+<pre>
+                 coef     std err          t     P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      5.2252       0.160     32.679     0.000       4.911       5.539
+age            0.0225       0.004      5.406     0.000       0.014       0.031
+educ           0.0602       0.006     10.251     0.000       0.049       0.072
+R-squared: 0.125      F-statistic: 66.49
+</pre>
+    <p>Same data, different functional form: \(\hat\beta_{educ} = 0.060\) now means one more year of education gives wages about 6% higher, and one more year of age about 2.3% higher. The intercept is \(\log\text{wage}\) at age = educ = 0, \(e^{5.23} \approx \$186\), not meaningful by itself. This chapter is about how to choose between such specifications, how to read each coefficient, and what goes wrong when the specification is incorrect.</p>
+  </div>
+```
+
+## Omitting a relevant variable {#ch9-s1}
+
+```{=html}
+  <p>True model: \(y = \beta_1 + \beta_2 x_2 + \beta_3 x_3 + u\). Under-fitted model: \(y = \beta_1 + \beta_2 x_2 + v\), with \(x_3\) omitted. In general \(E(b_2) \ne \beta_2\).</p>
+  <div class="box key"><div class="lbl">Key result · omitted-variable bias</div>
+    \[ E(b_2) = \beta_2 + \beta_3\, b_{32}, \]
+    <p>where \(b_{32}\) is the slope from regressing the omitted \(x_3\) on the included \(x_2\). In the true model \(b_2\) measures the net effect of \(x_2\). When \(x_3\) is omitted, \(b_2\) picks up the net effect plus the indirect effect of \(x_3\) on \(y\). If \(x_2\) and \(x_3\) are unrelated, \(b_{32} = 0\) and there is no bias.</p>
+    <div class="tw"><table>
+      <tr><th></th><th>Corr(x₂, x₃) &gt; 0</th><th>Corr(x₂, x₃) &lt; 0</th></tr>
+      <tr><td>\(\beta_3 > 0\)</td><td>positive bias</td><td>negative bias</td></tr>
+      <tr><td>\(\beta_3 < 0\)</td><td>negative bias</td><td>positive bias</td></tr>
+    </table></div>
+  </div>
+  <p>Consequences: (1) the coefficient of the included variable is biased if the omitted one is correlated with it; (2) its variance is generally smaller; (3) the bias does not disappear as \(T\) grows, so the estimator is also inconsistent; (4) confidence intervals and tests may be misleading.</p>
+  <div class="box ex"><div class="lbl">In class · simulated data</div>
+    <p>Data generating process: \(y = 5 + 0.3x_1 + 0.5x_2 + e\), \(T = 1000\). Regressing \(y\) on both regressors recovers \(\hat\beta_{x_1} = 0.266\) (s.e. 0.030) and \(\hat\beta_{x_2} = 0.492\) (s.e. 0.019), \(R^2 = 0.43\). Regressing on \(x_1\) only gives \(\hat\beta_{x_1} = 0.188\) (s.e. 0.029) and \(R^2 = 0.05\): a biased coefficient with a smaller standard error.</p>
+  </div>
+  <div class="box key"><div class="lbl">Effect on the variance · a calculation</div>
+    <p>In the true model \(\operatorname{Var}(\hat\beta_1) = \dfrac{\sigma^2}{\text{TSS}_1(1 - R_1^2)}\), where \(R_1^2\) comes from regressing \(x_1\) on \(x_2\) (derived in Chapter 10). In the under-fitted model \(\operatorname{Var}(\tilde\beta_1) = \dfrac{\tilde\sigma^2}{\text{TSS}_1}\) with \(\tilde\sigma^2 = \sigma^2 + \beta_2^2 \operatorname{Var}(x_2)(1 - R_1^2)\): omitting \(x_2\) removes the multicollinearity penalty but pushes \(x_2\) into the error.</p>
+    <p>Take \(\sigma^2 = 4\), \(\text{TSS}_1 = 200\), \(R_1^2 = 0.25\), \(\operatorname{Var}(x_2) = 2\). Correct model: \(\operatorname{Var}(\hat\beta_1) = 4/(200 \times 0.75) = 0.0267\).</p>
+    <div class="tw"><table>
+      <tr><th></th><th>\(\tilde\sigma^2\)</th><th>\(\operatorname{Var}(\tilde\beta_1)\) omitting \(x_2\)</th><th>vs correct 0.0267</th><th>Bias of \(\tilde\beta_1\)</th></tr>
+      <tr><td>Case A: \(\beta_2 = 3\)</td><td class="num">\(4 + 9 \times 2 \times 0.75 = 17.5\)</td><td class="num">\(17.5/200 = 0.0875\)</td><td>larger</td><td>\(3\delta \ne 0\)</td></tr>
+      <tr><td>Case B: \(\beta_2 = 0.5\)</td><td class="num">\(4 + 0.25 \times 2 \times 0.75 = 4.375\)</td><td class="num">\(4.375/200 = 0.0219\)</td><td>smaller</td><td>\(0.5\delta \ne 0\)</td></tr>
+    </table></div>
+    <p>The net effect on the variance can go either way; the bias \(\beta_2\delta\) is always there when \(\beta_2 \ne 0\) and \(R_1^2 > 0\).</p>
+  </div>
+  <div class="box key"><div class="lbl">Two views of the same question · why "may increase or decrease"</div>
+    <p><strong>Conditional on the regressors</strong> (\(X\) fixed, the Gauss–Markov set-up): substituting the true model into the short-regression formula gives \(\tilde\beta_1 = \beta_1 + \beta_2\hat\delta_1 + \sum(x_{1i}-\bar x_1)u_i/\text{TSS}_1\). The middle term is a constant (the bias), only the last is random, so \(\operatorname{Var}(\tilde\beta_1 \mid X) = \sigma^2/\text{TSS}_1 \le \sigma^2/[\text{TSS}_1(1-R_1^2)]\): omitting <em>always</em> lowers the variance. Pure bias–variance trade-off.</p>
+    <p><strong>Treating \(\beta_2 x_2\) as noise</strong> (\(x_2\) random and unobserved, the slide's \(\tilde\sigma^2\)): the error variance is inflated and</p>
+    \[ \frac{\operatorname{Var}(\tilde\beta_1)}{\operatorname{Var}(\hat\beta_1)} = (1 - R_1^2)\left[1 + \frac{\beta_2^2\operatorname{Var}(x_2)(1-R_1^2)}{\sigma^2}\right], \]
+    <p>which exceeds 1 iff \(\beta_2^2\operatorname{Var}(x_2)(1-R_1^2)^2 > \sigma^2 R_1^2\): higher when \(x_2\) matters a lot (Case A), lower when it matters little (Case B), and \(1 - R_1^2 < 1\) when \(\beta_2 = 0\).</p>
+    <p><strong>What the software reports</strong> follows the second view: the short regression estimates \(\sigma^2\) from its own residuals, which contain \(\beta_2 x_2\), so the reported standard error uses \(\hat{\tilde\sigma}^2\), not \(\hat\sigma^2\).</p>
+  </div>
+  <div class="box ex"><div class="lbl">Monte Carlo · all cases in one table</div>
+    <p>DGP \(y = 1 + 1.0\,x_1 + \beta_2 x_2 + u\), \(\operatorname{corr}(x_1,x_2) = 0.5\) (\(R_1^2 = 0.25\)), \(\sigma = 2\), \(T = 100\), 5000 replications with \(x_1, x_2\) redrawn each time. "sd" is the standard deviation of the estimates across replications (the true sampling variability), "se" the average standard error reported by Python.</p>
+    <div class="tw"><table>
+      <tr><th>\(\beta_2\)</th><th>Long: mean \(\hat\beta_1\)</th><th>sd</th><th>se</th><th>Short: mean \(\tilde\beta_1\)</th><th>sd</th><th>se</th></tr>
+      <tr><td>0 (irrelevant)</td><td class="num">0.999</td><td class="num">0.237</td><td class="num">0.235</td><td class="num">1.000</td><td class="num">0.205</td><td class="num">0.202</td></tr>
+      <tr><td>0.5</td><td class="num">1.001</td><td class="num">0.232</td><td class="num">0.234</td><td class="num"><strong>1.252</strong></td><td class="num">0.205</td><td class="num">0.207</td></tr>
+      <tr><td>3</td><td class="num">1.003</td><td class="num">0.237</td><td class="num">0.235</td><td class="num"><strong>2.504</strong></td><td class="num"><strong>0.329</strong></td><td class="num">0.331</td></tr>
+    </table></div>
+    <p>Long model: always centred on 1, sd \(\approx \sqrt{4/(100\times0.75)} = 0.23\). Short model with \(\beta_2 = 0\): unbiased and more precise (\(\sqrt{4/100} = 0.20\)), so omit it. \(\beta_2 = 0.5\): biased (\(1 + 0.5\times0.5 = 1.25\)) but still slightly more precise (Case B). \(\beta_2 = 3\): badly biased (2.5) <em>and</em> less precise (\(\sqrt{0.1075} = 0.33\), Case A). In every cell the reported se tracks the Monte Carlo sd.</p>
+    <p><strong>Mean squared error</strong>, \(\text{MSE} = \operatorname{Var} + \text{Bias}^2\): long 0.055 in all rows; short 0.042 (\(\beta_2 = 0\)), \(0.042 + 0.25^2 = 0.105\) (\(\beta_2 = 0.5\)), \(0.108 + 1.5^2 = 2.36\) (\(\beta_2 = 3\)). Omitting wins only when \(x_2\) is nearly irrelevant; the squared bias dominates otherwise, and it does not shrink with \(T\) while the variance does. Omitted-variable bias is worse than an efficiency loss.</p>
+  </div>
+```
+
+## Including an irrelevant variable {#ch9-s2}
+
+```{=html}
+  <p>True model: \(y = \beta_1 + \beta_2 x_2 + u\). Over-fitted model adds \(x_3\). Now \(E(b_2) = \beta_2\): still unbiased, but the estimates are <strong>inefficient</strong> (variances generally larger), so confidence intervals are wider and we risk not rejecting a false null.</p>
+  <div class="box ex"><div class="lbl">In class · simulated data</div>
+    <p>DGP: \(y_2 = 10 + 0.4x_5 + e\), \(T = 700\). Regressing on \(x_5\): \(\hat\beta = 0.395\) (s.e. 0.0282). Adding the irrelevant \(x_6\): \(\hat\beta_{x_5} = 0.395\) (s.e. 0.0282), \(\hat\beta_{x_6} = -0.003\) with p-value 0.39. Unbiased, slightly bigger variance, wider interval.</p>
+  </div>
+  <div class="box key"><div class="lbl">How much bigger? \(\operatorname{Var}(\tilde\beta_1) = \operatorname{Var}(\hat\beta_1) \times \text{VIF}\)</div>
+    <p>With \(\beta_2 = 0\) the error variance is not inflated, so \(\operatorname{Var}(\tilde\beta_1) = \dfrac{\sigma^2}{\text{TSS}_1(1 - R_1^2)} = \operatorname{Var}(\hat\beta_1)\cdot\dfrac{1}{1 - R_1^2}\). Take \(\sigma^2 = 4\), \(\text{TSS}_1 = 200\), so the correct model has \(\operatorname{Var}(\hat\beta_1) = 0.020\), se = 0.141:</p>
+    <div class="tw"><table>
+      <tr><th>\(R_1^2\)</th><th>VIF \(= 1/(1-R_1^2)\)</th><th>\(\operatorname{Var}(\tilde\beta_1)\)</th><th>se\((\tilde\beta_1)\)</th></tr>
+      <tr><td class="num">0</td><td class="num">1</td><td class="num">4/200 = 0.0200</td><td class="num">0.141</td></tr>
+      <tr><td class="num">0.25</td><td class="num">1.33</td><td class="num">4/150 = 0.0267</td><td class="num">0.163</td></tr>
+      <tr><td class="num">0.50</td><td class="num">2</td><td class="num">4/100 = 0.0400</td><td class="num">0.200</td></tr>
+      <tr><td class="num">0.90</td><td class="num">10</td><td class="num">4/20 = 0.2000</td><td class="num">0.447</td></tr>
+    </table></div>
+    <p>With \(R_1^2 = 0.9\) the standard error more than triples: a coefficient with \(t = 3\) in the correct model would have \(t \approx 0.95\), no longer significant, even though \(\tilde\beta_1\) is still unbiased. If \(x_1\) and \(x_2\) are uncorrelated, \(R_1^2 = 0\) and nothing is lost.</p>
+  </div>
+  <p>Is it therefore safer to include irrelevant variables than to exclude relevant ones? No: besides the loss of efficiency, including irrelevant variables costs degrees of freedom and may create multicollinearity.</p>
+  <div class="box key"><div class="lbl">Summary · omitted vs irrelevant</div>
+    <div class="tw"><table>
+      <tr><th></th><th>Omitted relevant variable</th><th>Included irrelevant variable</th></tr>
+      <tr><td>Unbiasedness</td><td><strong>Biased</strong> if correlated with the included regressors</td><td>Unbiased, always</td></tr>
+      <tr><td>Variance of the included coefficient</td><td>Smaller (misleadingly precise)</td><td>Larger, only if the irrelevant variable is correlated with the others: \(\operatorname{Var}(\tilde\beta_1) = \sigma^2 / [\text{TSS}_1 (1 - R_1^2)]\)</td></tr>
+      <tr><td>Consistency</td><td><strong>Inconsistent</strong>: the bias does not vanish as \(T \to \infty\)</td><td>Consistent</td></tr>
+      <tr><td>Strategy</td><td>Include it if theory says it matters</td><td>Exclude it if it is irrelevant</td></tr>
+    </table></div>
+    <p>Omitted-variable bias is worse than an efficiency loss; irrelevant variables only hurt when they are correlated with relevant ones (multicollinearity, Chapter 10).</p>
+  </div>
+```
+
+## Wrong functional form {#ch9-s3}
+
+```{=html}
+  <p>Estimating a linear model when the true one is log-linear (or has a quadratic term) is also a specification error.</p>
+  <div class="box ex"><div class="lbl">In class · salaries and sales</div>
+    <p>Regressing CEO <code>salary</code> on <code>sales</code> in levels (\(T = 209\)): slope 0.0155 with p-value 0.084, \(R^2 = 0.014\). Taking logs, \(\log\text{salary}\) on \(\log\text{sales}\): slope 0.257 with p-value 0.000, \(R^2 = 0.21\). The log-log slope is an elasticity: a 1% increase in sales raises salary by about 0.26%.</p>
+<pre>
+smf.ols('salary ~ sales', df).fit()              salary in $1000s, sales in $ millions
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept   1174.0049    112.813     10.407      0.000     951.596    1396.414
+sales          0.0155      0.009      1.737      0.084      -0.002       0.033
+R-squared: 0.0144
+
+smf.ols('np.log(salary) ~ np.log(sales)', df).fit()
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept         4.8220      0.288     16.723      0.000       4.254       5.390
+np.log(sales)     0.2567      0.035      7.436      0.000       0.189       0.325
+R-squared: 0.2108
+</pre>
+    <p>Same data, two specifications: the log-log model turns an insignificant slope (p = 0.084) into a precisely estimated elasticity of 0.26 and raises \(R^2\) from 0.01 to 0.21.</p>
+  </div>
+```
+
+## Quadratic terms: when is it time to retire? {#ch9-s4}
+
+```{=html}
+  <p>In \(y = \beta_0 + \beta_1 x + \beta_2 x^2 + u\) the coefficient \(\beta_1\) alone is no longer the marginal effect, because \(x\) also enters through \(x^2\):</p>
+  \[ \frac{\partial \hat y}{\partial x} = \hat\beta_1 + 2\hat\beta_2 x, \qquad \text{turning point } x^* = -\frac{\hat\beta_1}{2\hat\beta_2}. \]
+  <p>If \(\hat\beta_1 > 0\) and \(\hat\beta_2 < 0\), \(y\) first increases in \(x\), then turns around and decreases; with the opposite signs it first decreases, then increases. The turning point formula is the same in both cases.</p>
+  <div class="box ex"><div class="lbl">In class · wages and experience (\(T = 526\))</div>
+    \[ \widehat{\text{wage}} = \underset{(0.35)}{3.73} + \underset{(0.041)}{0.298}\,\text{exper} \;\underset{(0.0009)}{-\,0.0061}\,\text{exper}^2, \qquad R^2 = 0.093 . \]
+    <p>One more year of experience raises the wage, but too much experience is not good: the turning point is \(0.298/(2\times0.0061) \approx 24\) years. After about 24 years it is better to retire, since the wage is decreasing. Champions cannot play forever: if Zlatan, Cristiano and Lionel started at 16, the statistically optimal moment to switch to TikTok is around 40.</p>
+    <p>The marginal effect falls with experience: \(0.298 - 0.0122\,\text{exper}\) is 0.237 at 5 years, 0.176 at 10 years and 0.054 at 20 years.</p>
+<pre>
+smf.ols('wage ~ exper + I(exper**2)', df).fit()      I(exper**2) squares the variable
+                    coef    std err          t      P>|t|      [0.025      0.975]
+---------------------------------------------------------------------------------
+Intercept         3.7254      0.346     10.769      0.000       3.046       4.405
+exper             0.2981      0.041      7.277      0.000       0.218       0.379
+I(exper ** 2)    -0.0061      0.001     -6.792      0.000      -0.008      -0.004
+R-squared: 0.093     F-statistic: 26.74
+
+b = m.params
+turning_point = -b['exper'] / (2 * b['I(exper ** 2)'])     # 24.4 years
+</pre>
+    <p>Positive linear term, negative quadratic term, both significant: the hump shape is in the data, not imposed by us.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 420 200" role="img" aria-label="Inverted-U fitted wage against experience with the turning point at about 24 years">
+      <line x1="40" y1="170" x2="400" y2="170" class="svg-stroke" stroke-width="1.2"/><line x1="40" y1="170" x2="40" y2="15" class="svg-stroke" stroke-width="1.2"/>
+      <path d="M40 148 C 120 60, 200 35, 258 38 S 360 85, 400 135" fill="none" class="svg-acc" stroke-width="2.2"/>
+      <line x1="258" y1="38" x2="258" y2="170" class="svg-muted" stroke-width="1" stroke-dasharray="4 3"/>
+      <circle cx="258" cy="38" r="4" class="svg-gold-f"/>
+      <text x="246" y="186" class="svg-txt">24.4</text><text x="60" y="186" class="svg-txt">experience (years)</text>
+      <text x="44" y="12" class="svg-txt">ŵage = 3.73 + 0.298 exper − 0.0061 exper²</text>
+    </svg>
+    <figcaption>The fitted quadratic: the wage rises, peaks at \(x^* = 24.4\) years, then falls.</figcaption>
+  </figure>
+  <div class="box ex"><div class="lbl">In class · goals and age: Zlatan Ibrahimović</div>
+    <p>The same shape describes a striker's career: young players are still developing, prime years give peak performance, then physical ability declines. A (hypothetical) regression of goals per season on age over 24 professional seasons,</p>
+    \[ \widehat{\text{goals}} = \underset{(8.3)}{-45.2} + \underset{(0.65)}{4.15}\,\text{age} \;\underset{(0.012)}{-\,0.072}\,\text{age}^2, \qquad R^2 = 0.68, \]
+    <p>peaks at \(\text{age}^* = 4.15/(2\times0.072) = 28.8\) years, in line with what we observe for elite strikers. Compared with wages and experience: turning points of 24.4 years of experience and 28.8 years of age, both with \(\hat\beta_1 > 0\) and \(\hat\beta_2 < 0\). Quadratic terms capture life-cycle effects in labour economics and in sport alike.</p>
+    <p><strong>Does salary follow the same hump?</strong> A quadratic in years as a professional, with wage in € million (hypothetical, 24 seasons, \(R^2 = 0.74\)):</p>
+    \[ \widehat{\text{wage}} = \underset{(0.90)}{0.50} + \underset{(0.21)}{1.80}\,\text{exper} \;\underset{(0.008)}{-\,0.050}\,\text{exper}^2, \qquad \frac{\partial \text{wage}}{\partial \text{exper}} = 1.80 - 0.10\,\text{exper} \]
+    <p>(1.30 at 5 years, −0.20 at 20 years), with turning point \(\text{exper}^* = 1.80/0.10 = 18\) years, i.e. age ≈ 35: later than the goals peak.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 440 200" role="img" aria-label="Fitted wage against years as a professional: hump-shaped, peaking at 18 years">
+      <line x1="40" y1="170" x2="420" y2="170" class="svg-stroke" stroke-width="1.2"/><line x1="40" y1="170" x2="40" y2="15" class="svg-stroke" stroke-width="1.2"/>
+      <path d="M40 166 Q 116 70, 192 55 T 314 31 Q 360 31, 420 51" fill="none" class="svg-gold" stroke-width="2.2"/>
+      <line x1="314" y1="31" x2="314" y2="170" class="svg-muted" stroke-width="1" stroke-dasharray="4 3"/>
+      <circle cx="314" cy="31" r="4" class="svg-acc-f"/>
+      <text x="290" y="186" class="svg-txt">18 yrs (≈ age 35)</text><text x="44" y="186" class="svg-txt">experience (years as professional)</text>
+      <text x="44" y="12" class="svg-txt">ŵage = 0.5 + 1.8 exper − 0.05 exper² (€ m)</text>
+      <text x="8" y="90" class="svg-txt" transform="rotate(-90 8 90)">wage</text>
+    </svg>
+    <figcaption>Zlatan's wage–experience profile: the peak at 18 years comes about six years after the goals peak.</figcaption>
+  </figure>
+  <div class="box ex"><div class="lbl">In class · when does a sport star become a TikTok/Instagram star?</div>
+    <p><strong>Idea.</strong> On the pitch, output (goals) peaks early. Off the pitch, brand value and followers keep growing. When should a player "pivot" from the field to social media? Use the two quadratics for Zlatan: \(\widehat{\text{goals}} = -45.2 + 4.15\,\text{age} - 0.072\,\text{age}^2\) and \(\widehat{\text{wage}} = 0.5 + 1.8\,\text{exper} - 0.05\,\text{exper}^2\).</p>
+    <p><strong>(1) When do goals peak?</strong> \(\text{age}^* = 4.15/(2 \times 0.072) = 28.8\) years, with predicted goals \(\approx 14.6\) per season.</p>
+    <p><strong>(2) When do goals fall below 10 per season on the way down</strong> (a plausible "time to become an influencer" threshold)? Set \(\widehat{\text{goals}} = 10\) and solve the quadratic:</p>
+    \[ -45.2 + 4.15a - 0.072a^2 = 10 \;\Longleftrightarrow\; 0.072a^2 - 4.15a + 55.2 = 0, \qquad
+       a = \frac{4.15 \pm \sqrt{4.15^2 - 4(0.072)(55.2)}}{2(0.072)} = \frac{4.15 \pm \sqrt{1.32}}{0.144} = \frac{4.15 \pm 1.15}{0.144} \]
+    <p>so \(a \approx 20.8\) on the way up and \(a \approx 36.8\) on the way down.</p>
+    <p><strong>(3) Does the wage profile peak at the same age?</strong> No: wages peak at exper = 18, i.e. age ≈ 35, about six years after goals (age 29).</p>
+    <figure>
+      <svg viewBox="0 0 520 220" role="img" aria-label="Three stylised curves against age: goals peaking at 29, wages peaking at 35, followers rising throughout; the influencer threshold at 37 is marked">
+        <line x1="45" y1="185" x2="440" y2="185" class="svg-stroke" stroke-width="1.2"/><line x1="45" y1="185" x2="45" y2="15" class="svg-stroke" stroke-width="1.2"/>
+        <path d="M60 178 Q 150 40, 222 42 T 400 178" fill="none" class="svg-acc" stroke-width="2.2"/>
+        <path d="M60 182 Q 190 70, 318 60 T 440 110" fill="none" class="svg-gold" stroke-width="2.2"/>
+        <path d="M60 183 C 200 182, 300 150, 440 40" fill="none" class="svg-muted" stroke-width="2" stroke-dasharray="6 4"/>
+        <line x1="222" y1="42" x2="222" y2="185" class="svg-muted" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="318" y1="60" x2="318" y2="185" class="svg-muted" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="350" y1="25" x2="350" y2="185" class="svg-stroke" stroke-width="1.2"/>
+        <text x="100" y="36" class="svg-txt">goals (peak age 29)</text>
+        <text x="90" y="118" class="svg-txt">wages (peak age 35)</text>
+        <text x="235" y="168" class="svg-txtm">followers: still rising</text>
+        <text x="358" y="30" class="svg-txt">age 37: goals &lt; 10</text>
+        <text x="358" y="44" class="svg-txtm">TikTok/Instagram phase</text>
+        <text x="212" y="200" class="svg-txt">29</text><text x="308" y="200" class="svg-txt">35</text><text x="342" y="200" class="svg-txt">37</text>
+        <text x="60" y="200" class="svg-txt">20</text><text x="420" y="200" class="svg-txt">40</text><text x="200" y="215" class="svg-txt">age</text>
+      </svg>
+      <figcaption>Goals peak first (physical ability), wages later (reputation and brand), followers keep rising with no turning point in the sample.</figcaption>
+    </figure>
+    <p><strong>Interpretation.</strong> Goals reflect physical ability, so they peak early and then decline. Wages reflect reputation and brand, so they peak later than performance. Followers keep rising even after both peaks: there is no turning point in the sample. Around age 37 the model says the on-pitch output has faded while brand value has not: the TikTok/Instagram phase begins. This is the question from the first lecture, "when should a sports star switch to TikTok?", answered with a quadratic regression and a turning point.</p>
+  </div>
+  <div class="tw"><table>
+    <tr><th></th><th>Wages (exper)</th><th>Goals (age)</th><th>Zlatan wage (exper)</th><th>Reading</th></tr>
+    <tr><td>Linear term \(\beta_1\)</td><td class="num">0.298 (p &lt; 0.001)</td><td class="num">4.15</td><td class="num">1.80</td><td>initial positive effect</td></tr>
+    <tr><td>Quadratic \(\beta_2\)</td><td class="num">−0.0061 (p &lt; 0.001)</td><td class="num">−0.072</td><td class="num">−0.050</td><td>diminishing returns</td></tr>
+    <tr><td>Turning point</td><td class="num">24.4 years</td><td class="num">28.8 years</td><td class="num">18 years</td><td>peak</td></tr>
+    <tr><td>\(R^2\)</td><td class="num">0.093</td><td class="num">0.68</td><td class="num">0.74</td><td>fit</td></tr>
+  </table></div>
+```
+
+## Levels and logs: marginal effects, elasticities, semi-elasticities {#ch9-s5}
+
+```{=html}
+  <p>Taking logs is a monotonic transformation that often rescales a variable sensibly (GDP in billions → log, to match an interest rate measured in %). Properties: it preserves ordering; \(e^{\log y_t} = y_t\), so we can always go back to levels; differences in logs are approximately percentage changes, \(\Delta\log y \approx \%\Delta y/100\); and coefficients become elasticities or semi-elasticities, which are unit-free. It changes what the slope means.</p>
+  <div class="tw"><table>
+    <tr><th>Model</th><th>\(\hat\beta_2\) is</th><th>Reading</th><th>Marginal effect \(\partial y/\partial x\)</th></tr>
+    <tr><td>level–level: \(y = \beta_1 + \beta_2 x + u\)</td><td>marginal effect</td><td>one unit more of \(x\) → \(\beta_2\) units more of \(y\)</td><td>\(\hat\beta_2\)</td></tr>
+    <tr><td>log–log: \(\log y = \beta_1 + \beta_2 \log x + u\)</td><td>elasticity \(= \dfrac{\%\Delta y}{\%\Delta x}\)</td><td>1% more of \(x\) → \(\beta_2\)% more of \(y\)</td><td>\(\hat\beta_2\,\dfrac{y}{x}\) (at the means: \(\hat\beta_2\,\bar y/\bar x\))</td></tr>
+    <tr><td>log–level: \(\log y = \beta_1 + \beta_2 x + u\)</td><td>semi-elasticity (growth rate)</td><td>one unit more of \(x\) → \(100\beta_2\)% more of \(y\)</td><td>\(\hat\beta_2\, y\)</td></tr>
+    <tr><td>level–log: \(y = \beta_1 + \beta_2 \log x + u\)</td><td>semi-elasticity</td><td>1% more of \(x\) → \(\beta_2/100\) units more of \(y\)</td><td>\(\hat\beta_2/x\)</td></tr>
+  </table></div>
+  <p>Where the log–log row comes from: \(y = e^{\beta_1 + \beta_2\log x + u}\), so \(\partial y/\partial x = \beta_2\, e^{\beta_1 + \beta_2\log x + u}/x = \beta_2\, y/x\); rearranging, \(\beta_2 = \frac{\partial y}{\partial x}\frac{x}{y} = \frac{\partial y/y}{\partial x/x}\), an elasticity \(\hat\eta\). Conversely from a level–level slope one can compute the elasticity at the mean, \(\hat\eta = \hat\beta_2\,\bar x/\bar y\).</p>
+  <div class="box key"><div class="lbl">The four derivations, step by step</div>
+    <p><strong>(a) Level–level</strong>, \(y_t = \beta_1 + \beta_2 x_{2t} + u_t\): \(\hat\beta_2 = \partial y_t/\partial x_{2t}\) is the marginal effect. The elasticity \(\hat\eta = \hat\beta_2\, x_{2t}/y_t\) is not constant; evaluate it at the sample means, \(\hat\eta = \hat\beta_2\,\bar x/\bar y\).</p>
+    <p><strong>(b) Log–log</strong>, \(\log y_t = \beta_1 + \beta_2 \log x_{2t} + u_t\). Step 1, back to levels: \(y_t = e^{\beta_1 + \beta_2\log x_{2t} + u_t}\). Step 2, chain rule: \(\partial y_t/\partial x_{2t} = \hat\beta_2 \cdot \frac{1}{x_{2t}} \cdot e^{\beta_1 + \beta_2\log x_{2t} + u_t} = \hat\beta_2\, y_t/x_{2t}\) (the marginal effect). Step 3, rearrange: \(\hat\beta_2 = \frac{\partial y_t}{\partial x_{2t}}\frac{x_{2t}}{y_t} = \frac{\%\Delta y}{\%\Delta x}\), the elasticity.</p>
+    <p><strong>(c) Log–level</strong>, \(\log y_t = \beta_1 + \beta_2 x_{2t} + u_t\): \(y_t = e^{\beta_1 + \beta_2 x_{2t} + u_t}\), so \(\partial y_t/\partial x_{2t} = \hat\beta_2\, y_t\) and \(\hat\beta_2 = \frac{\partial y_t/y_t}{\partial x_{2t}}\): a semi-elasticity, the proportional change in \(y\) per unit of \(x\); multiply by 100 for a percentage.</p>
+    <p><strong>(d) Level–log</strong>, \(y_t = \beta_1 + \beta_2 \log x_{2t} + u_t\): \(\partial y_t/\partial x_{2t} = \hat\beta_2 / x_{2t}\), so \(\hat\beta_2 = \frac{\partial y_t}{\partial x_{2t}/x_{2t}}\): the change in \(y\) (units) for a 100% change in \(x\); divide by 100 for a 1% change, \(\Delta y \approx (\hat\beta_2/100)\,\%\Delta x\).</p>
+    <div class="tw"><table>
+      <tr><th>Model</th><th>\(\partial y/\partial x\)</th><th>Elasticity</th><th>\(\hat\beta_2\) is a…</th></tr>
+      <tr><td>(a) \(y = \beta_1 + \beta_2 x\)</td><td class="num">\(\hat\beta_2\)</td><td class="num">\(\hat\beta_2\,x/y\)</td><td>marginal effect</td></tr>
+      <tr><td>(b) \(\log y = \beta_1 + \beta_2 \log x\)</td><td class="num">\(\hat\beta_2\,y/x\)</td><td class="num">\(\hat\beta_2\)</td><td>elasticity</td></tr>
+      <tr><td>(c) \(\log y = \beta_1 + \beta_2 x\)</td><td class="num">\(\hat\beta_2\,y\)</td><td class="num">\(\hat\beta_2\,x\)</td><td>semi-elasticity (growth rate)</td></tr>
+      <tr><td>(d) \(y = \beta_1 + \beta_2 \log x\)</td><td class="num">\(\hat\beta_2/x\)</td><td class="num">\(\hat\beta_2/y\)</td><td>semi-elasticity</td></tr>
+    </table></div>
+    <p><strong>Practical rule:</strong> whenever the quantity depends on \(x\) or \(y\), report it at the sample means \((\bar x, \bar y)\), or at other points of interest.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In class · reading the slope</div>
+    <ul>
+      <li>Log–log, \(x\) = price, \(y\) = demand, \(\hat\beta_2 = -0.6\): a 10% increase in the price leads to a 6% decrease in demand. From elasticity to marginal effect at the mean, with \(\bar x = 20\) (€) and \(\bar y = 500\) units: \(\partial y/\partial x = \hat\beta_2\,\bar y/\bar x = -0.6 \times 500/20 = -15\), a €1 price increase reduces demand by about 15 units. Check: €1 on €20 is a 5% increase, so demand falls by \(0.6 \times 5\% = 3\%\) of 500 = 15 units. ✓</li>
+      <li>Log–level, \(y\) = sales, \(x\) = number of items in the catalogue, \(\hat\beta_2 = 0.04\): one more item increases sales by 4%.</li>
+      <li>Level–log, \(y\) = test score (points), \(x\) = family income, \(\hat\beta_2 = 8\): a 10% increase in income raises the score by about \(8 \times 0.10 = 0.8\) points.</li>
+      <li>Income and education: level–level \(\hat\beta_1 = 5420\) means one more year of education → $5,420 more income; log–level \(\hat\beta_1 = 0.098\) means one more year → 9.8% more income. Level–level if absolute changes matter, log–level if percentage changes matter (more common in economics; logs also often reduce heteroskedasticity and improve the fit).</li>
+      <li>CEO salary on sales (above): in levels the slope is 0.0155 (barely significant); in logs it is an elasticity of 0.26.</li>
+    </ul>
+  </div>
+  <div class="box ex"><div class="lbl">In Python · the return to education (Mincer equation, <code>wage1</code>, \(T = 526\))</div>
+<pre>
+smf.ols('np.log(wage) ~ educ', df).fit()
+                 coef    std err          t      P>|t|      [0.025      0.975]
+------------------------------------------------------------------------------
+Intercept      0.5838      0.097      5.998      0.000       0.393       0.775
+educ           0.0827      0.008     10.935      0.000       0.068       0.098
+R-squared: 0.186
+</pre>
+    <p>\(\hat\beta_1 = 0.083\): each year of education raises the hourly wage by about 8.3% (semi-elasticity). The exact effect is \(100\,(e^{0.0827} - 1) = 8.6\%\): the approximation is good for small \(\hat\beta\). Compare with the recap at the top of the chapter: on <code>wage2</code> (monthly wage, with age) the return was 6.0%.</p>
+  </div>
+```
+
+## Detecting mis-specification {#ch9-s6}
+
+```{=html}
+  <p>In most cases we do not know the true model. Informal checks first: choose variables from economic theory; watch the sign and significance of coefficients when a variable is added or dropped; check whether \(\bar R^2\) rises; look at the pattern of the residuals.</p>
+  <div class="box key"><div class="lbl">Ramsey's RESET test</div>
+    <ol class="steps">
+      <li>Estimate the model, \(y_t = \beta_1 + \beta_2 x_{2t} + u_t\), and save the fitted values \(\hat y_t = \hat\beta_1 + \hat\beta_2 x_{2t}\).</li>
+      <li>Re-estimate introducing powers of \(\hat y_t\) into the original specification (the auxiliary regression):
+        \[ y_t = \beta_1 + \beta_2 x_{2t} + \gamma_1 \hat y_t^2 + \gamma_2 \hat y_t^3 + \gamma_3 \hat y_t^4 + \varepsilon_t . \]</li>
+      <li>Test \(H_0: \gamma_1 = \gamma_2 = \gamma_3 = 0\) (no specification problem) with the F-test of Chapter 8, \(F = \frac{(\text{RSS}_R - \text{RSS}_{UR})/r}{\text{RSS}_{UR}/(T-K)}\) with \(r = 3\) restrictions, where \(\text{RSS}_R\) comes from the original model and \(\text{RSS}_{UR}\) from the auxiliary one.</li>
+    </ol>
+    <p>If we reject \(H_0\) there is a specification problem. The powers of \(\hat y\) act as proxies for whatever is missing. RESET is easy to apply but cannot tell us the reason (omitted variable, non-linearity, wrong functional form).</p>
+  </div>
+  <div class="box ex"><div class="lbl">In Python · RESET on the wage equation</div>
+    <p><code>statsmodels</code> has the test built in: <code>linear_reset(res, power=3, use_f=True)</code> adds \(\hat y^2\) and \(\hat y^3\) and reports the F-test.</p>
+<pre>
+wage ~ exper                 (linear):     RESET F = 23.12   p-value = 0.0000
+wage ~ exper + I(exper**2)   (quadratic):  RESET F =  0.62   p-value = 0.5388
+</pre>
+    <p>The linear model is rejected: the fitted powers pick up the curvature we saw above. Once the quadratic term is in, RESET no longer rejects (p = 0.54). The test told us <em>that</em> something was missing, not <em>what</em>; economic intuition about diminishing returns supplied the fix.</p>
+    <p>By hand, for CEO salary on sales in levels (\(T = 209\)): \(\text{RSS}_R = 95{,}970{,}000\) from the original model, \(\text{RSS}_{UR} = 94{,}740{,}000\) after adding \(\hat y^2, \hat y^3, \hat y^4\), so \(F = \frac{(\text{RSS}_R - \text{RSS}_{UR})/3}{\text{RSS}_{UR}/(209-5)} = 0.89\) with p-value 0.45: no rejection. RESET does not flag the poor fit of that model (\(R^2 = 0.014\)), a reminder that a specification test and a goodness-of-fit measure answer different questions.</p>
+  </div>
+```
+
+## Quick quiz {#ch9-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="9"></div>
+```
+

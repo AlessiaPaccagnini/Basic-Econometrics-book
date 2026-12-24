@@ -1,0 +1,96 @@
+# Testing restrictions: the F-test {#ch8}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 8 · Week 4</div>
+  <p class="lede">The t-test handles one coefficient at a time. The F-test handles several restrictions at once.</p>
+  <div class="box goals" id="ch8-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="8-0"><span>write several linear restrictions and count them</span></label></li>
+      <li><label><input type="checkbox" data-can="8-1"><span>form the restricted regression for a given null hypothesis</span></label></li>
+      <li><label><input type="checkbox" data-can="8-2"><span>compute the F statistic from the restricted and unrestricted RSS, or from \(R^2\)</span></label></li>
+      <li><label><input type="checkbox" data-can="8-3"><span>explain why \(F = t^2\) with one restriction</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span>Cases 1 and 2 and the key result (the F statistic) → <a href="#ch8-s1">The F statistic using \(R^2\)</a> → <a href="#ch8-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span>Non-nested models</p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch8-gstat"></span></p>
+  </div>
+
+  <p>The F statistic is used to test <strong>more than one restriction</strong>, or a restriction that involves more than one coefficient. Two cases from class.</p>
+
+  <div class="box ex"><div class="lbl">Case 1 · a linear restriction across coefficients</div>
+    <p>Unrestricted model: \(y_t = \beta_1 + \beta_2 x_{2t} + \beta_3 x_{3t} + u_t\). Test \(H_0: \beta_2 + \beta_3 = 1\), i.e. \(\beta_2 = 1 - \beta_3\). Imposing it gives the restricted model</p>
+    \[ y_t = \beta_1 + (1-\beta_3)x_{2t} + \beta_3 x_{3t} + u_t . \]
+    <p>Example: a Cobb–Douglas production function where \(\alpha + \beta = 1\) means constant returns to scale.</p>
+  </div>
+  <div class="box ex"><div class="lbl">Case 2 · joint significance</div>
+    <p>\(H_0: \beta_2 = \beta_3 = 0\) (two restrictions, \(m = 2\)). The restricted model is \(y_t = \beta_1 + u_t\).</p>
+  </div>
+  <p>The F-test involves two regressions. In the <strong>unrestricted</strong> regression the coefficients are freely determined by the data; in the <strong>restricted</strong> regression the restrictions are imposed on some \(\beta\)s. We cannot just check each t-statistic separately: we want to know whether \(m\) parameters are <em>jointly</em> significant, and it is possible for none to be individually significant while they are jointly significant.</p>
+  <div class="box ex"><div class="lbl">In class · forming the restricted regression</div>
+    <p>Unrestricted: \(y_t = \beta_1 + \beta_2 x_{2t} + \beta_3 x_{3t} + \beta_4 x_{4t} + u_t\). Theory suggests \(H_0: \beta_3 + \beta_4 = 1\). Substitute \(\beta_4 = 1 - \beta_3\):</p>
+    \[ y_t = \beta_1 + \beta_2 x_{2t} + \beta_3 x_{3t} + (1-\beta_3)x_{4t} + u_t \;\;\Longrightarrow\;\; (y_t - x_{4t}) = \beta_1 + \beta_2 x_{2t} + \beta_3 (x_{3t} - x_{4t}) + u_t . \]
+    <p>Create two new variables \(P_t = y_t - x_{4t}\) and \(Q_t = x_{3t} - x_{4t}\); the restricted regression we actually estimate is \(P_t = \beta_1 + \beta_2 x_{2t} + \beta_3 Q_t + u_t\). Imposing restrictions usually means redefining variables in this way.</p>
+  </div>
+  <div class="tw"><table>
+    <tr><th>\(H_0\)</th><th>Number of restrictions \(m\)</th></tr>
+    <tr><td>\(\beta_1 + \beta_2 = 2\)</td><td class="num">1</td></tr>
+    <tr><td>\(\beta_2 = 1\) and \(\beta_3 = -1\)</td><td class="num">2</td></tr>
+    <tr><td>\(\beta_2 = 0,\ \beta_3 = 0\) and \(\beta_4 = 0\)</td><td class="num">3</td></tr>
+  </table></div>
+  <p>The alternative is always "\(H_0\) is not true": \(H_1: \beta_2 \ne 0\) <em>or</em> \(\beta_3 \ne 0\) <em>or</em> \(\beta_4 \ne 0\), at least one. Restrictions must be <strong>linear</strong>: \(H_0: \beta_1\beta_2 = 0\), \(\beta_2\beta_3 = 2\) or \(\beta_2^2 = 4\) cannot be tested with an F-test (nor with a t-test).</p>
+
+  <div class="box key"><div class="lbl">Key result · the F statistic</div>
+    \[ F = \frac{(\text{RSS}_R - \text{RSS}_{UR})/m}{\text{RSS}_{UR}/(T-K)} \sim F(m,\; T-K), \]
+    <ul>
+      <li>\(\text{RSS}_R\): residual sum of squares of the restricted model;</li>
+      <li>\(\text{RSS}_{UR}\): residual sum of squares of the unrestricted model;</li>
+      <li>\(m\): number of restrictions; \(T-K\): degrees of freedom of the unrestricted model.</li>
+    </ul>
+    <p>\(F\) is the ratio of two \(\chi^2\) distributions, one for \(\text{RSS}_R - \text{RSS}_{UR}\) and one for \(\text{RSS}_{UR}\). The F distribution has two degree-of-freedom parameters, \(m\) and \(T-K\), in that order (the critical value is in column \(m\), row \(T-K\) of the tables); it takes only positive values and is not symmetric. If the empirical \(F\) is greater than the critical \(F\) (or the p-value is below \(\alpha\)), reject \(H_0\). The rejection area is only in the right tail.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In class · unit sensitivity to two factors</div>
+    <p>Returns on a stock are regressed on three factors over 144 monthly observations: \(y_t = \beta_1 + \beta_2 x_{2t} + \beta_3 x_{3t} + \beta_4 x_{4t} + u_t\). Does the stock show unit sensitivity to factors 2 and 3? \(H_0: \beta_2 = 1\) and \(\beta_3 = 1\), \(m = 2\). The restricted regression is \((y_t - x_{2t} - x_{3t}) = \beta_1 + \beta_4 x_{4t} + u_t\), i.e. \(z_t = \beta_1 + \beta_4 x_{4t} + u_t\) with \(z_t = y_t - x_{2t} - x_{3t}\). With \(\text{RSS}_R = 436.1\), \(\text{RSS}_{UR} = 397.2\), \(T = 144\), \(K = 4\):</p>
+    \[ F = \frac{(436.1 - 397.2)/2}{397.2/140} \approx 6.9 \;>\; F_{5\%}(2,140) = 3.07 \;(\text{and } F_{1\%} = 4.79). \]
+    <p>Reject \(H_0\) at 5% and at 1%: the stock does not have unit sensitivity to both factors. (The slides quote 6.68, from rounding; the conclusion is the same.)</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 420 170" role="img" aria-label="An F density, right-skewed, with the rejection area shaded in the right tail beyond the critical value">
+      <path d="M40 140 C 60 140, 70 30, 100 30 C 140 30, 200 120, 390 138 L 390 140 Z" class="svg-fill-soft"/>
+      <path d="M270 134 C 320 138, 360 139, 390 139 L 390 140 L 270 140 Z" class="svg-fill-gold"/>
+      <path d="M40 140 C 60 140, 70 30, 100 30 C 140 30, 200 120, 390 138" fill="none" class="svg-stroke" stroke-width="1.6"/>
+      <line x1="30" y1="140" x2="400" y2="140" class="svg-stroke" stroke-width="1.2"/><line x1="40" y1="140" x2="40" y2="20" class="svg-stroke" stroke-width="1.2"/>
+      <line x1="270" y1="140" x2="270" y2="115" class="svg-stroke" stroke-width="1"/>
+      <text x="130" y="95" class="svg-txt">1 − α (no rejection)</text><text x="290" y="120" class="svg-txtm">α (rejection)</text>
+      <text x="250" y="158" class="svg-txtm">F critical</text>
+    </svg>
+    <figcaption>The F distribution. Reject \(H_0\) when the empirical \(F\) falls to the right of the critical value.</figcaption>
+  </figure>
+```
+
+## The F statistic using $R^2$ {#ch8-s1}
+
+```{=html}
+  <p>Since \(\text{RSS} = \text{TSS}(1 - R^2)\) and TSS is the same in both models, the statistic can be written</p>
+  \[ F = \frac{(R^2_{UR} - R^2_R)/m}{(1 - R^2_{UR})/(T-K)} \sim F(m,\, T-K). \]
+  <p>For the joint-significance test of all slopes (Case 2) the restricted model has \(R^2_R = 0\), hence</p>
+  \[ F = \frac{R^2_{UR}/m}{(1 - R^2_{UR})/(T-K)} . \]
+  <p>This is the <code>F-statistic</code> printed in every regression output (330.3 for Longley, with \(m = 6\) and \(T-K = 9\)); its p-value <code>Prob (F-statistic)</code> tests whether the regressors are jointly significant. In the college-GPA regression of Chapter 10 (<code>colgpa</code> on SAT, total hours, high-school size and rank, female; \(T = 4137\), \(K-1 = 5\)), Python reports <code>F-statistic: 351.5, Prob (F-statistic): 0.000</code>, i.e. \(F(5, 4131)\): the five regressors are jointly significant, with \(T-K = 4137 - 5 - 1 = 4131\).</p>
+  <p>Any hypothesis that can be tested with a \(t\)-test can be tested with an F-test, but not the other way round: if \(Z \sim t(T-K)\) then \(Z^2 \sim F(1, T-K)\), so the \(t\) is a special case of the \(F\), and the p-values coincide.</p>
+  <div class="box def"><div class="lbl">Non-nested models</div>
+    <p>The F-test compares <em>nested</em> models (the restricted one is a special case of the unrestricted one). To compare \(y_t = \beta_1 + \beta_2 x_{2t} + u_t\) with \(y_t = \beta_1 + \beta_2 x_{3t} + v_t\) we could use \(R^2\) or \(\bar R^2\) (same dependent variable), or an <strong>encompassing test</strong> on the hybrid model \(y_t = \gamma_1 + \gamma_2 x_{2t} + \gamma_3 x_{3t} + w_t\): if only \(\gamma_2\) is significant model 1 wins, if only \(\gamma_3\) model 2 wins; both or neither significant is inconclusive. Problems: the hybrid model may be meaningless, and \(x_2, x_3\) may be highly correlated (Chapter 10).</p>
+  </div>
+  <div class="box key"><div class="lbl">Key result · F and t in the simple regression</div>
+    <p>In \(y_t = \beta_1 + \beta_2 x_{2t} + u_t\) the t-test and the F-test of \(H_0: \beta_2 = 0\) are the same test:</p>
+    \[ F = t^2, \qquad t = \sqrt{F}. \]
+  </div>
+```
+
+## Quick quiz {#ch8-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="8"></div>
+```
+

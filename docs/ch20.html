@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Online lecture notes for FIN 41660 Financial Econometrics, UCD Michael Smurfit Graduate Business School.">
+
+<title>20&nbsp; Spurious regression, cointegration and error correction – Financial Econometrics</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./ch21.html" rel="next">
+<link href="./ch19.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5a93335fc0ea00f1497f80dbf8262ed6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="stylesheet" href="assets/book.css">
+<script src="assets/bank.js"></script>
+<script src="assets/fe.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch18.html">Part V · Time series: ARMA &amp; unit roots</a></li><li class="breadcrumb-item"><a href="./ch20.html"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Spurious regression, cointegration and error correction</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Financial Econometrics</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How to use these notes</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./progress.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">My progress</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./history.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A short history of econometrics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Part I · OLS</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch01.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Simple regression</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch02.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Multiple regression in matrix form</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch03.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">The classical assumptions</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch04.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Deriving the OLS estimator</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch05.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Properties of OLS: BLUE</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Part II · Inference</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch06.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Reading the output and goodness of fit</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch07.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Hypothesis testing: the t-test</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch08.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Testing restrictions: the F-test</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Part III · Misspecification &amp; diagnostics</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch09.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Misspecification</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch10.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Multicollinearity and dummy variables</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch11.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Normality and parameter stability</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch12.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Heteroskedasticity</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch13.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Serial correlation</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Part IV · Maximum likelihood &amp; beyond OLS</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch14.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Maximum likelihood estimation</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch15.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Comparing estimators: OLS, MLE, method of moments, GMM, IV</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch16.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Binary choice: logit and probit</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch17.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Endogeneity, instrumental variables and 2SLS</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Part V · Time series: ARMA &amp; unit roots</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch18.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Stationary time series: ACF, PACF, AR, MA and ARMA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch19.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Nonstationarity: trends, unit roots and ARIMA</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch20.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Spurious regression, cointegration and error correction</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Part VI · Volatility: ARCH &amp; GARCH</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch21.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Volatility clustering and the ARCH model</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch22.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">GARCH, persistence and IGARCH</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch23.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Estimating, checking and extending GARCH</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Part VII · Forecasting</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch24.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">24</span>&nbsp; <span class="chapter-title">Forecasting with ARIMA and GARCH models</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch25.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">25</span>&nbsp; <span class="chapter-title">Evaluating forecasts</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./ch26.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">26</span>&nbsp; <span class="chapter-title">Out-of-sample design: rolling, recursive, pseudo and true</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Exam preparation</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./review1.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review exercises: reading test outputs on heteroskedasticity and serial correlation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./review2.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review exercises: maximum likelihood, logit and probit, instrumental variables, time series</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./review3.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review exercises: volatility and forecasting</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./formulas.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Formula sheet for the mid-term</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./finaltest.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Final review test: it adapts to you</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-9" aria-controls="quarto-sidebar-section-9" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-9-label">Practice</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-9" aria-labelledby="quarto-sidebar-section-9-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./flashcards.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Flashcards</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./games.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Review games</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-10" aria-controls="quarto-sidebar-section-10" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-10-label">Appendices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-10" aria-labelledby="quarto-sidebar-section-10-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appA.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">Python cheat-sheet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appB.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Homework collected</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appC.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Glossary of symbols</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appD.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Three ways to estimate a parameter</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">In this chapter</h2>
+   
+  <ul class="collapse">
+  <li><a href="#ch20-s1" id="toc-ch20-s1" class="nav-link active" data-scroll-target="#ch20-s1">Spurious regression</a></li>
+  <li><a href="#ch20-s2" id="toc-ch20-s2" class="nav-link" data-scroll-target="#ch20-s2">Cointegration</a></li>
+  <li><a href="#ch20-s3" id="toc-ch20-s3" class="nav-link" data-scroll-target="#ch20-s3">The error correction model</a></li>
+  <li><a href="#ch20-detective" id="toc-ch20-detective" class="nav-link" data-scroll-target="#ch20-detective">The regression detective: real or fake?</a></li>
+  <li><a href="#ch20-ex" id="toc-ch20-ex" class="nav-link" data-scroll-target="#ch20-ex">Exercises</a></li>
+  <li><a href="#ch20-quiz" id="toc-ch20-quiz" class="nav-link" data-scroll-target="#ch20-quiz">Quick quiz</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./ch18.html">Part V · Time series: ARMA &amp; unit roots</a></li><li class="breadcrumb-item"><a href="./ch20.html"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Spurious regression, cointegration and error correction</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="ch20" class="quarto-section-identifier"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Spurious regression, cointegration and error correction</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><span style="display:none"><span class="math inline">\(\,\)</span></span></p>
+  <div class="chnum">Chapter 20 · Week 9</div>
+  <p class="lede">Regress one trending series on another and you will get a significant coefficient and a decent \(R^2\) whether or not the two have anything to do with each other. Cointegration is the one case where the levels regression means something, and the error correction model is how to use it.</p>
+  <div class="box goals" id="ch20-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="20-0"><span>recognise a spurious regression from \(R^2\), \(t\) and DW</span></label></li>
+      <li><label><input type="checkbox" data-can="20-1"><span>define cointegration and run the Engle–Granger two-step test</span></label></li>
+      <li><label><input type="checkbox" data-can="20-2"><span>write an error correction model and interpret the adjustment coefficient</span></label></li>
+      <li><label><input type="checkbox" data-can="20-3"><span>apply the six red flags to a levels regression</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch20-s1">Spurious regression</a> → <a href="#ch20-s2">Cointegration</a> → <a href="#ch20-s3">The error correction model</a> → <a href="#ch20-detective">The regression detective: real or fake?</a> → <a href="#ch20-ex">Exercises</a> → <a href="#ch20-quiz">Quick quiz</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch20-gstat"></span></p>
+  </div>
+<section id="ch20-s1" class="level2">
+<h2 class="anchored" data-anchor-id="ch20-s1">Spurious regression</h2>
+  <div class="box def"><div class="lbl">Granger and Newbold (1974), Phillips (1986)</div>
+    <p>Regress two <strong>independent</strong> \(I(1)\) processes, \(y_t = \alpha + \beta x_t + u_t\). Asymptotically: \(\hat\beta\) does not converge to zero but to a random variable (functionals of two Brownian motions); \(R^2\) converges to a non-degenerate random variable; \(\lvert t_{\hat\beta}\rvert \to \infty\) at rate \(\sqrt T\), so <em>more data make it worse</em>; the Durbin–Watson statistic \(\to 0\), because the residual inherits the stochastic trends.</p>
+    <p><strong>Rule of thumb:</strong> \(R^2 &gt; DW\) ⇒ suspect a spurious regression.</p>
+  </div>
+  <div class="box ex"><div class="lbl">Two independent random walks, \(T = 400\) (Python)</div>
+<pre>Levels:       y = 5.844 + 0.241 x      t(beta) = 5.26    R-squared = 0.065    Durbin-Watson = 0.019
+Differences:  dy = 0.009 - 0.031 dx    t(beta) = -0.65   R-squared = 0.001    Durbin-Watson = 2.11
+
+Monte Carlo, 1,000 pairs of independent random walks, share of |t| &gt; 1.96 at the nominal 5% level:
+   T = 50: 67.5%      T = 100: 79.0%      T = 500: 90.1%
+</pre>
+    <p>A "significant" slope with \(t = 5.3\) between two series that have nothing in common; DW of 0.02 gives it away (\(R^2 = 0.065 &gt; DW\)). In first differences the relation vanishes and DW is 2.1. The Monte Carlo shows the asymptotics: the rejection rate rises with \(T\) instead of staying at 5%. Remedies: difference the data (valid, but throws away any long-run relation), or test whether the levels are cointegrated.</p>
+  </div>
+</section>
+<section id="ch20-s2" class="level2">
+<h2 class="anchored" data-anchor-id="ch20-s2">Cointegration</h2>
+  <div class="box def"><div class="lbl">Definition and the Engle–Granger test</div>
+    <p>\(y_t, x_t \sim I(1)\) are <strong>cointegrated</strong> if some linear combination \(u_t = y_t - \alpha - \beta x_t\) is \(I(0)\): they share a common stochastic trend and \((1, -\beta)\) is the cointegrating vector, a long-run equilibrium from which the series cannot drift apart for long. Then the levels regression is not spurious; on the contrary \(\hat\beta_{OLS}\) is <strong>super-consistent</strong> (converges at rate \(T\)).</p>
+    <ol class="steps">
+      <li>Check that both series are \(I(1)\) (ADF on levels: do not reject; on differences: reject).</li>
+      <li>Estimate the cointegrating regression \(y_t = \alpha + \beta x_t + u_t\) by OLS and save \(\hat u_t\).</li>
+      <li>ADF on \(\hat u_t\) (no constant). \(H_0\): no cointegration (unit root in \(\hat u_t\)). Use the <strong>Engle–Granger critical values</strong>, more negative than the DF ones because \(\hat u_t\) is a fitted residual (OLS already made it as stationary-looking as possible): about \(-3.34\) at 5% and \(-3.90\) at 1% for two variables with a constant.</li>
+    </ol>
+    <p>Engle–Granger finds at most one cointegrating relation and treats one variable as dependent; with more than two variables, or to test restrictions on \(\beta\), use Johansen's maximum-likelihood procedure (trace and maximum-eigenvalue tests in a VECM). Classic applications: the Fisher effect (nominal rate and inflation, vector \((1,-1)\)), purchasing power parity (slow adjustment, half-lives of 3–5 years), the permanent income hypothesis (consumption and income, stationary saving rate).</p>
+  </div>
+</section>
+<section id="ch20-s3" class="level2">
+<h2 class="anchored" data-anchor-id="ch20-s3">The error correction model</h2>
+  <div class="box key"><div class="lbl">Granger representation theorem</div>
+    <p>Cointegration and error correction are two sides of one coin: \(y_t, x_t\) are cointegrated if and only if their dynamics can be written as</p>
+    \[ \Delta y_t = \gamma + \alpha\,(y_{t-1} - \hat\beta x_{t-1}) + \sum_j \delta_j\Delta x_{t-j} + \sum_j \phi_j\Delta y_{t-j} + \varepsilon_t, \qquad \alpha &lt; 0. \]
+    <p>Every term is \(I(0)\), so OLS and its standard errors are valid. \(\beta\) is the <strong>long-run</strong> effect, \(\delta_0\) the <strong>short-run</strong> (impact) effect, \(\alpha\) the <strong>speed of adjustment</strong>: the share of last period's disequilibrium corrected this period. Half-life of a deviation: \(\ln 0.5/\ln(1+\alpha)\) (\(\alpha = -0.15\): 4.3 periods). Two-step estimation is legitimate because \(\hat\beta\) is super-consistent (no generated-regressor problem).</p>
+  </div>
+  <div class="box ex"><div class="lbl">Worked example · consumption and income (simulated permanent-income data, \(T = 400\))</div>
+    <p>DGP: \(\text{inc}_t = 0.5 + \text{inc}_{t-1} + \varepsilon_t\); \(\text{cons}_t = 15 + 0.85\,\text{inc}_t + u_t\), \(u_t = 0.6u_{t-1} + \nu_t\).</p>
+<pre>Step 1  ADF (constant, trend):  income  0.10    consumption -0.44     -&gt; unit roots not rejected
+        ADF on differences:     income -21.2    consumption -16.3     -&gt; both I(1)
+
+Step 2  cons = 14.853 + 0.851 inc        R-squared = 0.999   Durbin-Watson = 0.75
+        ADF on residuals: -9.52    Engle-Granger 1% critical value -3.90   -&gt; cointegrated
+        (statsmodels coint(): statistic -9.519, p = 0.000)
+
+Step 3  ECM:  d cons_t = gamma + alpha * u_{t-1} + delta * d inc_t
+                        coef    std err       t
+        const         -0.028      0.056   -0.50
+        u_{t-1}       -0.374      0.039   -9.52
+        d inc          0.899      0.051   17.59
+        R-squared = 0.498   Durbin-Watson = 2.04   half-life = ln(0.5)/ln(0.626) = 1.48 periods
+</pre>
+    <p>Compare with the spurious case: \(R^2 = 0.999\) here too, but the residual is stationary (ADF \(-9.5\)) and the estimated vector \((1, -0.851)\) is close to the truth \((1,-0.85)\). The ECM says: a €1 rise in income raises consumption by €0.90 on impact and €0.85 in the long run, and 37% of any gap from equilibrium closes each period. With no cointegration this model would be misspecified and the only valid regression would be in differences.</p>
+  </div>
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>import statsmodels.api as sm
+from statsmodels.tsa.stattools import adfuller, coint
+cr = sm.OLS(cons, sm.add_constant(inc)).fit()                 # cointegrating regression
+adfuller(cr.resid, regression='n')                            # compare with Engle-Granger critical values
+coint(cons, inc)                                              # EG test with the right p-values
+u = cr.resid; dc = np.diff(cons); di = np.diff(inc)
+ecm = sm.OLS(dc, sm.add_constant(np.column_stack([u[:-1], di]))).fit()   # alpha = coefficient on u[:-1]
+# Johansen: from statsmodels.tsa.vector_ar.vecm import coint_johansen</code></pre>
+  </div>
+  <div class="box hw"><div class="lbl">Homework</div><p>Download 3-month and 10-year US Treasury yields (FRED: TB3MS, GS10). Show both are \(I(1)\); test whether they are cointegrated (expectations hypothesis: vector \((1,-1)\)); if so estimate the ECM for the short rate and interpret \(\alpha\) and the half-life. Then regress the levels of the 10-year yield on US GDP per capita and explain, with \(R^2\) and DW, why that regression is spurious.</p></div>
+</section>
+<section id="ch20-detective" class="level2">
+<h2 class="anchored" data-anchor-id="ch20-detective">The regression detective: real or fake?</h2>
+  <p>A regression between two time series arrives with a high \(R^2\) and a large \(t\). Before believing it, work through the same evidence every time. Four classroom cases follow; decide on each before opening the verdict.</p>
+  <div class="box def"><div class="lbl">Six red flags</div>
+    <ol>
+      <li><strong>Compare DW with \(R^2\).</strong> \(DW &lt; R^2\) is the classic sign; \(DW\) near zero means the residual is almost a random walk.</li>
+      <li><strong>Look at the residuals.</strong> Do they wander? Are many lags of their ACF outside the band? Does Ljung–Box reject white noise?</li>
+      <li><strong>Test each variable for a unit root</strong> (ADF, KPSS). If both are \(I(1)\), a levels regression may be spurious.</li>
+      <li><strong>Test the residuals</strong> with the Engle–Granger critical values. Nonstationary: spurious. Stationary: cointegration, and the regression is valid.</li>
+      <li><strong>Try first differences.</strong> If the relation disappears it was spurious; if it survives it may be genuine.</li>
+      <li><strong>Use economic intuition.</strong> Is there a plausible mechanism, and does the direction make sense? A common cause (season, the business cycle) can fake a relation even between stationary series.</li>
+    </ol>
+  </div>
+  <figure class="figure">
+    <svg viewbox="0 0 560 250" role="img" aria-label="Decision tree. High R-squared and t-statistic: is DW below R-squared? If no, check whether both variables are I(1); if not, probably fine. If both are I(1), test for cointegration: cointegrated means valid, otherwise spurious. If DW is below R-squared: likely spurious unless the residuals are stationary.">
+      <rect x="205" y="6" width="150" height="34" rx="5" class="svg-fill-soft svg-acc" stroke-width="1.2"></rect><text x="280" y="27" text-anchor="middle" class="svg-txt">High R² and t-statistic</text>
+      <line x1="280" y1="40" x2="280" y2="62" class="svg-stroke" stroke-width="1.2"></line>
+      <rect x="215" y="62" width="130" height="34" rx="5" fill="none" class="svg-stroke" stroke-width="1.2"></rect><text x="280" y="83" text-anchor="middle" class="svg-txt">Is DW &lt; R²?</text>
+      <line x1="215" y1="79" x2="120" y2="79" class="svg-stroke" stroke-width="1.2"></line><line x1="120" y1="79" x2="120" y2="118" class="svg-stroke" stroke-width="1.2"></line><text x="168" y="73" text-anchor="middle" class="svg-txtm">yes</text>
+      <line x1="345" y1="79" x2="440" y2="79" class="svg-stroke" stroke-width="1.2"></line><line x1="440" y1="79" x2="440" y2="118" class="svg-stroke" stroke-width="1.2"></line><text x="392" y="73" text-anchor="middle" class="svg-txtm">no</text>
+      <rect x="40" y="118" width="160" height="34" rx="5" fill="none" class="svg-stroke" stroke-width="1.2"></rect><text x="120" y="139" text-anchor="middle" class="svg-txt">Both variables I(1)?</text>
+      <line x1="200" y1="135" x2="222" y2="135" class="svg-stroke" stroke-width="1.2"></line><text x="226" y="131" class="svg-txtm">no: remove the</text><text x="226" y="145" class="svg-txtm">trend, look again</text>
+      <rect x="360" y="118" width="160" height="34" rx="5" fill="none" class="svg-stroke" stroke-width="1.2"></rect><text x="440" y="139" text-anchor="middle" class="svg-txt">Plausible mechanism?</text>
+      <line x1="120" y1="152" x2="120" y2="176" class="svg-stroke" stroke-width="1.2"></line><text x="134" y="168" class="svg-txtm">yes</text>
+      <rect x="30" y="176" width="180" height="34" rx="5" fill="none" class="svg-stroke" stroke-width="1.2"></rect><text x="120" y="197" text-anchor="middle" class="svg-txt">Residuals stationary (EG)?</text>
+      <line x1="60" y1="210" x2="60" y2="226" class="svg-stroke" stroke-width="1.2"></line><line x1="180" y1="210" x2="180" y2="226" class="svg-stroke" stroke-width="1.2"></line>
+      <text x="60" y="242" text-anchor="middle" class="svg-txt" font-weight="600">yes: VALID</text><text x="180" y="242" text-anchor="middle" class="svg-txt" font-weight="600">no: SPURIOUS</text>
+      <line x1="400" y1="152" x2="400" y2="176" class="svg-stroke" stroke-width="1.2"></line><line x1="490" y1="152" x2="490" y2="176" class="svg-stroke" stroke-width="1.2"></line>
+      <text x="392" y="192" text-anchor="middle" class="svg-txt" font-weight="600">yes: probably</text><text x="392" y="207" text-anchor="middle" class="svg-txt" font-weight="600">fine</text>
+      <text x="494" y="192" text-anchor="middle" class="svg-txt" font-weight="600">no: look for a</text><text x="494" y="207" text-anchor="middle" class="svg-txt" font-weight="600">common cause</text>
+    </svg>
+    <figcaption>The detective's decision tree. Cointegration is the one route by which a low-DW levels regression is valid.</figcaption>
+  </figure>
+
+  <div class="box ex"><div class="lbl">Case 1 · Video views and unemployment</div>
+    <p>Monthly views of Britney Spears's 2013 video "Work Bitch" (millions) and the US unemployment rate, 2013–2018: \(\widehat{\text{Unemployment}}_t = 15.83 - 0.12\,\text{Views}_t\), \(R^2 = 0.976\), \(t = 75.7\), \(DW = 0.114\).</p>
+    <details><summary>Verdict</summary><p><strong>Fake.</strong> \(DW = 0.114 &lt; R^2 = 0.976\). Views of any video decay after release; unemployment fell through the recovery. Two downward trends, no mechanism. Remove the trends and the relation vanishes.</p></details>
+  </div>
+  <div class="box ex"><div class="lbl">Case 2 · Income and consumption</div>
+    <p>Annual household disposable income and consumption, 1960–2020: \(\widehat{\text{Cons}}_t = 1250 + 0.87\,\text{Income}_t\), \(R^2 = 0.994\), \(t = 124.5\), \(DW = 0.18\).</p>
+    <details><summary>Verdict</summary><p><strong>It depends on a test.</strong> The warning signs are all there (both series trend, \(DW &lt; R^2\)), but theory links the two: a consumption function \(C = a + bY\). The regression is valid if, and only if, income and consumption are cointegrated: run Engle–Granger on the residuals. If it rejects, 0.87 is a long-run propensity to consume and the low DW only says the short-run dynamics belong in an ECM.</p></details>
+  </div>
+  <div class="box ex"><div class="lbl">Case 3 · Ice cream sales and shark attacks</div>
+    <p>Monthly, Florida beaches: \(\widehat{\text{Attacks}}_t = -2.1 + 0.0043\,\text{IceCream}_t\), \(R^2 = 0.71\), \(t = 8.2\), \(DW = 1.85\).</p>
+    <details><summary>Verdict</summary><p><strong>Fake, but not a unit-root problem.</strong> DW is fine and neither series wanders. Both are seasonal: in summer people buy ice cream and swim. Temperature causes both; controlling for the season removes the relation. Flag 6, not flag 1.</p></details>
+  </div>
+  <div class="box ex"><div class="lbl">Case 4 · Stock price and trading volume</div>
+    <p>Daily Apple share price and trading volume, 2015–2024: \(\widehat{\text{Volume}}_t = 45.2 + 0.31\,\text{Price}_t\), \(R^2 = 0.42\), \(t = 38.7\), \(DW = 0.08\).</p>
+    <details><summary>Verdict</summary><p><strong>Fake.</strong> \(DW = 0.08 &lt; R^2 = 0.42\); the price is a random walk with drift, so the levels regression cannot be trusted even with a moderate \(R^2\). Work with returns or price changes against volume, or model volatility and volume (Part VI).</p></details>
+  </div>
+  <p>Granger and Newbold (1974) ran this experiment on purpose: regressing independent random walks on each other, about three quarters of the regressions looked "significant". The Monte Carlo above gives 79% for \(T = 100\). Play the same experiment in <a href="games.html#rdet">Regression detective</a> in the Review games.</p>
+</section>
+<section id="ch20-ex" class="level2">
+<h2 class="anchored" data-anchor-id="ch20-ex">Exercises</h2>
+  <div class="box hw"><div class="lbl">Exercises · real or fake?</div>
+    <p>For each, say REAL, FAKE or "test first", and name the flag that decides it.</p>
+    <ol>
+      <li>\(R^2 = 0.89\), \(t = 45.2\), \(DW = 1.92\), both variables \(I(0)\).</li>
+      <li>\(R^2 = 0.96\), \(t = 82.1\), \(DW = 0.15\), both \(I(1)\), residual ADF \(= -1.4\).</li>
+      <li>\(R^2 = 0.88\), \(t = 32.5\), \(DW = 0.08\), both \(I(1)\), residual ADF \(= -4.6\).</li>
+      <li>\(R^2 = 0.45\), \(t = 3.2\), \(DW = 1.85\), regression in first differences.</li>
+      <li>\(R^2 = 0.78\), \(t = 18.3\), \(DW = 0.22\), residual ACF with 15 lags outside the band.</li>
+      <li>For the relation in exercise 3 an ECM gives \(\hat\alpha = -0.20\). Compute the half-life of a deviation from equilibrium.</li>
+      <li>Python: generate two independent random walks with \(T = 200\), regress one on the other in levels and in differences, and run <code>coint</code>. Repeat 500 times and report how often \(\lvert t\rvert &gt; 1.96\) in levels, in differences, and how often <code>coint</code> rejects at 5%.</li>
+    </ol>
+    <details><summary>Solutions</summary>
+      <p><strong>1.</strong> Likely real: stationary variables, DW near 2. <strong>2.</strong> Fake: \(DW &lt; R^2\), both \(I(1)\), and \(-1.4\) is far from the Engle–Granger \(-3.34\): no cointegration. <strong>3.</strong> Real: \(-4.6 &lt; -3.90\), cointegrated at 1%; the low DW calls for an ECM, not for throwing the regression away. <strong>4.</strong> Likely real: differenced data, DW near 2. <strong>5.</strong> Fake until proven otherwise: the residual is highly persistent; test it for a unit root.</p>
+      <p><strong>6.</strong> \(\ln 0.5/\ln(1 - 0.20) = 3.1\) periods.</p>
+      <p><strong>7.</strong> Levels: about 80–85% "significant". Differences: about 5%. <code>coint</code> rejects in about 5% of samples, as a correctly sized test should.</p>
+    </details>
+  </div>
+</section>
+<section id="ch20-quiz" class="level2">
+<h2 class="anchored" data-anchor-id="ch20-quiz">Quick quiz</h2>
+  <div class="game mcq iq" data-ch="20"></div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./ch19.html" class="pagination-link" aria-label="Nonstationarity: trends, unit roots and ARIMA">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Nonstationarity: trends, unit roots and ARIMA</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./ch21.html" class="pagination-link" aria-label="Volatility clustering and the ARCH model">
+        <span class="nav-page-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Volatility clustering and the ARCH model</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>FIN 41660 Financial Econometrics · Online notes · Alessia Paccagnini, UCD Michael Smurfit Graduate Business School</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

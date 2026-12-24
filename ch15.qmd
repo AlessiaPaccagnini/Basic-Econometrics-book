@@ -1,0 +1,127 @@
+# Comparing estimators: OLS, MLE, method of moments, GMM, IV {#ch15}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 15 · Week 8</div>
+  <p class="lede">Five principles for turning data into \(\hat\beta\). For the classical linear model they all give the same number; they part company exactly when an assumption fails, and knowing which one fails tells you which estimator to use.</p>
+  <div class="box goals" id="ch15-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="15-0"><span>name the five estimation principles and the condition each one imposes</span></label></li>
+      <li><label><input type="checkbox" data-can="15-1"><span>explain why they coincide in the classical linear model and when they part</span></label></li>
+      <li><label><input type="checkbox" data-can="15-2"><span>state the Cramér–Rao bound in words</span></label></li>
+      <li><label><input type="checkbox" data-can="15-3"><span>distinguish the LR, Wald and LM tests</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch15-s1">Five principles</a> → <a href="#ch15-s4">Three likelihood-based tests</a> → <a href="#ch15-s7">Side by side</a> → <a href="#ch15-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch15-s2">Maximum likelihood, continued: the Cramér–Rao bound</a> → <a href="#ch15-s3">The MLE variance is biased: how much it matters</a> → <a href="#ch15-s5">Method of moments</a> → <a href="#ch15-s6">GMM in one paragraph</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch15-gstat"></span></p>
+  </div>
+```
+
+## Five principles {#ch15-s1}
+
+```{=html}
+  <div class="tw"><table>
+    <tr><th>Method</th><th>Principle</th><th>Needs</th><th>Gives</th></tr>
+    <tr><td>OLS</td><td>minimise \(\sum \hat u_i^2\)</td><td>exogeneity, no perfect collinearity; spherical errors for efficiency</td><td>\((X'X)^{-1}X'y\), BLUE</td></tr>
+    <tr><td>Maximum likelihood (Ch. 14)</td><td>maximise the probability of the sample</td><td>the correct distribution \(f(y\mid x,\theta)\)</td><td>asymptotically efficient; LR, Wald, LM tests</td></tr>
+    <tr><td>Method of moments</td><td>set sample moments equal to population moments</td><td>as many moment conditions as parameters</td><td>consistent, not efficient</td></tr>
+    <tr><td>GMM</td><td>make a vector of moments as close to zero as possible, with optimal weights</td><td>moment conditions, possibly more than parameters</td><td>efficient with \(W = S^{-1}\); \(J\) test</td></tr>
+    <tr><td>IV / 2SLS (Ch. 17)</td><td>use the moment condition \(E(z u) = 0\) instead of \(E(x u) = 0\)</td><td>relevant and exogenous instruments</td><td>consistent under endogeneity, less efficient than OLS</td></tr>
+  </table></div>
+  <div class="box key"><div class="lbl">The orthogonality condition is the hinge</div>
+    <p>The OLS first-order condition \(X'(y - X\hat\beta) = 0\) is the sample version of \(E[X'u] = 0\). MLE under normality and the method of moments impose the same condition, which is why the three coincide. Endogeneity breaks exactly this condition, and IV replaces it with \(E[Z'u] = 0\).</p>
+  </div>
+```
+
+## Maximum likelihood, continued: the Cramér–Rao bound {#ch15-s2}
+
+```{=html}
+  <p>Chapter 14 showed that the MLE is consistent, asymptotically normal and asymptotically efficient. "Efficient" has a precise meaning: there is a floor under the variance of any unbiased estimator, and the MLE reaches it.</p>
+  <div class="box def"><div class="lbl">Fisher information and the Cramér–Rao lower bound</div>
+    \[ \mathcal I(\theta) = -E\!\left[\frac{\partial^2 \ell(\theta)}{\partial\theta^2}\right] = E\!\left[\Big(\frac{\partial \ell(\theta)}{\partial\theta}\Big)^2\right], \qquad \operatorname{Var}(\hat\theta) \ \ge\ \frac{1}{\mathcal I(\theta)} \ \text{ for any unbiased } \hat\theta . \]
+    <p>\(\mathcal I(\theta)\) is the curvature of the log-likelihood at the truth: a sharply peaked \(\ell\) (high information) pins \(\theta\) down precisely, a flat one does not. For \(T\) i.i.d. observations \(\mathcal I_T = T\,\mathcal I_1\): more data, more information, lower bound. In the normal regression \(\mathcal I(\beta) = X'X/\sigma^2\), so the bound is \(\sigma^2(X'X)^{-1}\), which is exactly \(\operatorname{Var}(\hat\beta_{OLS}) = \operatorname{Var}(\hat\beta_{MLE})\): under normality both reach the bound.</p>
+  </div>
+  <figure>
+    <svg viewBox="0 0 520 170" role="img" aria-label="Two log-likelihood curves: a sharp one with high Fisher information and small variance, a flat one with low information and large variance">
+      <line x1="30" y1="140" x2="250" y2="140" class="svg-stroke" stroke-width="1.2"/><line x1="30" y1="140" x2="30" y2="20" class="svg-stroke" stroke-width="1.2"/>
+      <path d="M60 135 Q 140 -80 220 135" fill="none" class="svg-acc" stroke-width="2"/>
+      <text x="140" y="158" text-anchor="middle" class="svg-txt">θ₀</text><text x="140" y="30" text-anchor="middle" class="svg-txtm">high 𝓘(θ): sharp, small Var(θ̂)</text>
+      <line x1="290" y1="140" x2="510" y2="140" class="svg-stroke" stroke-width="1.2"/><line x1="290" y1="140" x2="290" y2="20" class="svg-stroke" stroke-width="1.2"/>
+      <path d="M300 125 Q 400 40 500 125" fill="none" class="svg-gold" stroke-width="2"/>
+      <text x="400" y="158" text-anchor="middle" class="svg-txt">θ₀</text><text x="400" y="30" text-anchor="middle" class="svg-txtm">low 𝓘(θ): flat, large Var(θ̂)</text>
+    </svg>
+    <figcaption>The Cramér–Rao bound is the inverse of the curvature of \(\ell\) at the maximum.</figcaption>
+  </figure>
+  <div class="box warn"><div class="lbl">Efficiency is conditional on the model being right</div>
+    <p>With non-normal errors OLS stays consistent but no longer reaches the bound; MLE with the <em>correct</em> distribution is more efficient; MLE with the <em>wrong</em> distribution may be inconsistent. If the data come from a \(t(5)\), the normal MLE is misspecified, a robust estimator loses about 15% efficiency, the \(t(5)\) MLE is consistent and efficient. Rule: use MLE when you trust the distribution (binary outcomes, ARMA, GARCH), robust alternatives when you do not.</p>
+  </div>
+```
+
+## The MLE variance is biased: how much it matters {#ch15-s3}
+
+```{=html}
+  <p>\(\hat\sigma^2_{MLE} = \sum\hat u_i^2/T\) against \(\hat\sigma^2_{OLS} = \sum\hat u_i^2/(T-k)\). Since \(E[\sum\hat u_i^2] = (T-k)\sigma^2\),</p>
+  \[ E[\hat\sigma^2_{MLE}] = \frac{T-k}{T}\sigma^2 = \Big(1 - \frac{k}{T}\Big)\sigma^2 < \sigma^2 . \]
+  <p>The residuals are smaller than the true errors because \(\hat\beta\) was chosen to make them small; MLE "forgets" that \(k\) degrees of freedom were spent. With \(T = 20\), \(k = 5\), \(\sigma^2 = 4\): \(E[\hat\sigma^2_{MLE}] = 3\), a 25% bias; standard errors shrink by \(\sqrt{15/20}\), 13% too small, \(t\)-statistics 15% too large. The bias is \(-10\%\) at \(T = 50\), \(-5\%\) at \(T = 100\), \(-0.5\%\) at \(T = 1000\). Software reports the corrected \(\hat\sigma^2_{OLS}\); check the default when you code an MLE by hand.</p>
+```
+
+## Three likelihood-based tests {#ch15-s4}
+
+```{=html}
+  <div class="box def"><div class="lbl">LR, Wald, LM</div>
+    <ul>
+      <li><strong>Likelihood ratio:</strong> \(LR = 2[\ell(\hat\theta) - \ell(\tilde\theta)] \sim \chi^2_r\), with \(\tilde\theta\) the estimate under \(r\) restrictions. Needs both the restricted and the unrestricted model.</li>
+      <li><strong>Wald:</strong> \(\hat\theta_j / se(\hat\theta_j) \sim N(0,1)\), the \(z\) in the Python table; the \(t\)-test is its small-sample cousin. Needs only the unrestricted model.</li>
+      <li><strong>Lagrange multiplier (score):</strong> based on the gradient of \(\ell\) at the restricted estimate. Needs only the restricted model. The \(T R^2\) tests of Chapters 12–13 (Breusch–Pagan, White, Breusch–Godfrey) are LM tests.</li>
+    </ul>
+    <p>Asymptotically equivalent; in finite samples Wald \(\ge\) LR \(\ge\) LM for linear restrictions.</p>
+  </div>
+```
+
+## Method of moments {#ch15-s5}
+
+```{=html}
+  <p>Replace population moments by sample moments and solve. For \(y_i = \beta_1 + \beta_2 x_i + u_i\) the two conditions \(E(u_i) = 0\) and \(E(x_i u_i) = 0\) become</p>
+  \[ \frac1T\sum_i (y_i - \hat\beta_1 - \hat\beta_2 x_i) = 0, \qquad \frac1T\sum_i x_i(y_i - \hat\beta_1 - \hat\beta_2 x_i) = 0 , \]
+  <p>which are the OLS normal equations: \(\hat\beta_{MM} = \hat\beta_{OLS}\). Mean and variance of a sample are the simplest MM estimators (\(\hat\mu = \bar y\), \(\hat\sigma^2 = \frac1T\sum(y_i-\bar y)^2\)). MM is consistent and distribution-free but not efficient, and it needs exactly as many moments as parameters.</p>
+```
+
+## GMM in one paragraph {#ch15-s6}
+
+```{=html}
+  <p>Hansen (1982) allows \(L \ge k\) moment conditions \(E[g(z_i;\theta)] = 0\) and minimises a weighted distance of the sample moments \(\bar g_T(\theta)\) from zero: \(\hat\theta_{GMM} = \arg\min \bar g_T(\theta)' W \bar g_T(\theta)\). With \(W = S^{-1}\), the inverse of the variance of the moments, GMM is asymptotically efficient (two-step: \(W = I\) first, estimate \(S\), re-estimate). When \(L > k\) the \(J\) statistic \(T\,\bar g_T(\hat\theta)'\hat S^{-1}\bar g_T(\hat\theta) \sim \chi^2_{L-k}\) tests whether all the moment conditions hold. GMM needs no distribution, handles heteroskedasticity and autocorrelation through a HAC estimate of \(S\), and nests 2SLS: the instrument moments \(E[z_i u_i] = 0\) with \(W = (Z'Z)^{-1}\) give exactly the 2SLS estimator of Chapter 17, and the \(J\) test is the Sargan–Hansen over-identification test.</p>
+```
+
+## Side by side {#ch15-s7}
+
+```{=html}
+  <div class="tw"><table>
+    <tr><th>Issue</th><th>OLS</th><th>MLE</th><th>MM</th><th>GMM</th><th>IV/2SLS</th></tr>
+    <tr><td>Endogeneity</td><td>fails</td><td>fails</td><td>fails</td><td>OK (with instruments)</td><td>OK</td></tr>
+    <tr><td>Wrong distribution</td><td>OK</td><td>fails</td><td>OK</td><td>OK</td><td>OK</td></tr>
+    <tr><td>Heteroskedasticity</td><td>OK*</td><td>fails</td><td>OK*</td><td>OK</td><td>OK*</td></tr>
+    <tr><td>Serial correlation</td><td>OK*</td><td>fails</td><td>OK*</td><td>OK</td><td>OK*</td></tr>
+    <tr><td>Weak instruments</td><td>–</td><td>–</td><td>–</td><td>fails</td><td>fails</td></tr>
+    <tr><td>Finite-sample bias</td><td>none</td><td>yes, \(\to 0\)</td><td>yes, \(\to 0\)</td><td>yes, \(\to 0\)</td><td>yes, worse with weak IV</td></tr>
+    <tr><td>Computation</td><td>closed form</td><td>numerical</td><td>often closed form</td><td>two-step numerical</td><td>two OLS</td></tr>
+  </table></div>
+  <p>* consistent, inference needs robust standard errors (Chapters 12–13). Asymptotic variance when all are consistent: \(\operatorname{Var}(\hat\beta_{MLE})\) \({}\le \operatorname{Var}(\hat\beta^*_{GMM})\) \({}\le \operatorname{Var}(\hat\beta_{OLS})\) \({}\le \operatorname{Var}(\hat\beta_{IV})\).</p>
+  <div class="box key"><div class="lbl">A workflow</div>
+    <ol class="steps">
+      <li>Is a regressor endogenous (theory; Hausman test)? If yes, IV/2SLS or GMM.</li>
+      <li>If not, do you know the distribution? Binary outcome, counts, ARMA, GARCH: MLE. Unknown: OLS or GMM.</li>
+      <li>Heteroskedasticity or autocorrelation: robust standard errors, or GMM with a HAC weighting matrix.</li>
+      <li>Start with OLS, add complexity only when a diagnostic asks for it, and report what you tried.</li>
+    </ol>
+  </div>
+  <div class="box hw"><div class="lbl">Homework</div><p>Show that for the model \(y_i = \mu + u_i\) the OLS, ML (normal) and MM estimators of \(\mu\) coincide, and that the ML estimator of \(\sigma^2\) differs from the OLS one by the factor \((T-1)/T\). Then compute the Cramér–Rao bound for \(\mu\) and verify that \(\bar y\) attains it.</p></div>
+```
+
+## Quick quiz {#ch15-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="15"></div>
+```
+

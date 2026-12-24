@@ -1,0 +1,244 @@
+# Volatility clustering and the ARCH model {#ch21}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 21 · Lecture 11</div>
+  <p class="lede">Can you win a Nobel prize in economics? Look at a plot of daily returns, say what you see, and write it down as an equation. That is what Robert Engle did in 1982, and what you did in class in five minutes.</p>
+  <div class="box goals" id="ch21-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="21-0"><span>list the stylised facts of financial returns</span></label></li>
+      <li><label><input type="checkbox" data-can="21-1"><span>write the ARCH(1) model and derive its unconditional variance</span></label></li>
+      <li><label><input type="checkbox" data-can="21-2"><span>distinguish conditional from unconditional variance</span></label></li>
+      <li><label><input type="checkbox" data-can="21-3"><span>run the ARCH-LM test from the auxiliary regression</span></label></li>
+      <li><label><input type="checkbox" data-can="21-4"><span>name the limits of ARCH(q) that lead to GARCH</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch21-s1">What do you see?</a> → <a href="#ch21-s2">An excursion into non-linearity land</a> → <a href="#ch21-s3">Why model volatility?</a> → <a href="#ch21-s4">The ARCH model</a> → <a href="#ch21-s5">Testing for ARCH effects: the ARCH-LM test</a> → <a href="#ch21-s6">Problems with ARCH(q)</a> → <a href="#ch21-ex">Exercises</a> → <a href="#ch21-quiz">Quick quiz</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch21-gstat"></span></p>
+  </div>
+```
+
+## What do you see? {#ch21-s1}
+
+```{=html}
+  <figure>
+    <img src="images/fig-33.jpg" alt="Daily S&amp;P 500 returns in percent, 2006 to 2010. A calm period in 2006 and 2007 with returns mostly within plus or minus 2 percent, and a crisis period in autumn 2008 with returns of plus or minus 10 percent." style="width:100%;display:block;border:1px solid var(--rule);border-radius:4px" loading="lazy">
+    <figcaption>S&amp;P 500 daily returns, 2006–2010 (class figure). Big moves follow big moves; calm follows calm.</figcaption>
+  </figure>
+  <p>Two different worlds in one series: 2006–2007, low and stable volatility; September–December 2008, extreme and persistent volatility. The mean of the series is about the same in both. What changes is the <em>variance</em>, and it changes slowly: a turbulent day is followed by more turbulent days. This is <strong>volatility clustering</strong>.</p>
+
+  <div class="box ex"><div class="lbl">In class · put yourself in their shoes</div>
+    <p>It is 16 October 2008 and you are a risk manager. You must give a number for today's volatility. What information would you use?</p>
+    <ul>
+      <li>"Yesterday's return!" → recent shocks matter.</li>
+      <li>"Yesterday's volatility!" → volatility persists.</li>
+      <li>"Yesterday's big moves!" → clustering.</li>
+    </ul>
+    <p>Write it down: today's variance = constant + weight₁ × (yesterday's shock)² + weight₂ × (yesterday's variance).</p>
+    \[ \sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + \beta\,\sigma_{t-1}^2 \]
+    <p>You have just written <strong>GARCH(1,1)</strong>. Engle (1982) introduced the version with \(\beta = 0\) (ARCH); Bollerslev (1986) added the last term. The mathematics of the next three chapters formalises what you already understood.</p>
+  </div>
+
+  <div class="box def"><div class="lbl">The 2003 prize: one award, two ideas</div>
+    <p>The Sveriges Riksbank Prize in Economic Sciences in Memory of Alfred Nobel for 2003 honoured two colleagues from the University of California, San Diego "for methods of analyzing economic time series with…"</p>
+    <div class="tw"><table>
+      <tr><th></th><th>Robert F. Engle (b. 1942)</th><th>Clive W. J. Granger (1934–2009)</th></tr>
+      <tr><td>Citation</td><td>"…time-varying volatility (ARCH)"</td><td>"…common trends (cointegration)"</td></tr>
+      <tr><td>The problem</td><td>risk changes over time</td><td>nonstationary series</td></tr>
+      <tr><td>The answer</td><td>model the conditional variance</td><td>model the shared long-run trend</td></tr>
+      <tr><td>Key paper</td><td>Engle (1982), <em>Econometrica</em></td><td>Engle and Granger (1987), <em>Econometrica</em></td></tr>
+      <tr><td>In these notes</td><td>Chapters 21–23</td><td><a href="ch20.html#ch20">Chapter 20</a></td></tr>
+    </table></div>
+    <p>Same prize, two properties of real data: volatility that moves, and levels that wander. Both laureates started from something everyone could see in the data and asked how to model it properly. Fun fact: Engle's first application of ARCH was to UK inflation, not to stock returns. Their story is in <a href="history.html#history">Chapter 0</a>.</p>
+  </div>
+```
+
+## An excursion into non-linearity land {#ch21-s2}
+
+```{=html}
+  <p>The linear models of Parts I–V, \(y_t = \beta_1 + \beta_2 x_{2t} + \dots + \beta_k x_{kt} + u_t\) with \(u_t \sim N(0, \sigma^2)\), assume a <strong>constant</strong> variance. They cannot explain three features that almost every financial return series shares.</p>
+  <div class="box def"><div class="lbl">Stylised facts of financial returns</div>
+    <ul>
+      <li><strong>Leptokurtosis:</strong> fat tails and a high peak; extreme returns are far more frequent than under a normal distribution.</li>
+      <li><strong>Volatility clustering:</strong> large changes tend to be followed by large changes, of either sign.</li>
+      <li><strong>Leverage effect:</strong> a negative shock raises volatility more than a positive shock of the same size.</li>
+    </ul>
+    <p>And the fact that ties them together: returns \(r_t\) are approximately <em>uncorrelated</em>, but squared returns \(r_t^2\) are strongly and positively <em>autocorrelated</em>. The level of tomorrow's return cannot be predicted; its variance can.</p>
+  </div>
+
+  <h4>Fat tails: the Jarque–Bera test again</h4>
+  <p>From <a href="ch11.html#ch11">Chapter 11</a>: skewness \(b_1 = E[u^3]/(\sigma^2)^{3/2}\) is 0 and kurtosis \(b_2 = E[u^4]/(\sigma^2)^2\) is 3 for a normal distribution, and</p>
+  \[ JB = T\left[\frac{b_1^2}{6} + \frac{(b_2-3)^2}{24}\right] \sim \chi^2(2) \quad\text{under } H_0\text{: normality.} \]
+  <div class="box ex"><div class="lbl">Example · S&amp;P 500 daily returns (%), 2006–2010, \(T = 1259\)</div>
+<pre>
+import numpy as np, arch.data.sp500
+from scipy import stats
+p = arch.data.sp500.load()['Adj Close']                  # the data ship with the arch package
+r = (100*np.log(p).diff().dropna())['2006':'2010']       # log returns in percent
+stats.describe(r); stats.jarque_bera(r)
+
+Observations     1259
+Mean             0.0006          Std. Dev.       1.5735
+Maximum         10.957           Minimum        -9.470
+Skewness        -0.233           Kurtosis       11.567
+Jarque-Bera      3861.86         Probability     0.000
+</pre>
+    \[ JB = \frac{1259}{6}\left[(-0.233)^2 + \frac{(11.567-3)^2}{4}\right] = 209.8 \times 18.40 = 3862 \]
+    <p>against a 5% critical value of 5.99. <strong>Not normal</strong>, and the rejection comes almost entirely from the kurtosis: 11.6 instead of 3. The minimum, \(-9.47\%\) on 15 October 2008, is six standard deviations from the mean; under normality a day like that would never be observed. The same series is used in every example of Chapters 21–23, so you can reproduce each number.</p>
+  </div>
+  <p>What to do about non-normality: (1) use methods that do not assume it; (2) a dummy for a justified outlier, for example \(D_{87M10}\) for the October 1987 crash, which knocks out that observation (it needs a theoretical justification); (3) robust standard errors (quasi-maximum likelihood, Chapter 23); (4) a distribution with fatter tails, such as Student's \(t\) (Chapter 23). Often one or two extreme residuals cause the rejection: look at the outliers before changing the model. The other specification tests met before the mid-term, the Chow test for parameter stability and RESET for functional form (<a href="ch11.html#ch11">Chapter 11</a>, <a href="ch09.html#ch9">Chapter 9</a>), still apply to the mean equation.</p>
+
+  <h4>The evidence is in the squares</h4>
+  <div class="box ex"><div class="lbl">Example · correlogram of the S&amp;P 500 returns and of their squares</div>
+<pre>
+Returns r_t                               Squared residuals of r_t on a constant
+lag     AC      PAC     Q-Stat   Prob     lag     AC      PAC     Q-Stat   Prob
+ 1   -0.125   -0.125     19.66   0.000     1    0.188    0.189     44.83   0.000
+ 2   -0.099   -0.117     32.09   0.000     2    0.389    0.367    235.61   0.000
+ 3    0.087    0.061     41.74   0.000     3    0.163    0.058    269.38   0.000
+ 4   -0.030   -0.022     42.87   0.000     4    0.317    0.181    396.41   0.000
+ 5   -0.026   -0.018     43.73   0.000     5    0.347    0.277    549.28   0.000
+ 6    0.017    0.000     44.08   0.000     6    0.321    0.152    680.11   0.000
+10    0.040    0.050     47.80   0.000    10    0.277    0.091   1114.35   0.000
+</pre>
+    <p>Band: \(\pm 2/\sqrt{1259} = \pm 0.056\). The returns show some negative autocorrelation at the first two lags in this crisis sample (something for the mean equation to deal with: Chapter 23 adds an AR(1) term), and nothing after. The squares are another matter: autocorrelations between 0.16 and 0.39 at every lag, all positive, three to seven times the band, still 0.28 at lag 10; \(Q(10) = 1114\) against 48 for the returns. If we take the squares of the residuals, we get correlation. This is what a constant-variance model misses.</p>
+  </div>
+```
+
+## Why model volatility? {#ch21-s3}
+
+```{=html}
+  <ul>
+    <li>Volatility (standard deviation or variance) is the basic measure of total risk.</li>
+    <li>Value-at-Risk models and capital requirements need volatility forecasts.</li>
+    <li>Volatility enters the Black–Scholes option pricing formula directly.</li>
+    <li>Portfolio optimisation needs (time-varying) covariance matrices.</li>
+  </ul>
+  <div class="box key"><div class="lbl">From a constant to a time-varying variance</div>
+    <p>Until now: a mean equation, \(y_t = \beta_1 + \beta_2 x_t + \varepsilon_t\) (a regression or an ARIMA), and a "variance equation" that is one number, \(\varepsilon_t \overset{iid}{\sim} N(0, \sigma_\varepsilon^2)\).</p>
+    <p>From now on the mean equation stays and the constant variance is replaced by a model of the GARCH family: regression + GARCH, ARIMA + GARCH. The variance equation becomes dynamic.</p>
+  </div>
+```
+
+## The ARCH model {#ch21-s4}
+
+```{=html}
+  <div class="box def"><div class="lbl">ARCH(1) · AutoRegressive Conditional Heteroskedasticity (Engle, 1982)</div>
+    \[ y_t = \mu + \varepsilon_t, \qquad \varepsilon_t \mid I_{t-1} \sim N(0, \sigma_t^2), \qquad \sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 \]
+    <p>\(I_{t-1} = \{\varepsilon_{t-1}, \varepsilon_{t-2}, \dots\}\) is the information set. The mean equation can be anything, \(y_t = x_t'\theta + \varepsilon_t\), and often contains lags of \(y_t\) and dummies. <em>Autoregressive</em>: the variance depends on its own past (squared shocks). <em>Conditional</em>: \(\sigma_t^2 = \operatorname{Var}(\varepsilon_t \mid I_{t-1})\) is the variance given the past. <em>Heteroskedasticity</em>: it is not constant. If \(\varepsilon_{t-1}^2\) was large, the variance of the next shock is large: the source of volatility clustering. Non-negativity: \(\omega > 0\), \(\alpha \ge 0\). (In the slides \(\omega\) is also written \(\alpha_0\) and \(\alpha\) is \(\alpha_1\); Python prints <code>omega</code> and <code>alpha[1]</code>.)</p>
+  </div>
+  <p><strong>ARCH(q):</strong> \(\sigma_t^2 = \omega + \alpha_1\varepsilon_{t-1}^2 + \alpha_2\varepsilon_{t-2}^2 + \dots + \alpha_q\varepsilon_{t-q}^2\), with \(\omega > 0\), \(\alpha_i \ge 0\) (non-negativity) and \(\sum_{i=1}^q \alpha_i < 1\) (stationarity).</p>
+
+  <div class="box key"><div class="lbl">Conditional versus unconditional variance</div>
+    <p>The conditional variance \(\sigma_t^2\) moves every day. The <strong>unconditional</strong> variance \(\bar\sigma^2 = \operatorname{Var}(\varepsilon_t)\) is the long-run average, one number. Since \(E(\varepsilon_t) = 0\),</p>
+    \[ \bar\sigma^2 = E(\varepsilon_t^2) = E(\sigma_t^2) = E(\omega + \alpha\varepsilon_{t-1}^2) = \omega + \alpha E(\varepsilon_{t-1}^2), \]
+    <p>and under stationarity \(E(\varepsilon_t^2) = E(\varepsilon_{t-1}^2)\) \({}= \bar\sigma^2\), so</p>
+    \[ \bar\sigma^2 = \frac{\omega}{1-\alpha}, \qquad \text{which exists if } \alpha < 1. \]
+    <p>An ARCH process is therefore <em>unconditionally homoskedastic</em> and <em>conditionally heteroskedastic</em>, and \(\varepsilon_t\) is serially uncorrelated but not independent. In the presence of ARCH, OLS on the mean equation is still consistent (and BLUE among linear estimators) but inefficient: a non-linear estimator, maximum likelihood, does better.</p>
+  </div>
+
+  <div class="box def"><div class="lbl">Two useful representations</div>
+    <p><strong>For simulating:</strong> \(\varepsilon_t = v_t\,\sigma_t\), \(v_t \sim N(0,1)\), \(\sigma_t = \sqrt{\omega + \alpha\varepsilon_{t-1}^2}\). A standard normal draw, scaled by today's volatility.</p>
+    <p><strong>For identifying:</strong> define the surprise in the squared shock, \(\nu_t = \varepsilon_t^2 - E[\varepsilon_t^2 \mid I_{t-1}]\) \({}= \varepsilon_t^2 - \sigma_t^2\) (mean zero, serially uncorrelated). Substituting \(\sigma_t^2 = \varepsilon_t^2 - \nu_t\),</p>
+    \[ \varepsilon_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + \nu_t . \]
+    <p>The squared innovation of an ARCH(1) follows an <strong>AR(1)</strong>; of an ARCH(q), an AR(q). This is why the tools of <a href="ch18.html#ch18">Chapter 18</a> work on the squares: the correlogram of \(\hat\varepsilon_t^2\) is read exactly like the correlogram of a series, and \(\rho_k(\varepsilon^2) = \alpha^k\).</p>
+    <p><strong>Fat tails for free:</strong> even with normal \(v_t\), the unconditional distribution of an ARCH(1) has kurtosis \(3(1-\alpha^2)/(1-3\alpha^2) > 3\) (for \(3\alpha^2 < 1\)). A mixture of normals with different variances is leptokurtic.</p>
+  </div>
+```
+
+## Testing for ARCH effects: the ARCH-LM test {#ch21-s5}
+
+```{=html}
+  <div class="box key"><div class="lbl">Engle's LM test (same logic as Breusch–Pagan and White, <a href="ch12.html#ch12">Chapter 12</a>)</div>
+    <ol class="steps">
+      <li>Estimate the mean equation \(y_t = \gamma_1 + \gamma_2 x_{2t} + \dots + \gamma_k x_{kt} + u_t\) and save the residuals \(\hat u_t\).</li>
+      <li>Auxiliary regression of the squared residuals on \(q\) of their own lags; keep its \(R^2_{aux}\): \[ \hat u_t^2 = \phi_1 + \phi_2\hat u_{t-1}^2 + \phi_3\hat u_{t-2}^2 + \dots + \phi_{q+1}\hat u_{t-q}^2 + v_t \]</li>
+      <li>\(LM = T\cdot R^2_{aux} \sim \chi^2(q)\), with \(T\) the number of observations in the auxiliary regression.</li>
+    </ol>
+    <p>\(H_0\): \(\phi_2 = \dots = \phi_{q+1} = 0\), no ARCH effects. \(H_1\): at least one is not zero. Reject \(H_0\) if \(LM > \chi^2_{crit}(q)\).</p>
+    <p><strong>Important:</strong> the test also has power against residual autocorrelation and other misspecification of the mean. Get the mean equation right and test for autocorrelation first.</p>
+  </div>
+  <div class="box ex"><div class="lbl">Example · ARCH-LM on the S&amp;P 500 residuals</div>
+<pre>
+from statsmodels.stats.diagnostic import het_arch
+u = r - r.mean()
+het_arch(u, nlags=1)        # (LM, p-value, F, p-value)
+
+LM statistic (Obs*R-squared)     44.690      Prob. Chi-Square(1)     0.0000
+F-statistic                      46.262      Prob. F(1,1256)         0.0000
+
+Test equation: u^2 on a constant and u^2(-1), 1258 observations
+                 coef    std err        t     P>|t|
+const          2.0071     0.2333    8.605     0.000
+u^2(-1)        0.1885     0.0277    6.802     0.000
+R-squared      0.035525      Durbin-Watson   2.138
+
+het_arch(u, nlags=5):   LM = 321.07   Prob. Chi-Square(5) = 0.0000
+</pre>
+    <p>\(LM = T\cdot R^2 = 1258 \times 0.035525 = 44.69\), against \(\chi^2_{0.05}(1) = 3.84\): reject, ARCH effects are present. With one lag the \(F\)-statistic is the square of the \(t\) on the lag (\(6.80^2 = 46.26\)), and the slope 0.19 is the first autocorrelation of the squares in the correlogram above. With five lags the evidence is overwhelming: 321.1 against \(\chi^2_{0.05}(5) = 11.07\). One lag is clearly not the whole story.</p>
+  </div>
+
+  <div class="box def"><div class="lbl">Detecting ARCH: practical steps</div>
+    <ol>
+      <li><strong>Plot \(y_t\).</strong> Do you see volatility clustering?</li>
+      <li><strong>Test for a unit root</strong> and transform if needed (prices → returns), as in <a href="ch19.html#ch19">Chapter 19</a>.</li>
+      <li><strong>Correlogram of \(y_t\):</strong> serial correlation in the mean → choose the ARIMA terms.</li>
+      <li><strong>Correlogram of \(\hat u_t^2\):</strong> serial correlation in the squared residuals → GARCH terms are needed.</li>
+      <li><strong>ARCH-LM test:</strong> the formal test.</li>
+    </ol>
+  </div>
+```
+
+## Problems with ARCH(q) {#ch21-s6}
+
+```{=html}
+  <ul>
+    <li><strong>How to choose \(q\)?</strong> There is no clear guide, and the value needed to capture the long memory of the squares can be very large.</li>
+    <li><strong>Non-negativity:</strong> every \(\alpha_i\) must be non-negative; with many of them the constraint is easily violated in estimation.</li>
+    <li><strong>Many parameters:</strong> overfitting and imprecise estimates.</li>
+  </ul>
+  <p>The estimates of Chapter 23 show the first problem at work: an ARCH(1) on these returns gives \(\hat\alpha = 0.38\), so yesterday's shock matters and nothing else. Volatility has no memory beyond one day in the model, while the correlogram of the squares is still at 0.28 after ten lags, and the squared standardised residuals of the ARCH(1) remain strongly autocorrelated (\(Q(10) = 446\)). The natural extension that solves all three problems is GARCH, the model you wrote down at the start of this chapter (<a href="ch22.html#ch22">Chapter 22</a>).</p>
+
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>import numpy as np, statsmodels.api as sm
+from scipy import stats
+from statsmodels.stats.diagnostic import het_arch, acorr_ljungbox
+r = 100*np.log(p).diff().dropna()                  # returns in percent
+stats.skew(r), stats.kurtosis(r, fisher=False), stats.jarque_bera(r)
+u = r - r.mean()                                   # residuals of the mean equation (here: a constant)
+sm.graphics.tsa.plot_acf(u, lags=20); sm.graphics.tsa.plot_acf(u**2, lags=20)
+acorr_ljungbox(u**2, lags=[10])                    # Q-statistic on the squares
+het_arch(u, nlags=5)                               # (LM, p-value, F, p-value)</code></pre>
+  </div>
+```
+
+## Exercises {#ch21-ex}
+
+```{=html}
+  <div class="box hw"><div class="lbl">Exercises</div>
+    <ol>
+      <li>An ARCH(1) has \(\omega = 0.2\) and \(\alpha = 0.5\). Compute the unconditional variance, and the conditional variance for tomorrow if today's shock is (a) \(\varepsilon_T = 0\), (b) \(\varepsilon_T = -2\). Is the model stationary?</li>
+      <li>From \(\sigma_t^2 = \omega + \alpha\varepsilon_{t-1}^2\), show that \(\varepsilon_t^2\) follows an AR(1) and give its first three autocorrelations when \(\alpha = 0.5\).</li>
+      <li>A regression of \(\hat u_t^2\) on four of its own lags over 500 observations gives \(R^2 = 0.031\). Carry out the ARCH-LM test at 5% (\(\chi^2_{0.05}(4) = 9.49\)).</li>
+      <li>Daily returns have skewness \(-0.2\) and kurtosis 5.5 over \(T = 1000\) days. Compute \(JB\) and decide. Which of the two moments drives the result?</li>
+      <li>"Returns are uncorrelated, so they are independent and nothing about tomorrow can be predicted." True or false? Explain using the two correlograms above.</li>
+      <li>Why must autocorrelation in the mean be dealt with before running the ARCH-LM test?</li>
+    </ol>
+    <details><summary>Solutions</summary>
+      <p><strong>1.</strong> \(\bar\sigma^2 = 0.2/(1-0.5) = 0.4\). (a) \(\sigma^2_{T+1} = 0.2\), half the long-run level. (b) \(\sigma^2_{T+1} = 0.2 + 0.5\times4 = 2.2\), five and a half times the long-run level. Stationary: \(\alpha = 0.5 < 1\). (The fourth moment exists, since \(3\alpha^2 = 0.75 < 1\), but the tails are very fat: kurtosis \(3(1-0.25)/(1-0.75) = 9\).)</p>
+      <p><strong>2.</strong> With \(\nu_t = \varepsilon_t^2 - \sigma_t^2\): \(\varepsilon_t^2 = \sigma_t^2 + \nu_t\) \({}= \omega + \alpha\varepsilon_{t-1}^2 + \nu_t\), an AR(1) with coefficient \(\alpha\). Autocorrelations \(\alpha^k\): 0.5, 0.25, 0.125.</p>
+      <p><strong>3.</strong> \(LM = 500 \times 0.031 = 15.5 > 9.49\): reject \(H_0\) of no ARCH effects up to order 4.</p>
+      <p><strong>4.</strong> \(JB = \frac{1000}{6}\left[0.04 + \frac{2.5^2}{4}\right]\) \(= 166.7 \times 1.6025\) \(= 267.1 > 5.99\): reject normality. Kurtosis: \(1.5625\) of the \(1.6025\).</p>
+      <p><strong>5.</strong> False. Uncorrelated is not independent. The level of \(r_t\) is (almost) unpredictable from its past, but \(r_t^2\) is strongly autocorrelated, so the variance of tomorrow's return, and with it VaR, option prices and interval forecasts, is predictable.</p>
+      <p><strong>6.</strong> If the mean equation leaves autocorrelation in \(\hat u_t\), the squares \(\hat u_t^2\) are autocorrelated too and the LM test rejects even with a constant variance. The test would be detecting a misspecified mean, not ARCH.</p>
+    </details>
+  </div>
+```
+
+## Quick quiz {#ch21-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="21"></div>
+```
+

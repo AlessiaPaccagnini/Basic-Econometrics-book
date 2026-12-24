@@ -1,0 +1,225 @@
+# Out-of-sample design: rolling, recursive, pseudo and true {#ch26}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 26 · Forecasting</div>
+  <p class="lede">How do we know that a model forecasts well? Not from its in-sample fit. We simulate the forecaster's situation on historical data, and the way the simulation is designed decides how much the result can be trusted.</p>
+  <div class="box goals" id="ch26-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="26-0"><span>design a pseudo out-of-sample exercise with a rolling or a recursive window</span></label></li>
+      <li><label><input type="checkbox" data-can="26-1"><span>count the forecasts for given \(T\), \(R\) and \(h\)</span></label></li>
+      <li><label><input type="checkbox" data-can="26-2"><span>recognise look-ahead bias</span></label></li>
+      <li><label><input type="checkbox" data-can="26-3"><span>explain the difference between pseudo and true out-of-sample, and why data vintages matter</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch26-s1">Why forecast evaluation matters</a> → <a href="#ch26-s2">Pseudo out-of-sample forecasting</a> → <a href="#ch26-s3">Why "pseudo"? Look-ahead bias</a> → <a href="#ch26-ex">Exercises</a> → <a href="#ch26-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch26-s4">True out-of-sample forecasting</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch26-gstat"></span></p>
+  </div>
+```
+
+## Why forecast evaluation matters {#ch26-s1}
+
+```{=html}
+  <div class="box def"><div class="lbl">In-sample fit is not forecasting ability</div>
+    <ul>
+      <li>A high \(R^2\) does not guarantee good forecasts.</li>
+      <li>Overfitting: the model captures noise, not signal.</li>
+      <li>More parameters: better in-sample, worse out-of-sample.</li>
+    </ul>
+    <p>Three situations to keep apart: <strong>in-sample</strong> (fit and evaluate on the same data); <strong>pseudo out-of-sample</strong> (use historical data to simulate forecasting); <strong>true out-of-sample</strong> (forecast a future that is unknown). "All models are wrong, but some are useful" (George Box): the question is, useful for what?</p>
+  </div>
+```
+
+## Pseudo out-of-sample forecasting {#ch26-s2}
+
+```{=html}
+  <p>Definition: using historical data that we already have to simulate real-time forecasting. The full sample \(t = 1, \dots, T\) is split into an estimation window and an evaluation window; when estimating we pretend not to know the evaluation data. The researcher knows all the data, but acts as if they did not. How should the estimates be updated as "new" observations arrive?</p>
+  <figure>
+    <svg viewBox="0 0 560 190" role="img" aria-label="Two schemes over five iterations. Recursive: the estimation window always starts at the first observation and grows by one each time. Rolling: the estimation window has a fixed length and moves forward by one each time. In both, the forecast is the observation after the window.">
+      <text x="140" y="16" text-anchor="middle" class="svg-txt" font-weight="600">Recursive (expanding window)</text>
+      <text x="420" y="16" text-anchor="middle" class="svg-txt" font-weight="600">Rolling (fixed window)</text>
+      <g>
+        <rect x="30" y="30" width="120" height="14" class="svg-acc-f" opacity="0.55"/><rect x="150" y="30" width="20" height="14" class="svg-gold-f"/>
+        <rect x="30" y="54" width="140" height="14" class="svg-acc-f" opacity="0.55"/><rect x="170" y="54" width="20" height="14" class="svg-gold-f"/>
+        <rect x="30" y="78" width="160" height="14" class="svg-acc-f" opacity="0.55"/><rect x="190" y="78" width="20" height="14" class="svg-gold-f"/>
+        <rect x="30" y="102" width="180" height="14" class="svg-acc-f" opacity="0.55"/><rect x="210" y="102" width="20" height="14" class="svg-gold-f"/>
+        <rect x="30" y="126" width="200" height="14" class="svg-acc-f" opacity="0.55"/><rect x="230" y="126" width="20" height="14" class="svg-gold-f"/>
+        <line x1="30" y1="152" x2="250" y2="152" class="svg-stroke" stroke-width="1"/>
+        <text x="30" y="168" class="svg-txtm">1</text><text x="150" y="168" text-anchor="middle" class="svg-txtm">R</text><text x="250" y="168" text-anchor="end" class="svg-txtm">T</text>
+      </g>
+      <g>
+        <rect x="310" y="30" width="120" height="14" class="svg-acc-f" opacity="0.55"/><rect x="430" y="30" width="20" height="14" class="svg-gold-f"/>
+        <rect x="330" y="54" width="120" height="14" class="svg-acc-f" opacity="0.55"/><rect x="450" y="54" width="20" height="14" class="svg-gold-f"/>
+        <rect x="350" y="78" width="120" height="14" class="svg-acc-f" opacity="0.55"/><rect x="470" y="78" width="20" height="14" class="svg-gold-f"/>
+        <rect x="370" y="102" width="120" height="14" class="svg-acc-f" opacity="0.55"/><rect x="490" y="102" width="20" height="14" class="svg-gold-f"/>
+        <rect x="390" y="126" width="120" height="14" class="svg-acc-f" opacity="0.55"/><rect x="510" y="126" width="20" height="14" class="svg-gold-f"/>
+        <line x1="310" y1="152" x2="530" y2="152" class="svg-stroke" stroke-width="1"/>
+        <text x="310" y="168" class="svg-txtm">1</text><text x="430" y="168" text-anchor="middle" class="svg-txtm">R</text><text x="530" y="168" text-anchor="end" class="svg-txtm">T</text>
+      </g>
+      <rect x="196" y="176" width="14" height="10" class="svg-acc-f" opacity="0.55"/><text x="214" y="185" class="svg-txtm">estimation</text>
+      <rect x="290" y="176" width="14" height="10" class="svg-gold-f"/><text x="308" y="185" class="svg-txtm">forecast</text>
+    </svg>
+    <figcaption>Five iterations of each scheme, one-step forecasts. Recursive: always from \(t = 1\), the sample grows \(R, R+1, R+2, \dots\). Rolling: the oldest observation is dropped as a new one is added, the sample size stays at \(R\).</figcaption>
+  </figure>
+  <div class="box def"><div class="lbl">The two schemes</div>
+    <p>Total sample \(t = 1, \dots, T\); initial (or fixed) window \(R\); horizon \(h\).</p>
+    <p><strong>Recursive (expanding):</strong> estimate on \(1, \dots, R\) → forecast \(\hat y_{R+h\mid R}\); estimate on \(1, \dots, R+1\) → \(\hat y_{R+1+h\mid R+1}\); continue until \(1, \dots, T-h\) → \(\hat y_{T\mid T-h}\).</p>
+    <p><strong>Rolling (fixed):</strong> estimate on \(1, \dots, R\); then on \(2, \dots, R+1\); continue until \(T-R-h+1, \dots, T-h\).</p>
+    <p>Number of forecasts in both: \(P = T - R - h + 1\).</p>
+  </div>
+  <div class="tw"><table>
+    <tr><th></th><th>Recursive</th><th>Rolling</th></tr>
+    <tr><td>Sample size</td><td>grows over time</td><td>fixed at \(R\)</td></tr>
+    <tr><td>Efficiency</td><td>higher (more data)</td><td>lower (fixed data)</td></tr>
+    <tr><td>Structural breaks</td><td>sensitive</td><td>robust</td></tr>
+    <tr><td>Parameter drift</td><td>slow to adapt</td><td>quick to adapt</td></tr>
+    <tr><td>Early observations</td><td>always included</td><td>eventually dropped</td></tr>
+    <tr><td>Variance of \(\hat\theta\)</td><td>decreasing</td><td>constant</td></tr>
+    <tr><td>Asymptotic theory</td><td>West (1996)</td><td>Giacomini–White (2006)</td></tr>
+  </table></div>
+  <p><strong>The trade-off:</strong> recursive is more efficient (larger sample) but sensitive to breaks; rolling is less efficient but robust to structural change. <strong>Window size:</strong> too small an \(R\) gives high variance and imprecise estimates; too large an \(R\) may include outdated data; rule of thumb \(R \approx 0.5T\) to \(0.75T\).</p>
+  <div class="tw"><table>
+    <tr><th>Use recursive when</th><th>Use rolling when</th></tr>
+    <tr><td>parameters are stable, no structural breaks</td><td>parameters may change, breaks are possible</td></tr>
+    <tr><td>you want maximum efficiency; the initial sample is small</td><td>recent data are more relevant</td></tr>
+    <tr><td>long historical relationships, well-established markets</td><td>testing for instability; regime changes suspected</td></tr>
+    <tr><td>e.g. long-run economic relationships</td><td>e.g. exchange rates, volatility during crises, policy regime changes</td></tr>
+  </table></div>
+  <div class="box def"><div class="lbl">In between: weighted estimation</div>
+    <p>Use all the data but weight recent observations more:</p>
+    \[ \hat\theta_t = \arg\min_\theta\sum_{s=1}^{t}\lambda^{t-s}L(y_s, \theta), \qquad \lambda \in (0,1) . \]
+    <p>\(\lambda\) close to 1: like recursive (slow decay). \(\lambda\) close to 0: like a short rolling window (fast decay). Common choices \(\lambda = 0.94\) (RiskMetrics) or 0.97. Applied to volatility this is the EWMA, \(\sigma_t^2 = \lambda\sigma_{t-1}^2 + (1-\lambda)r_{t-1}^2\), the IGARCH(1,1) with \(\omega = 0\) of <a href="ch22.html#ch22">Chapter 22</a>.</p>
+  </div>
+  <div class="box key"><div class="lbl">Two design questions for multi-step forecasting</div>
+    <p><strong>Is the model correctly specified?</strong> Yes → indirect (iterated) forecasts. No, or not sure → direct forecasts (<a href="ch24.html#ch24">Chapter 24</a>).</p>
+    <p><strong>Are the parameters stable?</strong> Yes → recursive window. No → rolling window.</p>
+  </div>
+```
+
+## Why "pseudo"? Look-ahead bias {#ch26-s3}
+
+```{=html}
+  <p>What makes the exercise pseudo: the researcher has already seen all the data; the specification choices may be influenced by the full sample; data revisions are not accounted for; and there is publication bias (only "successful" results are reported).</p>
+  <div class="box warn"><div class="lbl">Look-ahead bias</div>
+    <p>Even if we "pretend" not to know the future data, our modelling choices may already incorporate that knowledge: variables selected on the full sample; lag length chosen using all the data; transformation decisions (logs, differences); break dates identified ex post. The solution: be explicit about what was known at each forecast origin, and make every choice with the data available at that origin.</p>
+  </div>
+  <p><strong>Purpose:</strong> the primary use of pseudo out-of-sample forecasts is to compare competing models: models A, B and C produce \(\hat y_{t+h\mid t}\) over the same evaluation window, and are compared with RMSE and MAE, the Diebold–Mariano test (pairwise), the Model Confidence Set of Hansen, Lunde and Nason (2011) (the set of "best" models) and the Giacomini–White (2006) test of conditional predictive ability.</p>
+```
+
+## True out-of-sample forecasting {#ch26-s4}
+
+```{=html}
+  <p>Definition: forecasting unknown future values in real time. The data do not exist yet when the forecast is made; there is no possibility of look-ahead bias; it is the real test of a forecasting model, and the one behind policy decisions, trading and risk management.</p>
+  <div class="box def"><div class="lbl">Real-time data: vintages</div>
+    <p>Economic data are revised after the first release. Vintages of GDP growth, for example:</p>
+    <div class="tw"><table>
+      <tr><th></th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>
+      <tr><td>First release</td><td class="num">2.1%</td><td class="num">1.8%</td><td class="num">2.3%</td><td class="num">?</td></tr>
+      <tr><td>First revision</td><td class="num">2.3%</td><td class="num">1.6%</td><td class="num">2.5%</td><td class="num">?</td></tr>
+      <tr><td>Final</td><td class="num">2.4%</td><td class="num">1.5%</td><td class="num">2.6%</td><td class="num">?</td></tr>
+    </table></div>
+    <p>A pseudo out-of-sample exercise with final data may overstate forecast accuracy: the forecaster at the time had the first release. Use real-time data, the data as available at each forecast origin. Sources: ALFRED (Federal Reserve Bank of St. Louis), the OECD Real-Time Database. Financial prices are not revised, which is one reason forecasting exercises in finance are cleaner than in macroeconomics.</p>
+  </div>
+  <div class="box def"><div class="lbl">Challenges of true out-of-sample</div>
+    <ul>
+      <li>The evaluation sample is limited: you must wait for the data.</li>
+      <li>Many models cannot be compared without data snooping.</li>
+      <li>You must commit to a model before seeing the outcomes.</li>
+      <li>The result depends on the specific forecast period, and errors are costly.</li>
+    </ul>
+    <p>"Everyone has a plan until they get punched in the mouth" (Mike Tyson). Models that look great in pseudo out-of-sample may fail in real time: many models failed to predict the 2008 financial crisis despite good pseudo out-of-sample performance. The stakes are highest for central-bank inflation forecasts, trading strategies, risk management (VaR) and policy decisions.</p>
+  </div>
+  <div class="tw"><table>
+    <tr><th>Aspect</th><th>Pseudo out-of-sample</th><th>True out-of-sample</th></tr>
+    <tr><td>Data availability</td><td>all data known to the researcher</td><td>future data unknown</td></tr>
+    <tr><td>Primary purpose</td><td>model comparison and selection</td><td>real-time prediction</td></tr>
+    <tr><td>Look-ahead bias</td><td>possible (specification choices)</td><td>not possible</td></tr>
+    <tr><td>Data vintage</td><td>usually final, revised data</td><td>real-time (first release)</td></tr>
+    <tr><td>Sample size</td><td>can be large (historical)</td><td>limited (must wait)</td></tr>
+    <tr><td>Replicability</td><td>fully replicable</td><td>depends on timing</td></tr>
+    <tr><td>Cost of errors</td><td>an academic exercise</td><td>real consequences</td></tr>
+  </table></div>
+  <p>The two are complementary. <strong>Pseudo:</strong> comparing several models, developing a forecasting method, academic research, historical evaluation, understanding the properties of a model, limited real-time opportunity. <strong>True:</strong> making actual predictions, trading strategies, policy decisions, risk management, the final validation of a model, real stakes. Key insight: pseudo out-of-sample <em>simulates</em> forecasting; true out-of-sample <em>is</em> forecasting.</p>
+
+  <div class="box key"><div class="lbl">Best practices for a pseudo out-of-sample exercise</div>
+    <ol>
+      <li><strong>Pre-specify everything:</strong> model specification, lag lengths, transformations. Write the rules down before looking at the evaluation period.</li>
+      <li><strong>Use real-time data when possible</strong> (ALFRED, OECD), to account for revisions.</li>
+      <li><strong>Report robustness:</strong> different window sizes, different evaluation periods, rolling and recursive.</li>
+      <li><strong>Avoid data snooping:</strong> limit the number of models compared, use the Model Confidence Set for multiple comparisons, report all results, not only the significant ones.</li>
+    </ol>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · forecasting inflation: AR(1) or AR(4)?</div>
+    <p>Design: quarterly inflation, sample 1960Q1–2020Q4; initial estimation 1960Q1–1989Q4, evaluation 1990Q1–2020Q4; recursive window; one-quarter-ahead forecasts. So \(T = 244\), \(R = 120\), \(h = 1\) and \(P = 244 - 120 - 1 + 1 = 124\) forecasts.</p>
+    <div class="tw"><table>
+      <tr><th>(hypothetical results)</th><th>RMSE</th><th>Theil's \(U\)</th></tr>
+      <tr><td>AR(1)</td><td class="num">0.82</td><td class="num">1.00</td></tr>
+      <tr><td>AR(4)</td><td class="num">0.79</td><td class="num">0.96</td></tr>
+    </table></div>
+    <p>Diebold–Mariano test: \(p = 0.08\). The AR(4) is slightly better (\(U = 0.79/0.82 = 0.96\)), but the difference is not statistically significant at 5%. The models perform similarly; parsimony favours the AR(1); a true out-of-sample test would be needed to confirm. Note that the AR(1) is nested in the AR(4): Clark–West is the test designed for this comparison.</p>
+  </div>
+
+  <div class="box key"><div class="lbl">Key takeaways</div>
+    <ol>
+      <li><strong>Pseudo out-of-sample</strong> uses historical data to simulate forecasting: best for model comparison and development; beware of look-ahead bias.</li>
+      <li><strong>True out-of-sample</strong> forecasts an unknown future: the real test; limited sample, high stakes.</li>
+      <li><strong>Rolling versus recursive:</strong> a trade-off between adaptation and efficiency.</li>
+      <li><strong>Evaluation tools:</strong> RMSE, MAE, Diebold–Mariano, Mincer–Zarnowitz.</li>
+      <li><strong>Best practice:</strong> pre-specify, use real-time data, report robustness.</li>
+    </ol>
+    <p>Good pseudo out-of-sample performance is necessary but not sufficient for good true out-of-sample performance.</p>
+  </div>
+
+  <div class="box def"><div class="lbl">Python · a pseudo out-of-sample loop</div>
+<pre><code>R, h = 200, 1
+f_ar, f_rw, actual = [], [], []
+for t in range(R, len(y) - h + 1):
+    s = 0                      # recursive: always start at 0.   Rolling: s = t - R
+    ys = y[s:t]                # only data available at the forecast origin
+    b = sm.OLS(ys[1:], sm.add_constant(ys[:-1])).fit().params      # re-estimate the AR(1)
+    f_ar.append(b[0] + b[1]*ys[-1]); f_rw.append(ys[-1]); actual.append(y[t + h - 1])
+f_ar, f_rw, actual = map(np.array, (f_ar, f_rw, actual))           # P = T - R - h + 1 forecasts
+# then: RMSE, Theil's U, Mincer-Zarnowitz, Diebold-Mariano as in Chapter 25
+
+# volatility: re-estimate the GARCH at each origin and keep the one-step variance forecast
+# s2 = arch_model(r[s:t], vol='GARCH', p=1, q=1).fit(disp='off').forecast(horizon=1).variance.iloc[-1, 0]</code></pre>
+  </div>
+
+  <div class="box def"><div class="lbl">References for Part VII</div>
+    <p>Mincer and Zarnowitz (1969), "The evaluation of economic forecasts", NBER. Meese and Rogoff (1983), <em>Journal of International Economics</em>. Diebold and Mariano (1995), "Comparing predictive accuracy", <em>JBES</em> 13. West (1996), <em>Econometrica</em>; West (2006), "Forecast evaluation", <em>Handbook of Economic Forecasting</em> 1. Jordà (2005), <em>American Economic Review</em>. Elliott, Komunjer and Timmermann (2005), <em>Review of Economic Studies</em> 72. Giacomini and White (2006), <em>Econometrica</em> 74. Clark and West (2007), <em>Journal of Econometrics</em> 138. Amisano and Giacomini (2007), <em>JBES</em> 25. Giacomini and Rossi (2010), <em>Journal of Applied Econometrics</em> 25. Hansen, Lunde and Nason (2011), "The model confidence set", <em>Econometrica</em> 79. Patton (2011), <em>Journal of Econometrics</em> 160. Clark and McCracken (2013), <em>Handbook of Economic Forecasting</em> 2.</p>
+    <p>For Part VI: Engle (1982), <em>Econometrica</em> 50; Bollerslev (1986), <em>Journal of Econometrics</em> 31; Engle and Bollerslev (1986); Engle, Lilien and Robins (1987), <em>Econometrica</em> 55; Nelson (1990, 1991), <em>Econometrica</em> 59; Glosten, Jagannathan and Runkle (1993), <em>Journal of Finance</em> 48.</p>
+  </div>
+```
+
+## Exercises {#ch26-ex}
+
+```{=html}
+  <div class="box hw"><div class="lbl">Exercises</div>
+    <ol>
+      <li>\(T = 240\) monthly observations and \(R = 120\). How many forecasts does a pseudo out-of-sample exercise produce for \(h = 1\) and for \(h = 12\)? In the rolling scheme, which observations are used for the last estimation when \(h = 1\)?</li>
+      <li>You forecast the volatility of a stock index over 2005–2012. Rolling or recursive? And for the long-run relation between consumption and income?</li>
+      <li>A student chooses the lag length of an AR model by minimising BIC on the full sample 1990–2024, then runs a pseudo out-of-sample exercise over 2010–2024 and reports that the model beats the random walk. What is the problem, and how should it be fixed?</li>
+      <li>Why can a pseudo out-of-sample evaluation of GDP forecasts made with today's data overstate real-time accuracy? Why is the problem smaller for stock returns?</li>
+      <li>A model's RMSE over 2000–2019 is 15% below the random walk's with a rolling window of 60 months, 2% below with 120 months, and 4% above with a recursive window. What do you conclude, and what would you report?</li>
+      <li>Python: simulate an AR(1) with \(\phi = 0.7\) for the first 150 observations and \(\phi = 0.2\) for the next 150. Run the loop above with \(R = 100\), recursive and rolling, and compare the RMSE of the AR(1) forecasts over the last 100 observations.</li>
+    </ol>
+    <details><summary>Solutions</summary>
+      <p><strong>1.</strong> \(P = T - R - h + 1\): \(240 - 120 - 1 + 1 = 120\) for \(h = 1\); \(240 - 120 - 12 + 1 = 109\) for \(h = 12\). Last rolling estimation for \(h = 1\): \(t = T-R-h+1, \dots, T-h\) \({}= 120, \dots, 239\), forecasting observation 240.</p>
+      <p><strong>2.</strong> Volatility across a crisis: rolling (or a weighted scheme such as EWMA), because the parameters, or at least the level of volatility, change. A long-run relationship with stable parameters: recursive, to use all the information.</p>
+      <p><strong>3.</strong> Look-ahead bias: the lag length used data from 2010–2024, which a forecaster in 2010 did not have. Fix: select the lag length at each forecast origin using only the data up to that origin (or fix it in advance by a rule), and report the result of that procedure.</p>
+      <p><strong>4.</strong> Today's GDP series is the final, revised one; the forecaster at the time had only first releases, which are noisier, both as inputs and as the target. Stock prices are not revised: the data available at the time are the data available now.</p>
+      <p><strong>5.</strong> The result depends on the design: the advantage appears only with a short window, which suggests parameter instability (the short window adapts) but also a risk of having searched for the favourable setting. Report all three, test the difference (DM or Giacomini–White for the rolling scheme), and look at how the relative performance evolves over time (Giacomini–Rossi).</p>
+      <p><strong>6.</strong> The rolling window has the lower RMSE: after the break at 150 its estimate of \(\phi\) moves to 0.2 as soon as the window is filled with post-break data (by observation 250), while the recursive estimate remains an average of the two regimes, around 0.4–0.5.</p>
+    </details>
+  </div>
+```
+
+## Quick quiz {#ch26-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="26"></div>
+```
+

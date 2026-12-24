@@ -1,0 +1,272 @@
+# Nonstationarity: trends, unit roots and ARIMA {#ch19}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 19 · Week 9</div>
+  <p class="lede">Most macroeconomic and financial levels trend. Two very different mechanisms produce a trend, they call for opposite remedies, and the correlogram cannot tell them apart: that is why the Dickey–Fuller test exists.</p>
+  <div class="box goals" id="ch19-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="19-0"><span>distinguish a deterministic from a stochastic trend and choose the right remedy</span></label></li>
+      <li><label><input type="checkbox" data-can="19-1"><span>run and read Dickey–Fuller, ADF and KPSS tests with the right critical values</span></label></li>
+      <li><label><input type="checkbox" data-can="19-2"><span>apply the Box–Jenkins steps to choose an ARIMA(p,d,q)</span></label></li>
+      <li><label><input type="checkbox" data-can="19-3"><span>explain why \(R^2\) is the wrong yardstick for time-series models</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch19-s1">Two kinds of trend</a> → <a href="#ch19-s2">The Dickey–Fuller test</a> → <a href="#ch19-s3">ARIMA and the Box–Jenkins method</a> → <a href="#ch19-r2">Why \(R^2\) is the wrong yardstick for ARMA and ARIMA models</a> → <a href="#ch19-ex">Exercises</a> → <a href="#ch19-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch19-s4">Detrending without a model: the HP filter and its rivals</a> → <a href="#ch19-derive">The correlogram of a trending series, derived</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch19-gstat"></span></p>
+  </div>
+```
+
+## Two kinds of trend {#ch19-s1}
+
+```{=html}
+  <div class="box def"><div class="lbl">Trend-stationary vs difference-stationary</div>
+    <div class="tw"><table>
+      <tr><th></th><th>Deterministic trend \(Y_t = \alpha + \beta t + u_t\)</th><th>Random walk with drift \(Y_t = \delta + Y_{t-1} + \varepsilon_t\)</th></tr>
+      <tr><td>Solution</td><td>stationary \(u_t\) around a line</td><td>\(Y_t = Y_0 + \delta t + \sum_{i=1}^{t}\varepsilon_i\)</td></tr>
+      <tr><td>Mean</td><td>\(\alpha + \beta t\)</td><td>\(Y_0 + \delta t\)</td></tr>
+      <tr><td>Variance</td><td>constant, \(\operatorname{Var}(u_t)\)</td><td>\(t\sigma^2\), grows without bound</td></tr>
+      <tr><td>Autocorrelation</td><td>that of \(u_t\)</td><td>\(\rho_k(t) = \sqrt{1 - k/t} \to 1\)</td></tr>
+      <tr><td>Shocks</td><td>transitory</td><td>permanent</td></tr>
+      <tr><td>Long-run forecast</td><td>returns to the trend line</td><td>wanders; last value plus drift</td></tr>
+      <tr><td>To make it stationary</td><td><strong>detrend</strong>: regress on \(t\)</td><td><strong>difference</strong>: \(\Delta Y_t = \delta + \varepsilon_t\)</td></tr>
+    </table></div>
+    <p>A series that needs \(d\) differences to become stationary is <strong>integrated of order d</strong>, \(I(d)\); a random walk is \(I(1)\), its first difference \(I(0)\). GDP, prices and exchange rates are typically \(I(1)\) (Nelson and Plosser, 1982, the "unit-root revolution": a recession may permanently lower the level of GDP).</p>
+    <p><strong>Wrong treatment hurts both ways.</strong> Differencing a trend-stationary series introduces a unit root in the MA part (over-differencing: \(\hat\rho_1\) of the differenced series strongly negative); detrending a random walk leaves a nonstationary residual and spurious cycles.</p>
+  </div>
+  <div class="box ex"><div class="lbl">The correlogram cannot tell them apart (simulation, \(T = 400\))</div>
+<pre>
+                       ACF lag 1   lag 5   lag 10      first difference: ACF lag 1  lag 2
+Random walk               0.996    0.978   0.952                          -0.018   0.012
+Trend-stationary          0.976    0.945   0.910                          -0.469  -0.052
+</pre>
+    <p>In levels both correlograms start near one and die slowly; the usual bands are invalid for the random walk because its sample ACF converges to one at every lag. In differences they separate: the random walk becomes white noise, the detrended-by-differencing series shows the \(-0.47\) spike of over-differencing. Pictures are not enough; we need a test.</p>
+  </div>
+```
+
+## The Dickey–Fuller test {#ch19-s2}
+
+```{=html}
+  <div class="box def"><div class="lbl">Three regressions, one null</div>
+    <p>Start from \(Y_t = \rho Y_{t-1} + \varepsilon_t\) and subtract \(Y_{t-1}\): \(\Delta Y_t = \delta Y_{t-1} + \varepsilon_t\) with \(\delta = \rho - 1\). The unit root \(\rho = 1\) is \(H_0: \delta = 0\), against \(H_1: \delta < 0\) (one-sided). Three deterministic specifications:</p>
+    \[ \text{(C) } \Delta Y_t = \delta Y_{t-1} + \varepsilon_t \qquad \text{(B) } \Delta Y_t = a_0 + \delta Y_{t-1} + \varepsilon_t \qquad \text{(A) } \Delta Y_t = a_0 + a_2 t + \delta Y_{t-1} + \varepsilon_t \]
+    <p>Statistic \(\tau = \hat\delta/se(\hat\delta)\), the usual \(t\)-ratio, but <strong>not with the \(t\) distribution</strong>: under a unit root \(\hat\rho\) converges at rate \(T\) to a functional of Brownian motion, the distribution of \(\tau\) is skewed left, and the critical values are far more negative than \(-1.65\).</p>
+    <div class="tw"><table>
+      <tr><th>5% critical value (T = 100)</th><th>(C) none</th><th>(B) constant</th><th>(A) constant and trend</th></tr>
+      <tr><td>\(\tau\)</td><td class="num">−1.95</td><td class="num">−2.89</td><td class="num">−3.45</td></tr>
+      <tr><td>1%</td><td class="num">−2.60</td><td class="num">−3.51</td><td class="num">−4.04</td></tr>
+    </table></div>
+    <p>Reject the unit root if \(\tau\) is <em>more negative</em> than the critical value. Use (B) for a series without a visible trend (interest rates, unemployment), (A) for a trending series (log GDP): under \(H_1\) the alternative is then trend-stationarity. Unnecessary deterministic terms cost power; the joint \(F\)-tests of Dickey and Fuller (1981) help decide which terms belong.</p>
+  </div>
+  <div class="box def"><div class="lbl">ADF, PP, KPSS</div>
+    <ul>
+      <li><strong>Augmented DF:</strong> add lagged differences to absorb serial correlation, \(\Delta Y_t = a_0\) \({}+ a_2 t + \delta Y_{t-1}\) \({}+ \sum_{j=1}^{p}\gamma_j\Delta Y_{t-j}\) \({}+ \varepsilon_t\); same critical values; choose \(p\) by AIC/BIC or from \(p_{max} = \lfloor 12(T/100)^{1/4}\rfloor\) downward until the last lag is significant.</li>
+      <li><strong>Phillips–Perron:</strong> same regression without lags, nonparametric (Newey–West) correction of \(\tau\); robust to heteroskedasticity, same critical values, size problems with negative MA errors.</li>
+      <li><strong>KPSS</strong> reverses the null: \(H_0\) stationarity. \(Y_t = \xi t + r_t + \varepsilon_t\) with \(r_t = r_{t-1} + u_t\); \(H_0: \sigma_u^2 = 0\); statistic \(T^{-2}\sum_t S_t^2/\hat\lambda^2\) with \(S_t\) the partial sums of the residuals; reject for <em>large</em> values, 5% critical values 0.463 (level) and 0.146 (trend).</li>
+    </ul>
+    <p>Failing to reject with ADF is weak evidence (low power near \(\rho = 1\)). Read ADF and KPSS together: ADF rejects, KPSS does not → stationary; ADF does not, KPSS rejects → unit root; both reject or neither → inconclusive, longer sample or more powerful tests (DF-GLS, Ng–Perron, Zivot–Andrews with a break).</p>
+  </div>
+  <div class="box ex"><div class="lbl">Three simulated series, Python (<code>adfuller</code>, <code>kpss</code>)</div>
+<pre>
+Series                 ADF spec.   tau     p-value  5% crit.   KPSS    ADF on first difference
+Random walk               (B)    -0.98     0.761    -2.87      2.124   -20.4   (reject: I(1))
+Random walk with drift    (A)    -2.15     0.517    -3.42      0.480   -20.0   (reject: I(1))
+Trend-stationary          (A)   -19.90     0.000    -3.42      0.076           stationary around trend
+</pre>
+    <p>Both random walks: ADF cannot reject, KPSS rejects (0.463/0.146 thresholds), the first difference is stationary: \(I(1)\), difference them. The trend-stationary series: ADF rejects decisively, KPSS does not: detrend it, do not difference it.</p>
+  </div>
+```
+
+## ARIMA and the Box–Jenkins method {#ch19-s3}
+
+```{=html}
+  <div class="box def"><div class="lbl">ARIMA(p,d,q)</div>
+    \[ \Phi(L)(1-L)^d Y_t = c + \Theta(L)\varepsilon_t : \quad \text{an ARMA}(p,q)\text{ on the } d\text{-th difference}. \]
+    <p>ARIMA(0,1,0) is the random walk, ARIMA(0,1,1) the exponential smoothing model, ARIMA(1,1,0) a random walk with autocorrelated increments. Rarely is \(d > 2\).</p>
+  </div>
+  <ol class="steps">
+    <li><strong>Identification.</strong> Plot; unit-root tests to fix \(d\); ACF/PACF of the (differenced) series to propose \(p, q\); keep two or three candidates.</li>
+    <li><strong>Estimation.</strong> Maximum likelihood (Chapter 14): conditional on the first observations the Gaussian log-likelihood is \(-\frac{T}{2}\ln 2\pi - \frac{T}{2}\ln\sigma^2 - \frac{1}{2\sigma^2}\sum\varepsilon_t^2\), with the \(\varepsilon_t\) computed recursively from the data and the parameters; exact ML uses the Kalman filter. Estimates are consistent, asymptotically normal and efficient; standard errors from the inverse Hessian.</li>
+    <li><strong>Diagnostic checking.</strong> Residuals must be white noise: correlogram, Ljung–Box with \(m - p - q\) degrees of freedom, Jarque–Bera, ARCH-LM (squared residuals on their lags; the gateway to Part VI). Compare adequate models with AIC \(= -2\ell + 2k\) and BIC \(= -2\ell + k\ln T\) (BIC penalises more, picks smaller models).</li>
+    <li><strong>Forecasting.</strong> Iterate the equation forward with future shocks set to zero; forecast variance grows with the horizon and, for \(d \ge 1\), without bound.</li>
+  </ol>
+  <div class="box ex"><div class="lbl">Worked example · Box–Jenkins on a simulated "GDP growth" series, \(T = 400\)</div>
+    <p>True DGP (as in the Chapter 1 example of <em>Macroeconometrics</em>): \(y_t = 0.5 + 0.4 y_{t-1} - 0.2 y_{t-2} + \varepsilon_t + 0.3\varepsilon_{t-1}\). Pretend we do not know it.</p>
+<pre>
+Stage 1  ADF tau = -10.74 (p = 0.000)   KPSS = 0.099 (p > 0.10)   -> stationary, d = 0
+         ACF  lags 1..6:  0.447 -0.097 -0.146 -0.036  0.026  0.045
+         PACF lags 1..6:  0.448 -0.373  0.116 -0.051  0.029  0.022   -> PACF cuts after 2: AR(2)? try also ARMA
+
+Stage 2  Model          AIC       BIC
+         ARIMA(1,0,0)  1220.25   1232.23
+         ARIMA(2,0,0)  1163.14   1179.11   <- BIC minimum
+         ARIMA(1,0,1)  1165.20   1181.16
+         ARIMA(2,0,1)  1158.60   1178.56   <- AIC minimum
+         ARIMA(2,0,2)  1160.55   1184.50
+
+         ARIMA(2,0,1):    coef    std err        z    P>|z|
+         const          0.6113      0.076    8.043    0.000
+         ar.L1          0.3247      0.106    3.056    0.002
+         ar.L2         -0.2413      0.071   -3.390    0.001
+         ma.L1          0.3391      0.107    3.181    0.001
+         sigma2         1.0327      0.075   13.797    0.000
+
+Stage 3  Ljung-Box on residuals: Q(5) = 0.02 (p = 1.00)  Q(10) = 3.91 (p = 0.95)  Q(20) = 14.9 (p = 0.78)
+         Jarque-Bera = 1.99 (p = 0.37)
+</pre>
+    <p>AIC prefers the true ARMA(2,1), BIC the more parsimonious AR(2); both are adequate (white-noise residuals, normal). The constant 0.61 is \(c\), so the mean is \(c/(1-\phi_1-\phi_2) = 0.61/0.917 = 0.67\). Either model is defensible; report the choice and the criterion. Note the MA(1) term is significant and recovers the true 0.3.</p>
+  </div>
+```
+
+## Detrending without a model: the HP filter and its rivals {#ch19-s4}
+
+```{=html}
+  <p>The Hodrick–Prescott filter chooses the trend \(\tau_t\) that minimises \(\sum(Y_t - \tau_t)^2 + \lambda\sum[(\tau_{t+1}-\tau_t) - (\tau_t - \tau_{t-1})]^2\): fit against smoothness, \(\lambda = 1600\) for quarterly data (100 annual, 14,400 monthly). It is two-sided (uses future values, so the last observations are unreliable and revised), it can create cycles that are not in the data, and \(\lambda = 1600\) silently assumes cyclical shocks 40 times more variable than shocks to trend growth. Alternatives: first differences; band-pass filters (Baxter–King, Christiano–Fitzgerald) that keep fluctuations of 6–32 quarters; the one-sided Hamilton (2018) regression filter, \(y_t\) on \(y_{t-8},\dots,y_{t-11}\); unobserved-components models estimated with the Kalman filter, which also give confidence bands. All date recessions similarly, they differ in amplitude; take logs first and check robustness.</p>
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>from statsmodels.tsa.stattools import adfuller, kpss
+adfuller(y, regression='ct', autolag='AIC')      # 'n', 'c', 'ct'; returns tau, p, lags, nobs, crit
+kpss(y, regression='c', nlags='auto')            # 'c' level, 'ct' trend
+from statsmodels.tsa.arima.model import ARIMA
+res = ARIMA(y, order=(2, 0, 1)).fit(); print(res.summary())
+from statsmodels.stats.diagnostic import acorr_ljungbox; acorr_ljungbox(res.resid, lags=[5, 10, 20])
+res.forecast(8)                                  # point forecasts; res.get_forecast(8).conf_int()
+from statsmodels.tsa.filters.hp_filter import hpfilter; cycle, trend = hpfilter(np.log(gdp), lamb=1600)</code></pre>
+  </div>
+  <div class="box hw"><div class="lbl">Homework</div><p>Take quarterly log real GDP (FRED: GDPC1). Run ADF with constant and trend and KPSS with trend; difference once and repeat; fit ARIMA(p,1,q) for \(p, q \le 2\), tabulate AIC and BIC, check the residuals of the winner with Ljung–Box, and forecast eight quarters with a 95% band. Then HP-filter the log level and compare the cycle with the NBER recession dates.</p></div>
+```
+
+## The correlogram of a trending series, derived {#ch19-derive}
+
+```{=html}
+  <p>When the mean or the variance moves with \(t\), the population autocorrelation \(\rho_k\) of Chapter 18 does not exist, yet Python and EViews still print an AC column. The derivations show what those numbers are.</p>
+  <div class="box key"><div class="lbl">Random walk: \(Y_t = Y_{t-1} + \varepsilon_t = Y_0 + \sum_{i=1}^{t}\varepsilon_i\)</div>
+    <ol class="steps">
+      <li>Mean: \(E(Y_t) = Y_0\), every shock has zero expectation.</li>
+      <li>Variance: \(t\) uncorrelated shocks, \(\operatorname{Var}(Y_t) = t\sigma^2\).</li>
+      <li>Autocovariance: \(Y_t\) and \(Y_{t-k}\) share the first \(t-k\) shocks, \(\operatorname{Cov}(Y_t, Y_{t-k}) = (t-k)\sigma^2\).</li>
+      <li>Correlation: \(\rho_k(t) = \dfrac{(t-k)\sigma^2}{\sqrt{t\sigma^2}\sqrt{(t-k)\sigma^2}}\) \(= \sqrt{1 - \dfrac{k}{t}} \approx 1 - \dfrac{k}{2t}\).</li>
+    </ol>
+    <p>It depends on \(t\), so it is not a stationary ACF, and it is close to one at every lag: for \(t = 1000\), \(0.9995\) at lag 1, \(0.995\) at lag 10, \(0.975\) at lag 50. A stationary AR(1) falls geometrically (\(\phi^k\)); here the fall is linear in \(k\) and very slow. The PACF is that of an AR(1) with coefficient one: a spike near 1 at lag 1, nothing after. A drift \(\delta\) changes the mean to \(Y_0 + \delta t\) and nothing else.</p>
+  </div>
+  <div class="box key"><div class="lbl">Deterministic trend, differencing, over-differencing</div>
+    <p><strong>Trend-stationary</strong> \(Y_t = \alpha + \beta t + \varepsilon_t\): around the trend line \(\operatorname{Cov}(Y_t, Y_{t-k}) = E(\varepsilon_t\varepsilon_{t-k}) = 0\). The sample ACF is nevertheless near one, because deviations are measured from one overall mean \(\bar Y\) instead of from the line.</p>
+    <p><strong>Differencing a random walk:</strong> \(\Delta Y_t = \varepsilon_t\) (plus \(\delta\) with drift): white noise, \(\rho_k = 0\).</p>
+    <p><strong>Differencing a trend-stationary series:</strong> \(\Delta Y_t = \beta + \varepsilon_t - \varepsilon_{t-1}\), an MA(1) with \(\theta = -1\). From Chapter 18, \(\rho_1 = \theta/(1+\theta^2) = -\tfrac12\), \(\rho_k = 0\) beyond, and the PACF formula at \(\theta \to -1\) gives \(\phi_{kk} = -1/(k+1)\): \(-0.5, -0.333, -0.25, \dots\) That is the signature of over-differencing.</p>
+    <p><strong>ARIMA(1,1,0):</strong> \((1 - \phi L)(1 - L)Y_t = \varepsilon_t\) means \(\Delta Y_t\) is an AR(1), and in levels \(Y_t = (1+\phi)Y_{t-1} - \phi Y_{t-2} + \varepsilon_t\): an AR(2) with a unit root, so the level PACF shows \(\phi_{11} \approx 1\) and \(\phi_{22} \approx -\phi\).</p>
+  </div>
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>e  = np.random.default_rng(7).standard_normal(1000)
+rw = np.cumsum(e)                                    # random walk
+t  = np.arange(1, 1001)
+ts = 0.05 * t + np.random.default_rng(8).standard_normal(1000)
+X  = np.c_[np.ones(1000), t]                         # detrend by OLS on t
+detr = ts - X @ np.linalg.lstsq(X, ts, rcond=None)[0]
+ari = np.cumsum(sim([0.5], [], seed=9)[0])           # ARIMA(1,1,0)
+for y in (rw, np.diff(rw), ts, detr, np.diff(ts), ari, np.diff(ari)):
+    ac, pac, q, prob = correlogram(y)                # Chapter 18 function</code></pre>
+  </div>
+  <div class="out-lbl">Output</div>
+<pre>
+Series                 AC(1) AC(10)   PAC(1) PAC(2) PAC(3)    Q(10)   Prob
+Random walk, level     0.997  0.968    0.997 -0.010 -0.001   9725.8  0.000
+  first difference     0.032 -0.008    0.032 -0.002 -0.005      7.5  0.675
+Trend + noise, level   0.992  0.965    0.992  0.298  0.118   9638.5  0.000
+  detrended           -0.009  0.042   -0.009  0.008  0.015      6.0  0.812
+  first difference    -0.508  0.020   -0.508 -0.343 -0.265    266.8  0.000
+ARIMA(1,1,0), level    0.990  0.747    0.990 -0.511 -0.031   7740.2  0.000
+  first difference     0.505 -0.074    0.505  0.015  0.009    381.5  0.000
+</pre>
+  <p>Levels: three AC columns that start at 0.99 and barely move, Q in the thousands. After the right treatment (difference the random walk, detrend the trend series) the correlogram is white noise. After the wrong one (differencing the trend series) AC(1) \(= -0.508\) and the PACF fades as \(-0.508, -0.343, -0.265\), against the derived \(-0.5, -0.333, -0.25\). The ARIMA(1,1,0) level has PAC(2) \(= -0.511 \approx -\phi\); its difference is the AR(1) of Chapter 18 (AC(1) \(= 0.505\), one PACF spike).</p>
+```
+
+## Why $R^2$ is the wrong yardstick for ARMA and ARIMA models {#ch19-r2}
+
+```{=html}
+  <p>In a cross-section \(R^2 = 1 - \sum(y_t - \hat y_t)^2/\sum(y_t - \bar y)^2\) measures how much better the model does than the sample mean. In time series the sample mean is the wrong benchmark, and three things go wrong.</p>
+  <div class="box key"><div class="lbl">1 · In an AR model \(R^2\) is a function of persistence</div>
+    <p>AR(1): \(\operatorname{Var}(Y_t) = \sigma^2/(1-\phi^2)\) and the error variance is \(\sigma^2\), so</p>
+    \[ R^2 = 1 - \frac{\sigma^2}{\sigma^2/(1-\phi^2)} = \phi^2 . \]
+    <p>For an AR(p), \(\gamma_0 = \sum_j\phi_j\gamma_j + \sigma^2\) gives \(R^2 = \sum_{j=1}^{p}\phi_j\rho_j\). An AR(2) with \(\phi_1 = 0.6\), \(\phi_2 = 0.3\) has \(\rho_1 = 0.857\), \(\rho_2 = 0.814\) and \(R^2 = 0.76\). A high \(R^2\) says the series is persistent; it says nothing about whether the model is a good one.</p>
+    <div class="tw"><table>
+      <tr><th>\(\phi\)</th><th>\(R^2 = \phi^2\)</th><th>Mean OLS \(R^2\), \(T = 500\) (500 simulations)</th><th>Reading</th></tr>
+      <tr><td class="num">0.30</td><td class="num">0.09</td><td class="num">0.090</td><td>short memory</td></tr>
+      <tr><td class="num">0.50</td><td class="num">0.25</td><td class="num">0.244</td><td>moderate</td></tr>
+      <tr><td class="num">0.70</td><td class="num">0.49</td><td class="num">0.486</td><td>strong</td></tr>
+      <tr><td class="num">0.90</td><td class="num">0.81</td><td class="num">0.799</td><td>very persistent</td></tr>
+      <tr><td class="num">0.95</td><td class="num">0.90</td><td class="num">0.887</td><td>extremely persistent</td></tr>
+      <tr><td class="num">0.99</td><td class="num">0.98</td><td class="num">0.961</td><td>near unit root</td></tr>
+    </table></div>
+  </div>
+  <div class="box key"><div class="lbl">2 · With a unit root the same model has two different \(R^2\)</div>
+    <p>Take a pure random walk and the "model" with no parameters at all, \(\hat Y_t = Y_{t-1}\). In 5,000 simulations with \(T = 100\):</p>
+<div class="tw"><table>
+      <tr><th>\(R^2\) of the no-change forecast</th><th>Formula</th><th>Result</th></tr>
+      <tr><td>in levels</td><td>\(1 - \sum\Delta Y_t^2/\sum(Y_t - \bar Y)^2\)</td><td>mean 0.89, median 0.92; above 0.90 in 58% of samples</td></tr>
+      <tr><td>in differences</td><td>\(1 - \sum\Delta Y_t^2/\sum(\Delta Y_t - \overline{\Delta Y})^2\)</td><td>never above zero</td></tr>
+    </table></div>
+    <p>In levels the benchmark \(\bar Y\) is meaningless for a series that wanders, so anything that tracks the last value looks excellent. In differences the benchmark is the mean change and the model predicts no change, so \(R^2 \le 0\). The dependent variable differs, so the two numbers cannot be compared, and neither says anything about forecasting. Never compare \(R^2\) across models with different \(d\).</p>
+  </div>
+  <div class="box ex"><div class="lbl">3 · The "\(R^2\) race": more lags, higher \(R^2\), worse forecasts</div>
+    <p>True process AR(1) with \(\phi = 0.7\). Estimate AR(1), AR(2), AR(5), AR(10) on 120 observations and forecast the next 20 one step ahead; 2,000 replications.</p>
+<pre>
+Model    in-sample R2   AIC picks   BIC picks   hold-out RMSE
+AR(1)        0.456        78.2%       96.3%         1.000
+AR(2)        0.461        13.4%        3.5%         1.004
+AR(5)        0.475         6.2%        0.1%         1.017
+AR(10)       0.499         2.2%        0.0%         1.040
+(means over 2,000 replications)
+</pre>
+    <p>\(R^2\) rises with every lag added, so a researcher who chases it always ends with the AR(10). The information criteria pick the true AR(1) most of the time, and the hold-out errors confirm it: the AR(10) forecasts are 4% worse on average.</p>
+  </div>
+  <div class="box def"><div class="lbl">What to report instead</div>
+    <ul>
+      <li><strong>Information criteria</strong> for models of the same dependent variable: \(AIC = -2\ell + 2k\), \(BIC = -2\ell + k\ln T\); lower is better, BIC penalises parameters more.</li>
+      <li><strong>Out-of-sample forecast errors</strong> on a hold-out of \(h\) observations, which can compare any two models, whatever their \(d\):
+        \[ RMSE = \sqrt{\frac1h\sum_{t=1}^{h}(y_{T+t} - \hat y_{T+t})^2}, \qquad MAE = \frac1h\sum_{t=1}^{h}\lvert y_{T+t} - \hat y_{T+t}\rvert, \qquad MAPE = \frac{100}{h}\sum_{t=1}^{h}\left\lvert\frac{y_{T+t} - \hat y_{T+t}}{y_{T+t}}\right\rvert . \]</li>
+      <li><strong>Residual diagnostics:</strong> correlogram of the residuals, Ljung–Box with \(m - p - q\) degrees of freedom, Jarque–Bera.</li>
+    </ul>
+    <p>Three mistakes to avoid: comparing the \(R^2\) of an AR(2) in levels with that of an ARIMA(1,1,0); defending a model because "\(R^2 = 0.93\)"; reporting \(R^2\) at all for a model with \(d \ge 1\).</p>
+  </div>
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>from statsmodels.tsa.arima.model import ARIMA
+train, test = y[:-20], y[-20:]
+for order in [(1,0,0), (2,0,0), (1,1,0), (0,1,1)]:
+    res = ARIMA(train, order=order).fit()
+    f = res.forecast(20)                      # forecasts over the hold-out
+    rmse = np.sqrt(np.mean((test - f)**2))
+    mae = np.mean(np.abs(test - f))
+    print(order, round(res.aic, 1), round(res.bic, 1), rmse, mae)</code></pre>
+  </div>
+```
+
+## Exercises {#ch19-ex}
+
+```{=html}
+  <div class="box hw"><div class="lbl">Exercises · trends and \(R^2\)</div>
+    <ol>
+      <li>For a random walk compute the correlation between \(Y_{100}\) and \(Y_{90}\), and between \(Y_{1000}\) and \(Y_{990}\). Why is a single "ACF at lag 10" not defined?</li>
+      <li>After differencing, a correlogram shows AC(1) \(= -0.49\) and PAC \(= -0.49, -0.33, -0.24\). What went wrong, and what should be done instead?</li>
+      <li>A level series has AC(1) \(= 0.99\) decaying slowly, PAC(1) \(= 0.99\), PAC(2) \(= -0.40\), the rest inside the band. After differencing: AC \(= 0.41, 0.17, 0.06\), PAC(1) \(= 0.41\). Propose an ARIMA model and its coefficient.</li>
+      <li>An AR(1) estimated on a persistent interest-rate series has \(R^2 = 0.94\). What is \(\hat\phi\) approximately, and what does the \(R^2\) tell you about forecast quality?</li>
+      <li>A colleague reports AR(2) in levels, \(R^2 = 0.71\), and ARIMA(0,1,1), \(R^2 = -0.03\), and picks the AR(2). Give two objections and say what you would compute instead.</li>
+      <li>Python: simulate a random walk with \(T = 100\) one thousand times; for each compute the two \(R^2\) of the no-change forecast defined above and plot their histograms.</li>
+    </ol>
+    <details><summary>Solutions</summary>
+      <p><strong>1.</strong> \(\sqrt{1 - 10/100} = 0.949\) and \(\sqrt{1 - 10/1000} = 0.995\): the correlation at lag 10 depends on \(t\), so the process has no ACF in the sense of Chapter 18.</p>
+      <p><strong>2.</strong> The series was trend-stationary and has been over-differenced: the difference is an MA(1) with \(\theta = -1\) (\(\rho_1 = -0.5\), \(\phi_{kk} = -1/(k+1)\)). Go back to the level and remove the trend by regressing on \(t\).</p>
+      <p><strong>3.</strong> ARIMA(1,1,0) with \(\phi \approx 0.4\): the difference has the AR(1) pattern (\(0.41, 0.41^2 = 0.17, 0.07\)), and the level PAC(2) \(\approx -\phi\) agrees.</p>
+      <p><strong>4.</strong> \(\hat\phi \approx \sqrt{0.94} = 0.97\). Nothing: the \(R^2\) restates the persistence. The forecast is essentially "tomorrow equals today".</p>
+      <p><strong>5.</strong> The dependent variables differ (level against change), so the two \(R^2\) are not comparable; and a negative or near-zero \(R^2\) in differences is what a good model of an \(I(1)\) series produces. Decide \(d\) with ADF and KPSS, then compare forecasts on the same hold-out with RMSE and MAE, and check the residuals of each model.</p>
+      <p><strong>6.</strong> The level histogram piles up near 0.9; the difference histogram lies at or just below zero. Same series, same model.</p>
+    </details>
+  </div>
+```
+
+## Quick quiz {#ch19-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="19"></div>
+```
+

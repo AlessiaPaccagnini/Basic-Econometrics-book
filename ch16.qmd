@@ -1,0 +1,161 @@
+# Binary choice: logit and probit {#ch16}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 16 · Week 8</div>
+  <p class="lede">Default or not, bankrupt or not, invest or not, smoke or not. When \(y\) is 0 or 1 we model a probability, and a probability must live between 0 and 1: that rules out the linear model and brings in maximum likelihood.</p>
+  <div class="box goals" id="ch16-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="16-0"><span>explain why the linear probability model fails</span></label></li>
+      <li><label><input type="checkbox" data-can="16-1"><span>write the logit and the probit model</span></label></li>
+      <li><label><input type="checkbox" data-can="16-2"><span>compute a predicted probability, a marginal effect and an odds ratio</span></label></li>
+      <li><label><input type="checkbox" data-can="16-3"><span>evaluate a binary model (pseudo-\(R^2\), confusion matrix, ROC) and say why the cut-off is a decision</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch16-s1">Why OLS fails: the linear probability model</a> → <a href="#ch16-s2">The binary choice model and its latent-variable reading</a> → <a href="#ch16-s4">Interpreting the coefficients: marginal effects and odds ratios</a> → <a href="#ch16-s5">Evaluating the model</a> → <a href="#ch16-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch16-s3">Estimation by maximum likelihood</a> → <a href="#ch16-s6">Pitfalls</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch16-gstat"></span></p>
+  </div>
+```
+
+## Why OLS fails: the linear probability model {#ch16-s1}
+
+```{=html}
+  <p>Regressing \(y_i \in \{0,1\}\) on \(x_i\) by OLS is the <strong>linear probability model</strong> (LPM): \(E(y_i\mid x_i) = P(y_i = 1\mid x_i) = x_i'\beta\). Four problems: fitted probabilities outside \([0,1]\); heteroskedasticity by construction, \(\operatorname{Var}(u_i) = p_i(1-p_i)\); a two-valued error, so no normality; a constant marginal effect, the same at \(p = 0.02\) as at \(p = 0.50\). On the default data below the LPM fits negative probabilities for 111 of 1,000 firms.</p>
+  <p>The LPM remains a useful first look (coefficients are directly changes in probability, Gujarati starts from it in Table 8.1), but not a model to report.</p>
+```
+
+## The binary choice model and its latent-variable reading {#ch16-s2}
+
+```{=html}
+  <div class="box def"><div class="lbl">Model</div>
+    \[ P(y_i = 1\mid x_i) = F(x_i'\beta), \qquad F \text{ a CDF: } F:\mathbb R\to[0,1],\ \text{increasing},\ F(-\infty) = 0,\ F(\infty) = 1 . \]
+    <p>Equivalently, an unobserved index \(y_i^* = x_i'\beta + \varepsilon_i\) ("creditworthiness") is compared with a threshold: \(y_i = 1\) if \(y_i^* > 0\). Then \(P(y_i = 1) = P(\varepsilon_i > -x_i'\beta) = F_\varepsilon(x_i'\beta)\) for a symmetric \(F_\varepsilon\). The choice of \(F\) is the model:</p>
+    \[ \text{probit: } \varepsilon\sim N(0,1),\ P = \Phi(x'\beta) \qquad\qquad \text{logit: } \varepsilon\ \text{logistic},\ P = \Lambda(x'\beta) = \frac{e^{x'\beta}}{1 + e^{x'\beta}} . \]
+  </div>
+  <figure>
+    <svg viewBox="0 0 520 190" role="img" aria-label="Logit and probit S-shaped curves against the index z, almost identical in the middle, logit slightly heavier in the tails">
+      <line x1="40" y1="160" x2="500" y2="160" class="svg-stroke" stroke-width="1.2"/><line x1="40" y1="160" x2="40" y2="15" class="svg-stroke" stroke-width="1.2"/>
+      <line x1="40" y1="20" x2="500" y2="20" class="svg-muted" stroke-width="1" stroke-dasharray="4 3"/><text x="18" y="24" class="svg-txtm">1</text><text x="18" y="164" class="svg-txtm">0</text><text x="18" y="94" class="svg-txtm">.5</text>
+      <line x1="40" y1="90" x2="500" y2="90" class="svg-muted" stroke-width="1" stroke-dasharray="4 3"/>
+      <path d="M40 157 C 150 155, 200 120, 270 90 S 390 25, 500 23" fill="none" class="svg-acc" stroke-width="2.2"/>
+      <path d="M40 159.5 C 160 159, 210 125, 270 90 S 380 21, 500 20.5" fill="none" class="svg-gold" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="270" y="182" text-anchor="middle" class="svg-txt">z = x′β (0 at the centre)</text>
+      <text x="380" y="60" class="svg-acc">logit Λ(z)</text><text x="380" y="78" class="svg-gold">probit Φ(z)</text>
+    </svg>
+    <figcaption>Both are S-shaped and symmetric around 0.5; the logit has heavier tails: \(\Lambda(-2) = 0.119\) against \(\Phi(-2) = 0.023\). The logit coefficients are about 1.6–1.8 times the probit ones because the logistic variance is \(\pi^2/3 \approx 3.29\) rather than 1.</figcaption>
+  </figure>
+```
+
+## Estimation by maximum likelihood {#ch16-s3}
+
+```{=html}
+  <p>Each observation is a Bernoulli draw with \(P_i = F(x_i'\beta)\), so \(P(Y_i = y_i) = P_i^{y_i}(1-P_i)^{1-y_i}\) and, with independence,</p>
+  \[ \ell(\beta) = \sum_{i=1}^T \big[ y_i\ln F(x_i'\beta) + (1-y_i)\ln(1 - F(x_i'\beta)) \big] . \]
+  <p>For the logit the score is \(\sum_i (y_i - \Lambda(x_i'\beta))x_i = 0\), a weighted version of the OLS normal equations; for the probit it involves \(\phi/\Phi\). Neither has a closed form: Newton–Raphson from Chapter 14 does the work (Python prints "converged: True"). All the Chapter 14 properties apply: consistent, asymptotically normal with variance the inverse Hessian, asymptotically efficient. Inference uses Wald \(z\)-statistics, the LR test (the "LLR p-value" compares the model with the intercept-only one) and McFadden's pseudo-\(R^2 = 1 - \ell(\hat\beta)/\ell_0\).</p>
+
+  <div class="box ex"><div class="lbl">Worked example · corporate default, \(T = 1{,}000\) firms</div>
+    <p>Simulated firms: \(y = 1\) default (18.7% of the sample), regressors debt-to-equity, ROA and log assets. Python, probit:</p>
+<pre>
+                          Probit Regression Results
+==============================================================================
+Dep. Variable:                default   No. Observations:                 1000
+Model:                         Probit   Df Residuals:                      996
+Method:                           MLE   Df Model:                            3
+converged:                       True   Pseudo R-squ.:                  0.1839
+Covariance Type:            nonrobust   Log-Likelihood:                -393.22
+                                        LL-Null:                       -481.84
+                                        LLR p-value:                 3.455e-38
+===============================================================================
+                  coef    std err          z      P>|z|      [0.025      0.975]
+-------------------------------------------------------------------------------
+const           0.4364      0.356      1.226      0.220      -0.261       1.134
+debt_equity     0.4954      0.044     11.138      0.000       0.408       0.583
+roa            -2.8800      0.700     -4.113      0.000      -4.252      -1.508
+log_assets     -0.2487      0.043     -5.831      0.000      -0.332      -0.165
+===============================================================================
+
+       Probit Marginal Effects  (dy/dx, at: overall = average marginal effects)
+===============================================================================
+                 dy/dx    std err          z      P>|z|      [0.025      0.975]
+-------------------------------------------------------------------------------
+debt_equity     0.1082      0.008     13.061      0.000       0.092       0.124
+roa            -0.6292      0.151     -4.179      0.000      -0.924      -0.334
+log_assets     -0.0543      0.009     -6.029      0.000      -0.072      -0.037
+===============================================================================
+</pre>
+    <p><strong>Reading it.</strong> Leverage raises, profitability and size lower the probability of default; all three \(z\)-statistics are far beyond 1.96 and the LR test of the whole model rejects (\(p = 10^{-38}\)). The coefficients are \(z\)-scores of the latent index and are <em>not</em> changes in probability: the marginal effects are. One more unit of debt/equity raises the default probability by 10.8 percentage points on average; ten more points of ROA lower it by 6.3; a firm 2.7 times larger (one log unit) is 5.4 points safer.</p>
+  </div>
+```
+
+## Interpreting the coefficients: marginal effects and odds ratios {#ch16-s4}
+
+```{=html}
+  <div class="box key"><div class="lbl">\(\beta_j\) is not a marginal effect</div>
+    \[ \frac{\partial P(y = 1\mid x)}{\partial x_j} = f(x'\beta)\,\beta_j, \qquad f = F' = \begin{cases}\phi(x'\beta) & \text{probit}\\ \Lambda(x'\beta)[1 - \Lambda(x'\beta)] & \text{logit}\end{cases} \]
+    <p>The effect depends on where the observation sits on the S-curve: largest at \(P = 0.5\), tiny in the tails. Three ways to summarise it: the <strong>average marginal effect</strong> (AME, average of \(f(x_i'\hat\beta)\hat\beta_j\) over the sample; <code>get_margeff()</code>, the usual report), the effect <strong>at the mean</strong> (MEM, \(f(\bar x'\hat\beta)\hat\beta_j\)), the effect at <strong>representative values</strong> (MER). For a dummy, report the discrete change \(P(y = 1\mid d = 1) - P(y = 1\mid d = 0)\). What the raw coefficients do tell you: sign, significance, relative size within one model.</p>
+    <p><strong>Odds ratios (logit only).</strong> \(\text{Odds} = P/(1-P) = e^{x'\beta}\), so \(\beta_j\) is the change in the log-odds and \(e^{\beta_j}\) multiplies the odds. Here the logit gives \(\hat\beta_{D/E} = 0.873\): each extra unit of leverage multiplies the odds of default by \(e^{0.873} = 2.39\).</p>
+  </div>
+  <div class="box ex"><div class="lbl">Logit on the same data, and predicted probabilities</div>
+    <div class="tw"><table>
+      <tr><th></th><th>Probit</th><th>Logit</th><th>Logit / Probit</th><th>AME probit</th><th>AME logit</th></tr>
+      <tr><td>const</td><td class="num">0.436 (0.356)</td><td class="num">0.885 (0.629)</td><td class="num">2.03</td><td></td><td></td></tr>
+      <tr><td>debt_equity</td><td class="num">0.495 (0.044)</td><td class="num">0.873 (0.081)</td><td class="num">1.76</td><td class="num">0.108</td><td class="num">0.106</td></tr>
+      <tr><td>roa</td><td class="num">−2.880 (0.700)</td><td class="num">−5.160 (1.275)</td><td class="num">1.79</td><td class="num">−0.629</td><td class="num">−0.629</td></tr>
+      <tr><td>log_assets</td><td class="num">−0.249 (0.043)</td><td class="num">−0.447 (0.077)</td><td class="num">1.80</td><td class="num">−0.054</td><td class="num">−0.054</td></tr>
+      <tr><td>Log-likelihood</td><td class="num">−393.2</td><td class="num">−393.0</td><td></td><td></td><td></td></tr>
+    </table></div>
+    <p>The coefficients differ by the familiar factor of about 1.8; the marginal effects agree to the third decimal. Predicted default probabilities from the probit: a safe firm (D/E 0.5, ROA 8%, log assets 10) has \(z = -2.03\), \(\hat P = \Phi(-2.03) = 2.1\%\); a leveraged one (2.5, 2%, 8) \(z = -0.37\), \(\hat P = 35\%\); a distressed one (4.0, −5%, 7) \(z = 0.82\), \(\hat P = 79\%\).</p>
+  </div>
+```
+
+## Evaluating the model {#ch16-s5}
+
+```{=html}
+  <p>The linear \(R^2\) does not apply. Use McFadden's pseudo-\(R^2\), AIC and BIC (\(-2\ell + 2k\), \(-2\ell + k\ln T\)), and classification metrics from the confusion matrix at a cut-off \(c\): sensitivity \(TP/(TP+FN)\), specificity \(TN/(TN+FP)\), precision \(TP/(TP+FP)\); the ROC curve plots sensitivity against \(1 - \)specificity for every \(c\), and its area (AUC) is 0.5 for a coin and 1 for a perfect classifier.</p>
+  <div class="tw"><table>
+    <tr><th>Default model, cut-off 0.5</th><th>Probit</th><th>Logit</th></tr>
+    <tr><td>Pseudo-\(R^2\)</td><td class="num">0.184</td><td class="num">0.184</td></tr>
+    <tr><td>Accuracy</td><td class="num">83.7%</td><td class="num">83.8%</td></tr>
+    <tr><td>Sensitivity (defaults caught)</td><td class="num">24.1%</td><td class="num">25.7%</td></tr>
+    <tr><td>Specificity</td><td class="num">97.4%</td><td class="num">97.2%</td></tr>
+    <tr><td>AUC</td><td class="num">0.786</td><td class="num">0.786</td></tr>
+    <tr><td>AIC / BIC</td><td class="num">794.4 / 814.1</td><td class="num">794.1 / 813.7</td></tr>
+  </table></div>
+  <div class="box warn"><div class="lbl">The cut-off is a decision, not a statistic</div>
+    <p>With 18.7% defaults, predicting "no default" for everyone is already 81% accurate, and at \(c = 0.5\) the model catches only a quarter of the defaults. A bank that loses more on a missed default than on a refused good customer should lower \(c\) (to the base rate, 0.19, say): sensitivity rises, specificity falls, the AUC is unchanged because it does not depend on \(c\). Choose \(c\) from the costs of the two errors.</p>
+  </div>
+```
+
+## Pitfalls {#ch16-s6}
+
+```{=html}
+  <ul>
+    <li><strong>Reporting coefficients as effects.</strong> Always add the AME (or odds ratios for the logit).</li>
+    <li><strong>Perfect prediction (separation).</strong> If a regressor splits the outcomes exactly (every firm with D/E above 5 defaults), \(\hat\beta\to\pm\infty\) and the MLE does not converge; drop the variable, use penalised (ridge/lasso) or exact logistic regression. Software does not always warn.</li>
+    <li><strong>Omitted variables</strong> bias logit and probit as they bias OLS.</li>
+    <li><strong>Logit or probit?</strong> Same answers in practice; probit is the finance tradition (latent normal), logit gives odds ratios and a closed form. Differences appear only in the tails.</li>
+  </ul>
+  <div class="box def"><div class="lbl">Python</div>
+<pre><code>import statsmodels.api as sm
+X = sm.add_constant(df[['debt_equity', 'roa', 'log_assets']]); y = df['default']
+probit = sm.Probit(y, X).fit();  print(probit.summary())
+print(probit.get_margeff().summary())            # average marginal effects
+logit  = sm.Logit(y, X).fit();   print(np.exp(logit.params))   # odds ratios
+p = probit.predict(X); yhat = (p > 0.5).astype(int)
+from sklearn.metrics import roc_auc_score, confusion_matrix
+print(confusion_matrix(y, yhat), roc_auc_score(y, p))</code></pre>
+  </div>
+  <div class="box ex"><div class="lbl">Reading · Gujarati, Chapter 8, and a research example</div>
+    <p>Gujarati's smoking example runs the LPM, the logit (with and without an interaction) and the probit on the same data, and reads the logit through odds ratios; the coupons example (Table 8.7) shows the grouped-data version. In <em>Gender Bias in Entrepreneurship: What is the Role of the Founders' Entrepreneurial Background?</em> (Pistilli, Paccagnini, Breschi and Malerba, <em>Journal of Business Ethics</em>, 2022) the outcome is whether a start-up is funded; Tables 3 and 4 of the paper report logit and probit marginal effects, which agree, and Table 5 checks robustness with other link functions. That is the pattern to copy: coefficients in the appendix, marginal effects in the text.</p>
+  </div>
+  <div class="box hw"><div class="lbl">Homework</div><p>With the probit estimates above, compute the marginal effect of debt/equity for the safe firm (\(z = -2.03\)) and for the leveraged firm (\(z = -0.37\)) using \(\phi(z)\hat\beta\); compare with the AME of 0.108 and explain why the three numbers differ.</p></div>
+```
+
+## Quick quiz {#ch16-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="16"></div>
+```
+

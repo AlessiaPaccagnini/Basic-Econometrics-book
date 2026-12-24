@@ -1,0 +1,128 @@
+# Simple regression {#ch1}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 1 · Week 1</div>
+  <p class="lede">One dependent variable, one explanatory variable, and the straight line that links them.</p>
+  <div class="box goals" id="ch1-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="1-0"><span>write the simple regression model and name its pieces: dependent variable, regressor, constant, slope, error</span></label></li>
+      <li><label><input type="checkbox" data-can="1-1"><span>explain the difference between the error \(u_t\) and the residual \(\hat u_t\)</span></label></li>
+      <li><label><input type="checkbox" data-can="1-2"><span>interpret an estimated constant and slope in words, with units</span></label></li>
+      <li><label><input type="checkbox" data-can="1-3"><span>compute a fitted value and a residual from an estimated line</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch1-s1">Why regression, and the names of things</a> → <a href="#ch1-s2">Errors versus residuals</a> → <a href="#ch1-s3">Interpreting the coefficients</a> → <a href="#ch1-quiz">Quick quiz</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch1-gstat"></span></p>
+  </div>
+
+  <p>The simple linear regression model is</p>
+  \[ y_t = \beta_0 + \beta_1 x_t + u_t, \qquad t = 1, 2, \dots, T. \]
+  <p>The index \(t\) runs over individuals in a cross-section or over time observations (years, quarters, months, days) in a time series. The model has three ingredients.</p>
+  <div class="box def"><div class="lbl">Definition · the pieces of the model</div>
+    <ul>
+      <li>\(y_t\) is the <strong>dependent variable</strong>: the variable we want to explain.</li>
+      <li>\(x_t\) is the <strong>independent</strong> (or explanatory) variable.</li>
+      <li>\(\beta_0\) is the <strong>constant</strong> or intercept; \(\beta_1\) is the <strong>slope</strong>. Together they are the <strong>coefficients</strong> or <strong>parameters</strong>.</li>
+      <li>\(u_t\) is the <strong>error</strong>: the stochastic component. \(\beta_0 + \beta_1 x_t\) is the deterministic component.</li>
+    </ul>
+  </div>
+  <p>The slope is the <strong>marginal effect</strong> of \(x\) on \(y\):</p>
+  \[ \frac{\partial y_t}{\partial x_t} = \beta_1 . \]
+  <p>If \(\beta_1 > 0\) there is a positive relation between \(y\) and \(x\); if \(\beta_1 < 0\) a negative one. We call the model "linear" because \(y = \beta_0 + \beta_1 x\) is a straight line in a two-dimensional plot, the same \(y = a + bx\) (or \(y = mx + b\)) of school algebra with a different notation. For \(y = 4 + 2x\): \(\beta_0 = 4\) is the distance between the origin and the line on the vertical axis; \(\beta_1 = 2\) means that for every unit we increase \(x\), \(y\) increases by two.</p>
+```
+
+## Why regression, and the names of things {#ch1-s1}
+
+```{=html}
+  <figure class="portrait"><img src="images/fig-02.jpg" alt="Portrait of Francis Galton"><figcaption>Francis Galton (1822–1911), who introduced the term "regression".</figcaption></figure>
+  <p>The simple regression model has two purposes: (1) establish whether there is a (statistically significant) relationship between \(y\) and \(x\), such as consumption and income, wage and education, student height and exam scores; (2) forecast or predict the value of \(y\) given the value of \(x\), for example GPA to predict exam scores. Regression describes how a dependent variable is explained by an independent one; <strong>correlation</strong> only measures the association between two variables, with no direction. The idea goes back to Galton's 1886 study of the heights of parents and children ("regression towards mediocrity"), which is where the word comes from: see <a href="history.html#history">Chapter 0</a>.</p>
+  <div class="tw"><table>
+    <tr><th>y is called</th><th>x is called</th></tr>
+    <tr><td>dependent variable, left-hand-side variable, explained variable, regressand, predicted variable</td><td>independent variable, right-hand-side variable, explanatory variable, regressor, covariate, control variable, predictor</td></tr>
+  </table></div>
+  <p><strong>Why a disturbance term?</strong> Data never lie exactly on a line. The error \(u_t\) captures the determinants of \(y_t\) we always leave out, errors in the measurement of \(y_t\) that cannot be modelled, and random outside influences on \(y_t\).</p>
+
+  <div class="box ex"><div class="lbl">In class · the Keynesian consumption function</div>
+    <p>Keynes: higher income today, higher consumption today, \(C = a + bY\). Econometrics quantifies the relation: what are \(a\) and \(b\)? We rewrite it as \(\text{Consumption}_t = \beta_0 + \beta_1\,\text{Income}_t + u_t\) and estimate it on individual-level data for 40 people (consumption around 135–144, income around 99–110). The scatter plot shows a clear positive relation, but individuals with the same income do not have the same consumption: other factors influence it. The estimated line is</p>
+    \[ \widehat{\text{Consumption}} = 51.99 + 0.84\,\text{Income}, \qquad R^2 = 0.993,\ T = 40. \]
+    <ul>
+      <li>If income = 0, consumption = 51.99: the consumption of an individual with zero income, what macroeconomics calls <strong>autonomous consumption</strong>.</li>
+      <li>0.84 is the marginal effect of one unit of income on consumption: for every extra unit of income, consumption grows by 0.84 units (the marginal propensity to consume).</li>
+      <li>Prediction: if income = 100€, consumption = \(51.99 + 0.84 \times 100 = 135.99\)€. If income were 2500, \(51.99 + 0.84\times2500 = 2151.99\). Be careful: this is the predicted <em>conditional mean</em>, the next point on the line, what people with that income consume on average. What one person actually consumes is unknown because we do not observe their \(u_t\).</li>
+    </ul>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · a fund manager's beta</div>
+    <p>Excess returns on a fund ("fund XXX", \(r_{XXX,t} - r_{ft}\)) and on the market index (\(r_{mt} - r_{ft}\)) for five years:</p>
+    <div class="tw"><table><tr><th>Year</th><th>Fund excess return</th><th>Market excess return</th></tr>
+      <tr><td>1</td><td class="num">17.8</td><td class="num">13.7</td></tr><tr><td>2</td><td class="num">39.0</td><td class="num">23.2</td></tr><tr><td>3</td><td class="num">12.8</td><td class="num">6.9</td></tr><tr><td>4</td><td class="num">24.2</td><td class="num">16.8</td></tr><tr><td>5</td><td class="num">17.2</td><td class="num">12.3</td></tr></table></div>
+    <p>We suspect the beta is positive; the first step is a scatter plot. Plugging the five observations into the OLS formulas of Chapter 4 gives \(\hat y_t = -1.74 + 1.64\,x_t\). If an analyst expects the market to return 20% more than the risk-free rate next year, the expected excess return on the fund is \(-1.74 + 1.64\times20 = 31.06\%\).</p>
+    <p><strong>Returns, not prices.</strong> In finance we do not work with raw prices but with returns, either simple, \(R_t = \frac{p_t - p_{t-1}}{p_{t-1}}\times100\), or log, \(R_t = \ln\!\big(\frac{p_t}{p_{t-1}}\big)\times100\), ignoring dividends or assuming prices are already adjusted for them.</p>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 420 230" role="img" aria-label="A fitted line with intercept beta-zero and slope beta-one; data points scatter around it and the vertical distances are the residuals">
+      <line x1="50" y1="200" x2="400" y2="200" class="svg-stroke" stroke-width="1.2"/>
+      <line x1="50" y1="200" x2="50" y2="20" class="svg-stroke" stroke-width="1.2"/>
+      <text x="395" y="218" class="svg-txt">x</text><text x="32" y="28" class="svg-txt">y</text>
+      <line x1="50" y1="170" x2="390" y2="60" class="svg-acc" stroke-width="2"/>
+      <text x="300" y="62" class="svg-txt">ŷ = β̂₀ + β̂₁x</text>
+      <circle cx="50" cy="170" r="3.5" class="svg-acc-f"/><text x="58" y="186" class="svg-txt">β̂₀</text>
+      <g class="svg-stroke" stroke-width="1" stroke-dasharray="3 3"><line x1="110" y1="151" x2="110" y2="128"/><line x1="180" y1="128" x2="180" y2="150"/><line x1="260" y1="102" x2="260" y2="74"/><line x1="330" y1="79" x2="330" y2="100"/></g>
+      <g class="svg-gold-f"><circle cx="110" cy="128" r="4"/><circle cx="180" cy="150" r="4"/><circle cx="260" cy="74" r="4"/><circle cx="330" cy="100" r="4"/></g>
+      <text x="268" y="92" class="svg-txtm">û_t</text>
+      <text x="118" y="146" class="svg-txtm">û_t</text>
+    </svg>
+    <figcaption>The fitted line. Points are observations; the vertical gaps between each point and the line are the residuals.</figcaption>
+  </figure>
+```
+
+## Errors versus residuals {#ch1-s2}
+
+```{=html}
+  <p>The purpose of regression is to find an <strong>estimator</strong> for \(\beta_0\) and \(\beta_1\), written \(\hat\beta_0, \hat\beta_1\). Substituting the estimates into the deterministic part gives the <strong>fitted line</strong></p>
+  \[ \hat y_t = \hat\beta_0 + \hat\beta_1 x_t, \]
+  <p>where \(\hat y_t\) is the fitted (or predicted) value. Once the data are fitted the errors are no longer an assumption: we can see them. They become the <strong>residuals</strong>,</p>
+  \[ \hat u_t = y_t - \hat y_t . \]
+  <div class="box key"><div class="lbl">Key idea</div>
+    <p><strong>Errors</strong> \(u_t\) belong to the model and are unobserved; we make assumptions about them. <strong>Residuals</strong> \(\hat u_t\) belong to the estimated regression and are observed: they are the difference between the observation \(y_t\) and the fitted value \(\hat y_t\). We use the assumptions on \(u_t\) to obtain \(\hat\beta_0, \hat\beta_1\), and then the residuals to check those assumptions.</p>
+    <ol>
+      <li>We know there is a relation between \(y\) and \(x\) but it is not exact, hence we assume errors: \(y = \beta_0 + \beta_1 x + u\).</li>
+      <li>We make assumptions on the errors (Chapter 3).</li>
+      <li>When we estimate we get residuals, \(y - \hat y\).</li>
+      <li>We assume errors, but we can observe residuals.</li>
+      <li>We have properties on residuals (Chapter 5).</li>
+      <li>Residuals are "estimated" errors (don't say it in the exam, but it helps to understand).</li>
+    </ol>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · grades and hours of study</div>
+    <p>Let \(y\) be the grade in Econometrics (from 0 to 10) and \(x\) the number of hours of study (from 0 to 10).</p>
+    <div class="tw"><table><tr><th>y (grade)</th><th>x (hours)</th></tr><tr><td class="num">1</td><td class="num">1</td></tr><tr><td class="num">2</td><td class="num">2</td></tr><tr><td class="num">5</td><td class="num">3</td></tr><tr><td class="num">10</td><td class="num">6</td></tr></table></div>
+    <p>Suppose the estimates are \(\hat\beta_0 = 1\) and \(\hat\beta_1 = 1.5\). If you study 6 hours the predicted grade is</p>
+    \[ \hat y = 1 + 1.5 \times 6 = 10. \]
+    <p>Interpretation: \(\hat\beta_0 = 1\) is your grade if you study 0 hours; \(\hat\beta_1 = 1.5\) is the marginal effect of one more hour of study on your grade. Since \(\hat\beta_1 > 0\) there is a positive relation between grade and hours.</p>
+  </div>
+```
+
+## Interpreting the coefficients {#ch1-s3}
+
+```{=html}
+  <p>Writing the constant as \(\beta_1\) and the slope as \(\beta_2\) (the convention we use from Chapter 2 onwards), \(y_t = \beta_1 + \beta_2 x_{2t} + u_t\):</p>
+  <ul>
+    <li>If \(x_{2t} = 0\) then \(y_t = \beta_1 + u_t\): the constant is the level of \(y\) when the regressor is zero.</li>
+    <li>If \(x_{2t}\) increases by one unit, \(y_t\) increases by \(\beta_2\) units.</li>
+  </ul>
+  <div class="box ex"><div class="lbl">In class · reading a slope of 2</div>
+    <p>Suppose OLS gives \(\hat\beta_1 = 1\) and \(\hat\beta_2 = 2\). If \(x_{2t} = 0\): \(\hat y = 1 + 2\times0 = 1\). If \(x_{2t} = 1\): \(\hat y = 1 + 2\times1 = 3\). If \(x_{2t}\) increases by one more unit: \(\hat y = 1 + 2\times2 = 5\). The increase in \(y\) is \(\Delta x_{2t}\times\hat\beta_2 = 2\) each time; the constant does not change when \(x\) changes, it only shifts the level.</p>
+  </div>
+```
+
+## Quick quiz {#ch1-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="1"></div>
+```
+

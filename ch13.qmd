@@ -1,0 +1,274 @@
+# Serial correlation {#ch13}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 13 · Week 4</div>
+  <p class="lede">When the error of one observation tells you something about the error of the next.</p>
+  <div class="box goals" id="ch13-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="13-0"><span>define serial correlation and state its consequences for OLS</span></label></li>
+      <li><label><input type="checkbox" data-can="13-1"><span>use the Durbin–Watson table, including the inconclusive regions</span></label></li>
+      <li><label><input type="checkbox" data-can="13-2"><span>run the Breusch–Godfrey test and know when DW is not valid</span></label></li>
+      <li><label><input type="checkbox" data-can="13-3"><span>choose a remedy: HAC standard errors, FGLS or a dynamic model</span></label></li>
+      <li><label><input type="checkbox" data-can="13-4"><span>compare the heteroskedasticity and serial-correlation toolkits</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch13-s1">Consequences</a> → <a href="#ch13-s2">Detection by plots</a> → <a href="#ch13-s3">The Durbin–Watson test</a> → <a href="#ch13-s4">The Breusch–Godfrey test</a> → <a href="#ch13-s5">Remedies</a> → <a href="#ch13-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span>GLS for AR(1) errors in matrix form → <a href="#ch13-s6">How robust standard errors are computed: sandwiches, clusters, bootstrap, Monte Carlo</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch13-gstat"></span></p>
+  </div>
+
+  <div class="box def"><div class="lbl">Definition</div>
+    <p>We assumed \(\operatorname{Cov}(u_s, u_t) = 0\) for \(s \ne t\): no pattern in the errors. If the errors are correlated with one another the observations are not independent; if there are patterns in the residuals we say they are <strong>autocorrelated</strong> or <strong>serially correlated</strong>. This is typical in time series.</p>
+  </div>
+
+  <p>Common in time series because of business cycles, persistence in shocks, omitted trending variables and misspecified dynamics. The most common form is the <strong>AR(1) process</strong>, \(u_t = \rho u_{t-1} + \varepsilon_t\), with \(-1 < \rho < 1\) and \(\varepsilon_t\) white noise (\(E(\varepsilon_t) = 0\), \(\operatorname{Var}(\varepsilon_t) = \sigma_\varepsilon^2\), \(\operatorname{Cov}(\varepsilon_t, \varepsilon_s) = 0\)). \(\rho > 0\): positive autocorrelation, shocks followed by shocks of the same sign (the usual case); \(\rho < 0\): negative, alternating signs (rare).</p>
+```
+
+## Consequences {#ch13-s1}
+
+```{=html}
+  <p>The same as for heteroskedasticity, with a sign: OLS is still linear and unbiased, \(E(\hat\beta_{OLS} \mid X) = \beta\), but not efficient (not BLUE); the usual standard errors are biased, <strong>usually underestimated with positive autocorrelation</strong>, so t-statistics are inflated and we over-reject: variables look significant when they are not. \(R^2\) is misleading too (it looks higher than it should). The expectation of a linear estimator is not affected by the covariance assumption; its variance is.</p>
+```
+
+## Detection by plots {#ch13-s2}
+
+```{=html}
+  <figure>
+    <svg viewBox="0 0 560 150" role="img" aria-label="Three residual-versus-time plots: positive autocorrelation shows long cyclical runs on one side of zero; negative autocorrelation alternates sign every period; no autocorrelation shows no pattern">
+      <g transform="translate(0,0)"><line x1="15" y1="70" x2="175" y2="70" class="svg-muted" stroke-width="1"/><polyline points="20,70 35,50 50,38 65,36 80,45 95,62 110,85 125,100 140,98 155,85 170,70" fill="none" class="svg-acc" stroke-width="1.8"/><text x="20" y="135" class="svg-txt">Positive: cyclical runs</text></g>
+      <g transform="translate(190,0)"><line x1="15" y1="70" x2="175" y2="70" class="svg-muted" stroke-width="1"/><polyline points="20,70 32,40 44,100 56,45 68,98 80,42 92,96 104,48 116,94 128,44 140,98 152,46 164,92" fill="none" class="svg-gold" stroke-width="1.8"/><text x="20" y="135" class="svg-txt">Negative: alternating</text></g>
+      <g transform="translate(380,0)"><line x1="15" y1="70" x2="175" y2="70" class="svg-muted" stroke-width="1"/><polyline points="20,70 32,55 44,80 56,62 68,90 80,48 92,75 104,66 116,52 128,84 140,60 152,72 164,58" fill="none" class="svg-stroke" stroke-width="1.8"/><text x="20" y="135" class="svg-txt">None: no pattern</text></g>
+    </svg>
+    <figcaption>Residuals over time. The third panel is what we would like to see.</figcaption>
+  </figure>
+```
+
+## The Durbin–Watson test {#ch13-s3}
+
+```{=html}
+  <p>Assume the residuals could be correlated like an <strong>autoregressive process of order 1</strong>, AR(1):</p>
+  \[ u_t = \rho\, u_{t-1} + \varepsilon_t, \qquad \varepsilon_t \sim N(0,\sigma^2_\varepsilon), \]
+  <p>where \(\rho\) is the correlation coefficient between successive errors and \(\varepsilon_t\) is a new, well-behaved error. The test is \(H_0: \rho = 0\) (no serial correlation) against \(H_1: \rho \ne 0\).</p>
+  <div class="box key"><div class="lbl">Key result · DW statistic</div>
+    \[ DW = \frac{\sum_{t=2}^T (\hat u_t - \hat u_{t-1})^2}{\sum_{t=1}^T \hat u_t^2} \;\approx\; 2(1 - \hat\rho). \]
+    <p><strong>Practical and survival rule:</strong></p>
+    <ul>
+      <li>\(\hat\rho = 0\) (no correlation) → \(DW \approx 2\)</li>
+      <li>\(\hat\rho = 1\) (positive correlation) → \(DW \approx 0\)</li>
+      <li>\(\hat\rho = -1\) (negative correlation) → \(DW \approx 4\)</li>
+    </ul>
+  </div>
+  <p>The exact critical values are not known; the tables give only a lower bound \(d_L\) and an upper bound \(d_U\), which creates a zone of indecision. This is unlike any other test we have met.</p>
+  <figure>
+    <svg viewBox="0 0 560 120" role="img" aria-label="The Durbin-Watson decision chart from 0 to 4: reject (positive correlation) below d-L, inconclusive between d-L and d-U, do not reject between d-U and 4 minus d-U, inconclusive between 4 minus d-U and 4 minus d-L, reject (negative correlation) above 4 minus d-L">
+      <rect x="30" y="35" width="90" height="30" class="svg-fill-gold"/><rect x="120" y="35" width="70" height="30" fill="none" class="svg-muted" stroke-width="1"/><rect x="190" y="35" width="180" height="30" class="svg-fill-soft"/><rect x="370" y="35" width="70" height="30" fill="none" class="svg-muted" stroke-width="1"/><rect x="440" y="35" width="90" height="30" class="svg-fill-gold"/>
+      <line x1="30" y1="65" x2="530" y2="65" class="svg-stroke" stroke-width="1.2"/>
+      <g class="svg-txt" style="font-size:10px"><text x="36" y="54">Reject: ρ &gt; 0</text><text x="124" y="54">Don't know</text><text x="218" y="54">Cannot reject: ρ = 0</text><text x="374" y="54">Don't know</text><text x="446" y="54">Reject: ρ &lt; 0</text></g>
+      <g class="svg-txtm"><text x="26" y="82">0</text><text x="112" y="82">d_L</text><text x="182" y="82">d_U</text><text x="276" y="82">2</text><text x="352" y="82">4−d_U</text><text x="424" y="82">4−d_L</text><text x="524" y="82">4</text></g>
+      <text x="30" y="108" class="svg-txtm">Example: d_L = 1.528, d_U = 1.601, 4−d_U = 2.399, 4−d_L = 2.472. A DW of 0.80 &lt; d_L: positive serial correlation.</text>
+    </svg>
+    <figcaption>The DW decision chart.</figcaption>
+  </figure>
+  <div class="box key"><div class="lbl">Durbin–Watson critical values, \(\alpha = 0.05\) (Savin–White bounds; \(k\) = regressors excluding the constant)</div>
+    <div class="tw"><table>
+      <tr><th>\(n\)</th><th>\(d_L\) (k=1)</th><th>\(d_U\)</th><th>\(d_L\) (k=2)</th><th>\(d_U\)</th><th>\(d_L\) (k=3)</th><th>\(d_U\)</th><th>\(d_L\) (k=4)</th><th>\(d_U\)</th><th>\(d_L\) (k=5)</th><th>\(d_U\)</th></tr>
+      <tr><td>10</td><td class="num">0.88</td><td class="num">1.32</td><td class="num">0.70</td><td class="num">1.64</td><td class="num">0.53</td><td class="num">2.02</td><td class="num">0.38</td><td class="num">2.41</td><td class="num">0.24</td><td class="num">2.82</td></tr>
+      <tr><td>15</td><td class="num">1.08</td><td class="num">1.36</td><td class="num">0.95</td><td class="num">1.54</td><td class="num">0.82</td><td class="num">1.75</td><td class="num">0.69</td><td class="num">1.97</td><td class="num">0.56</td><td class="num">2.21</td></tr>
+      <tr><td><strong>20</strong></td><td class="num">1.20</td><td class="num">1.41</td><td class="num">1.10</td><td class="num">1.54</td><td class="num"><strong>1.00</strong></td><td class="num"><strong>1.68</strong></td><td class="num">0.90</td><td class="num">1.83</td><td class="num">0.79</td><td class="num">1.99</td></tr>
+      <tr><td>25</td><td class="num">1.29</td><td class="num">1.45</td><td class="num">1.24</td><td class="num">1.55</td><td class="num">1.18</td><td class="num">1.65</td><td class="num">1.12</td><td class="num">1.74</td><td class="num">1.06</td><td class="num">1.83</td></tr>
+      <tr><td>30</td><td class="num">1.35</td><td class="num">1.49</td><td class="num">1.28</td><td class="num">1.57</td><td class="num">1.21</td><td class="num">1.65</td><td class="num">1.14</td><td class="num">1.74</td><td class="num">1.07</td><td class="num">1.83</td></tr>
+      <tr><td>40</td><td class="num">1.44</td><td class="num">1.54</td><td class="num">1.39</td><td class="num">1.60</td><td class="num">1.34</td><td class="num">1.66</td><td class="num">1.29</td><td class="num">1.72</td><td class="num">1.23</td><td class="num">1.79</td></tr>
+      <tr><td>50</td><td class="num">1.50</td><td class="num">1.59</td><td class="num">1.46</td><td class="num">1.63</td><td class="num">1.42</td><td class="num">1.67</td><td class="num">1.38</td><td class="num">1.72</td><td class="num">1.34</td><td class="num">1.77</td></tr>
+      <tr><td>100</td><td class="num">1.65</td><td class="num">1.69</td><td class="num">1.63</td><td class="num">1.72</td><td class="num">1.61</td><td class="num">1.74</td><td class="num">1.59</td><td class="num">1.76</td><td class="num">1.57</td><td class="num">1.78</td></tr>
+    </table></div>
+    <p>As \(n\) grows both bounds move towards 2 and the inconclusive region shrinks.</p>
+  </div>
+  <div class="box ex"><div class="lbl">In class · a worked example with the table</div>
+    <p>Regression with \(n = 20\) observations and \(k = 3\) regressors plus the constant: \(d_L = 1.00\), \(d_U = 1.68\), so \(4 - d_U = 2.32\) and \(4 - d_L = 3.00\).</p>
+    <div class="tw"><table>
+      <tr><th>Observed \(d\)</th><th>Where it falls</th><th>Decision</th><th>\(\hat\rho \approx 1 - d/2\)</th></tr>
+      <tr><td class="num">0.50</td><td>\(d < d_L\)</td><td>reject \(H_0\): positive autocorrelation</td><td class="num">0.75</td></tr>
+      <tr><td class="num">1.56</td><td>\(d_L \le d \le d_U\)</td><td>inconclusive: we don't know</td><td class="num">0.22</td></tr>
+      <tr><td class="num">1.97</td><td>\(d_U < d < 4 - d_U\)</td><td>cannot reject \(H_0\): no serial correlation</td><td class="num">0.02</td></tr>
+      <tr><td class="num">2.50</td><td>\(4 - d_U \le d \le 4 - d_L\)</td><td>inconclusive</td><td class="num">−0.25</td></tr>
+      <tr><td class="num">3.50</td><td>\(d > 4 - d_L\)</td><td>reject \(H_0\): negative autocorrelation</td><td class="num">−0.75</td></tr>
+    </table></div>
+    <p>Exam tip: always state \(n\), \(k\), the two bounds, the interval where \(d\) falls, and the conclusion in words.</p>
+  </div>
+  <p>DW has restrictive assumptions: it tests AR(1) only, has an inconclusive region, assumes non-stochastic regressors, and is not valid with a <strong>lagged dependent variable</strong> among the regressors (\(y_{t-1}\) on the right-hand side biases it towards 2). For Longley, DW = 2.56: slightly above 2, mild negative correlation at most. In the simulated regression of Chapter 12, DW = 0.68, so \(\hat\rho \approx 1 - 0.68/2 = 0.66\): strong positive autocorrelation.</p>
+```
+
+## The Breusch–Godfrey test {#ch13-s4}
+
+```{=html}
+  <p>A more general LM test for autocorrelation of order \(r\), which does not assume AR(1):</p>
+  \[ u_t = \rho_1 u_{t-1} + \rho_2 u_{t-2} + \dots + \rho_r u_{t-r} + \varepsilon_t, \qquad H_0: \rho_1 = \dots = \rho_r = 0. \]
+  <p>Estimate the regression by OLS, obtain \(\hat u_t\), regress \(\hat u_t\) on the original regressors and on \(\hat u_{t-1},\dots,\hat u_{t-r}\) (pre-sample lagged residuals set to zero), and compute \(LM = (T-r)R^2_{aux} \sim \chi^2(r)\); reject \(H_0\) if \(LM > \chi^2_{r,\alpha}\). It works with lagged dependent variables and has no inconclusive region.</p>
+  <div class="box ex"><div class="lbl">In Python · Breusch–Godfrey with 4 lags on the monthly regression of Chapter 12 (\(T = 564\))</div>
+<pre>
+from statsmodels.stats.diagnostic import acorr_breusch_godfrey
+lm, lm_p, f, f_p = acorr_breusch_godfrey(m, nlags=4)
+
+Breusch-Godfrey LM test,  H0: no serial correlation up to 4 lags
+LM = T*R2_aux = 564 * 0.896 = 505.2   Prob. Chi-Square(4) = 5e-108
+F-statistic    = 1197.1               Prob. F(4, 557)     = 8e-272
+
+Auxiliary regression  resid ~ xt + zt + resid(-1) + ... + resid(-4):   R-squared = 0.896
+resid(-1)   0.9653  (t = 23.03)     resid(-2)  -0.0024  (t = -0.04)
+resid(-3)   0.0205  (t =  0.35)     resid(-4)  -0.0403  (t = -0.96)
+</pre>
+    <p>\(LM = 505 \gg \chi^2_{0.05}(4) = 9.49\): overwhelming rejection, consistent with DW = 0.11 (\(\hat\rho \approx 0.95\)). Only the first lag matters: the errors are close to a random walk, and the regression almost certainly misses a dynamic term (a lag of \(y\), or a trend the regressors share). <code>statsmodels</code> uses \(T R^2_{aux}\) with the pre-sample residuals set to zero.</p>
+  </div>
+  <div class="box key"><div class="lbl">Durbin–Watson vs Breusch–Godfrey</div>
+    <div class="tw"><table>
+      <tr><th></th><th>Durbin–Watson</th><th>Breusch–Godfrey</th></tr>
+      <tr><td>Order tested</td><td>AR(1) only</td><td>AR(p), any order</td></tr>
+      <tr><td>With lagged dependent variable</td><td>not valid</td><td>valid</td></tr>
+      <tr><td>Inconclusive region</td><td>yes</td><td>no</td></tr>
+      <tr><td>Ease of use</td><td>one number, printed by default</td><td>one auxiliary regression</td></tr>
+      <tr><td>Power</td><td>good for AR(1)</td><td>better, more general</td></tr>
+    </table></div>
+    <p>Use Breusch–Godfrey as the primary test and DW as the quick check in the bottom block of the output.</p>
+  </div>
+```
+
+## Remedies {#ch13-s5}
+
+```{=html}
+  <ul>
+    <li><strong>Re-specification</strong>: include lagged variables and dummies (particularly with seasonal data). Serial correlation is often a symptom of a missing dynamic.</li>
+    <li><strong>Newey–West standard errors</strong>: keep OLS and fix the standard errors, like the White correction; Newey–West corrects for both serial correlation and heteroskedasticity (HAC). In Python: <code>.fit(cov_type='HAC', cov_kwds={'maxlags': 4})</code>.</li>
+    <li><strong>Generalised least squares</strong> for AR(1) errors. Substituting \(u_t = \rho u_{t-1} + \varepsilon_t\) and lagging the model once gives the quasi-differenced equation, for \(t = 2, \dots, T\),
+      \[ y_t - \rho y_{t-1} = \beta_1(1-\rho) + \beta_2(x_{2t} - \rho x_{2,t-1}) + \beta_3(x_{3t} - \rho x_{3,t-1}) + \varepsilon_t, \]
+      whose error \(\varepsilon_t\) is homoskedastic and uncorrelated; OLS on the transformed data gives the GLS estimates. Two problems: the first observation is lost in creating the lags (<strong>Prais–Winsten</strong> keeps it by transforming it as \(\sqrt{1-\rho^2}\,y_1\) \({}= \beta_1\sqrt{1-\rho^2}\) \({}+ \beta_2\sqrt{1-\rho^2}\,x_{21}\) \({}+ \dots\); dropping it is <strong>Cochrane–Orcutt</strong>), and \(\rho\) is unknown and must be estimated (<strong>feasible GLS</strong>): from the DW statistic (\(\hat\rho = 1 - DW/2\)), or from the OLS residuals (regress \(\hat u_t\) on \(\hat u_{t-1}\)), then iterate: transform, re-estimate, re-estimate \(\hat\rho\) from the new residuals, until \(\hat\rho\) converges.</li>
+  </ul>
+  <div class="box key"><div class="lbl">GLS for AR(1) errors in matrix form</div>
+    \[ \Omega = \frac{\sigma_\varepsilon^2}{1-\rho^2}\begin{pmatrix} 1 & \rho & \rho^2 & \cdots & \rho^{T-1}\\ \rho & 1 & \rho & \cdots & \rho^{T-2}\\ \rho^2 & \rho & 1 & \cdots & \rho^{T-3}\\ \vdots & \vdots & \vdots & \ddots & \vdots\\ \rho^{T-1} & \rho^{T-2} & \rho^{T-3} & \cdots & 1 \end{pmatrix}, \qquad
+       \hat\beta_{GLS} = (X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y, \quad \operatorname{Var}(\hat\beta_{GLS}) = (X'\Omega^{-1}X)^{-1}. \]
+    <p>The quasi-differencing above is the transformation \(P\) with \(P'P \propto \Omega^{-1}\): the same GLS formula as for heteroskedasticity, with a different \(\Omega\).</p>
+  </div>
+  <div class="box ex"><div class="lbl">In Python · Prais–Winsten on the simulated regression of Chapter 12</div>
+<pre>
+Prais-Winsten (AR(1) correction), rho = 0.657 (3 iterations)   OLS for comparison
+            coef   std err       t                                 coef   std err       t
+const     2.2504     0.193  11.69                                2.2438     0.088  25.48
+x1        0.6470     0.036  18.09                                0.6799     0.058  11.72
+x2       -0.4405     0.089  -4.95                               -0.4553     0.142  -3.21
+Durbin-Watson: 1.987      AIC: 1364                             Durbin-Watson: 0.686   AIC: 1591
+</pre>
+    <p>After the transformation DW is 1.99: the serial correlation is gone, and \(\hat\rho = 0.657 \approx 1 - 0.686/2\) (Methods A and B agree). <em>All</em> coefficients move (0.68 → 0.65, −0.46 → −0.44; the truth is 0.65, −0.45): GLS is a different estimator. The standard error on \(x_1\) falls from 0.058 to 0.036: this is the efficiency gain of GLS (Aitken's theorem, \(\operatorname{Var}(\hat\beta_{GLS}) \le \operatorname{Var}(\hat\beta_{OLS})\)). But the OLS 0.058 is itself wrong, and Prais–Winsten still ignores the heteroskedasticity; the table below sorts out which numbers to believe.</p>
+  </div>
+  <div class="box key"><div class="lbl">Heteroskedasticity vs serial correlation · summary</div>
+    <div class="tw"><table>
+      <tr><th></th><th>Heteroskedasticity</th><th>Serial correlation</th></tr>
+      <tr><td>Common in</td><td>cross-sections</td><td>time series</td></tr>
+      <tr><td>OLS biased?</td><td>no</td><td>no</td></tr>
+      <tr><td>OLS efficient?</td><td>no (not BLUE)</td><td>no (not BLUE)</td></tr>
+      <tr><td>Standard errors</td><td>incorrect</td><td>biased, usually too small</td></tr>
+      <tr><td>Tests</td><td>Breusch–Pagan, White, Goldfeld–Quandt</td><td>Durbin–Watson, Breusch–Godfrey</td></tr>
+      <tr><td>Best test</td><td>White (large \(n\))</td><td>Breusch–Godfrey</td></tr>
+      <tr><td>GLS form</td><td>weighted least squares</td><td>quasi-differencing</td></tr>
+      <tr><td>Quick fix</td><td>White (HC) standard errors</td><td>Newey–West (HAC) standard errors</td></tr>
+      <tr><td>Best solution</td><td>WLS / FGLS</td><td>FGLS (Cochrane–Orcutt, Prais–Winsten), or add the missing dynamics</td></tr>
+    </table></div>
+    <p>Practical recommendations: always test (BP or White; plot the residuals over time and run BG); if detected, robust standard errors are the quick fix, WLS/FGLS the better one when the error structure can be modelled; for serial correlation first check for omitted dynamics (add lags), then Newey–West, then FGLS; report OLS and the corrected results side by side.</p>
+  </div>
+  <div class="box ex"><div class="lbl">Putting it together · same data, six estimates and the truth</div>
+    <p>The simulated regression used in Chapters 12–13 (\(n = 400\), errors both heteroskedastic and AR(1) with \(\rho = 0.66\); true \(\beta = (2,\ 0.65,\ -0.45)\)). Coefficient (standard error). The last two rows are the true sampling standard deviations of each estimator, from 5,000 Monte Carlo replications of the same design: the number every standard error is trying to estimate.</p>
+    <div class="tw"><table>
+      <tr><th></th><th>OLS (wrong SEs)</th><th>OLS + White (HC1)</th><th>OLS + Newey–West (HAC, 4 lags)</th><th>WLS (FGLS, hetero)</th><th>Prais–Winsten (FGLS, AR(1))</th><th>Prais–Winsten + HC (both)</th></tr>
+      <tr><td>const</td><td class="num">2.244 (0.088)</td><td class="num">2.244 (0.088)</td><td class="num">2.244 (0.146)</td><td class="num">2.272 (0.071)</td><td class="num">2.250 (0.193)</td><td class="num">2.250 (0.192)</td></tr>
+      <tr><td>\(x_1\)</td><td class="num">0.680 (0.058)</td><td class="num">0.680 (0.082)</td><td class="num">0.680 (0.078)</td><td class="num">0.675 (0.072)</td><td class="num">0.647 (0.036)</td><td class="num">0.647 (0.048)</td></tr>
+      <tr><td>\(x_2\)</td><td class="num">−0.455 (0.142)</td><td class="num">−0.455 (0.144)</td><td class="num">−0.455 (0.139)</td><td class="num">−0.418 (0.116)</td><td class="num">−0.441 (0.089)</td><td class="num">−0.441 (0.096)</td></tr>
+      <tr><td>t on \(x_1\)</td><td class="num">11.7</td><td class="num">8.3</td><td class="num">8.7</td><td class="num">9.4</td><td class="num">18.1</td><td class="num">13.5</td></tr>
+      <tr><td>Durbin–Watson</td><td class="num">0.69</td><td class="num">0.69</td><td class="num">0.69</td><td class="num">0.54</td><td class="num">1.99</td><td class="num">1.99</td></tr>
+      <tr><td>Coefficients</td><td>OLS</td><td><strong>same as OLS</strong></td><td><strong>same as OLS</strong></td><td><strong>new</strong></td><td><strong>new</strong></td><td>as Prais–Winsten</td></tr>
+      <tr><td><strong>True sd of \(\hat\beta_1\)</strong> (Monte Carlo)</td><td class="num">0.081</td><td class="num">0.081</td><td class="num">0.081</td><td class="num">0.071</td><td class="num">0.058</td><td class="num">0.058</td></tr>
+      <tr><td><strong>True sd of \(\hat\beta_2\)</strong> (Monte Carlo)</td><td class="num">0.138</td><td class="num">0.138</td><td class="num">0.138</td><td class="num">0.104</td><td class="num">0.104</td><td class="num">0.104</td></tr>
+    </table></div>
+    <p><strong>OLS lies about itself.</strong> Its printed se\((x_1) = 0.058\) against a true sd of 0.081. Robust standard errors (White 0.082, Newey–West 0.078) never move \(\hat\beta\), they only replace \(\hat\sigma^2(X'X)^{-1}\) with the sandwich \((X'X)^{-1}X'\hat\Omega X(X'X)^{-1}\), and they get the truth right; the OLS \(t = 11.7\) was an illusion, the honest value is about 8. <strong>GLS is a different, more efficient estimator.</strong> Prais–Winsten has true sd \(0.058 < 0.081\): Aitken's theorem at work, and it removes the autocorrelation (\(d\) from 0.69 to 1.99). WLS is also more efficient (0.071) but leaves the autocorrelation in (\(d = 0.54\)), so its printed standard errors are not valid. <strong>Each FGLS cures one disease.</strong> Prais–Winsten ignores the heteroskedasticity, so its printed 0.036 is too optimistic (truth 0.058); the usual practice is Prais–Winsten <em>with</em> HC standard errors (0.048, last column). Never read "valid" off a column: ask which assumption each standard error still needs.</p></p>
+  </div>
+```
+
+## How robust standard errors are computed: sandwiches, clusters, bootstrap, Monte Carlo {#ch13-s6}
+
+```{=html}
+  <p>Everything above produced a standard error from a formula. This section explains what the formulas do numerically, and introduces three tools you will meet in every applied paper: cluster-robust standard errors, the bootstrap, and Monte Carlo simulation (the method behind the tables in Chapter 9).</p>
+  <div class="box def"><div class="lbl">The sandwich, and how White and Newey–West fill it</div>
+    <p>The true variance of OLS under \(\Omega \ne I\) is \((X'X)^{-1}\,[X'\Sigma X]\,(X'X)^{-1}\) with \(\Sigma = E(uu')\): two slices of bread \((X'X)^{-1}\) around the "meat" \(X'\Sigma X = \sum_t\sum_s \sigma_{ts}\,x_t x_s'\). We cannot estimate the \(T \times T\) matrix \(\Sigma\) from \(T\) residuals, but we can estimate the \(K \times K\) meat, which is all that matters:</p>
+    <ul>
+      <li><strong>White (HC0):</strong> keep only the diagonal and replace \(\sigma_t^2\) by \(\hat u_t^2\): \(\widehat{\text{meat}} = \sum_t \hat u_t^2\, x_t x_t'\). Each squared residual is a noisy but unbiased guess of its own variance, and summing \(T\) of them averages the noise away. HC1 multiplies by \(T/(T-K)\); HC2 and HC3 divide each \(\hat u_t^2\) by \((1 - h_t)\) or \((1-h_t)^2\), where \(h_t\) is the leverage, to undo the fact that OLS residuals are too small at influential points. HC3 is the one to use in small samples.</li>
+      <li><strong>Newey–West (HAC):</strong> add the off-diagonal terms up to lag \(L\), with weights that decline to zero so the estimate stays positive definite: \(\widehat{\text{meat}}\) \({}= \sum_t \hat u_t^2 x_t x_t'\) \({}+ \sum_{j=1}^{L} w_j \sum_t \hat u_t \hat u_{t-j}\,(x_t x_{t-j}' + x_{t-j} x_t')\), with Bartlett weights \(w_j = 1 - j/(L+1)\). The lag \(L\) is a tuning choice: a common rule is \(L = \lfloor 4 (T/100)^{2/9} \rfloor\) (4 for \(T \approx 100\)–\(400\)); too few lags leaves autocorrelation out, too many adds noise.</li>
+    </ul>
+    <p>Both are <em>consistent</em>, not unbiased: they work because \(T \to \infty\). In small samples they tend to understate the uncertainty, which is why the bootstrap below is often preferred when \(T\) is small.</p>
+  </div>
+  <div class="box def"><div class="lbl">Cluster-robust standard errors</div>
+    <p>Often the errors are correlated <em>within groups</em> and independent across them: all months of the same firm, all students of the same school, all countries in the same region, all observations of the same trading day. Then \(\Sigma\) is block-diagonal, one block per cluster \(g = 1, \dots, G\), and the natural estimator sums the meat cluster by cluster:</p>
+    \[ \widehat{\operatorname{Var}}_{CL}(\hat\beta) = (X'X)^{-1}\Big(\sum_{g=1}^{G} X_g'\,\hat u_g \hat u_g'\,X_g\Big)(X'X)^{-1}, \]
+    <p>which allows any correlation and any heteroskedasticity inside a cluster (it is White applied to clusters, and HAC with the "lag" replaced by group membership). What matters for its accuracy is the number of clusters \(G\), not \(T\): with fewer than about 40–50 clusters the standard errors are unreliable and a cluster bootstrap or small-sample corrections are used. Rule: cluster at the level at which the sampling or the shocks are correlated, and never at a level with a handful of groups. In Python: <code>m.fit(cov_type='cluster', cov_kwds={'groups': df.firm_id})</code>. In finance, two-way clustering by firm and by time (Petersen, 2009) is standard for panel regressions.</p>
+  </div>
+  <div class="box def"><div class="lbl">The bootstrap</div>
+    <p>Instead of deriving the sampling distribution of \(\hat\beta\) from a formula, <em>re-create</em> it by resampling the data we have (Efron, 1979). The idea: our sample is the best picture we have of the population, so draw new samples from it, re-estimate, and look at how much \(\hat\beta\) moves.</p>
+    <ol class="steps">
+      <li>Draw a bootstrap sample of size \(T\) <strong>with replacement</strong> from the \(T\) observations \((y_t, x_t)\) (some rows appear twice, some not at all).</li>
+      <li>Estimate the regression on it: \(\hat\beta^{(b)}\).</li>
+      <li>Repeat \(B\) times (\(B = 999\) or more). The standard deviation of \(\hat\beta^{(1)}, \dots, \hat\beta^{(B)}\) is the <strong>bootstrap standard error</strong>; the 2.5th and 97.5th percentiles give a 95% confidence interval that need not be symmetric.</li>
+    </ol>
+    <p>Which resampling scheme matters, because it must respect the dependence in the data:</p>
+    <ul>
+      <li><strong>Pairs bootstrap</strong> (resample rows, as above): robust to heteroskedasticity, the default for cross-sections.</li>
+      <li><strong>Residual bootstrap</strong>: keep \(X\) fixed, resample the residuals \(\hat u_t\) and rebuild \(y^{(b)} = X\hat\beta + \hat u^{(b)}\); more precise but assumes homoskedasticity. The <strong>wild bootstrap</strong> multiplies each residual by a random \(\pm 1\) instead, keeping its size: heteroskedasticity-robust and good in small samples.</li>
+      <li><strong>Block bootstrap</strong>: for time series, resample blocks of consecutive observations (length \(\ell \approx T^{1/3}\)) so that the serial correlation inside the blocks survives; the analogue of HAC.</li>
+      <li><strong>Cluster bootstrap</strong>: resample whole clusters; the analogue of cluster-robust standard errors and the fix when \(G\) is small.</li>
+    </ul>
+<pre><code>import numpy as np
+B = 999; T = len(df); boot = np.empty((B, 3))
+rng = np.random.default_rng(0)
+for b in range(B):
+    idx = rng.integers(0, T, T)                      # pairs bootstrap: rows with replacement
+    boot[b] = smf.ols('y ~ x1 + x2', df.iloc[idx]).fit().params
+se_boot = boot.std(axis=0, ddof=1)                   # bootstrap standard errors
+ci_x1 = np.percentile(boot[:, 1], [2.5, 97.5])       # percentile interval for x1</code></pre>
+    <p>On the \(n = 400\) regression above, the pairs bootstrap (\(B = 999\)) gives se\((x_1) \approx 0.082\), the same as White's HC1, as it should: both are robust to heteroskedasticity and ignore the serial correlation. A block bootstrap with blocks of 8 gives 0.076, close to Newey–West (0.078) and to the Monte Carlo truth (0.081). The bootstrap also works for anything without a formula: the standard error of a turning point \(-\hat\beta_1/(2\hat\beta_2)\), of an elasticity at the means, of a Sharpe ratio.</p>
+  </div>
+  <div class="box def"><div class="lbl">Monte Carlo simulation</div>
+    <p>The bootstrap resamples the real data; a <strong>Monte Carlo</strong> experiment generates artificial data from a model we choose, so that we <em>know the truth</em> and can see how an estimator or a test behaves. This is how the omitted-variable table of Chapter 9 was produced, how the "size" of the Jarque–Bera test at \(T = 30\) was checked in the game, and how every test's critical values were originally tabulated (the Durbin–Watson bounds included).</p>
+    <ol class="steps">
+      <li>Choose the data-generating process: \(y = 1 + 1.0\,x_1 + \beta_2 x_2 + u\), the distribution of \(u\), \(T\).</li>
+      <li>Draw a sample, estimate, record what you care about (\(\hat\beta_1\), its reported s.e., whether a test rejects).</li>
+      <li>Repeat \(R\) times (5000 in Chapter 9). Across replications: the mean of \(\hat\beta_1\) minus the truth is the <strong>bias</strong>; the standard deviation is the <strong>true sampling variability</strong>, to compare with the average reported standard error; the share of rejections under a true \(H_0\) is the <strong>size</strong> of the test (should be 5%), and under a false \(H_0\) its <strong>power</strong>.</li>
+    </ol>
+    <p>Monte Carlo answers questions theory leaves open ("how bad are OLS standard errors when \(\rho = 0.95\) and \(T = 50\)?") at the cost of being specific to the DGP you chose; the bootstrap answers "how uncertain is <em>my</em> estimate?" without a DGP, at the cost of resting on one sample. Together with the analytic sandwiches they are the three ways a modern paper reports uncertainty.</p>
+  </div>
+  <div class="box key"><div class="lbl">Which one, when</div>
+    <div class="tw"><table>
+      <tr><th>Situation</th><th>Standard errors</th><th>Python</th></tr>
+      <tr><td>Cross-section, heteroskedasticity suspected</td><td>White HC3 (small \(n\)) / HC1; or pairs or wild bootstrap</td><td><code>cov_type='HC3'</code></td></tr>
+      <tr><td>Time series, autocorrelation</td><td>Newey–West with \(L \approx 4(T/100)^{2/9}\); or block bootstrap</td><td><code>cov_type='HAC'</code></td></tr>
+      <tr><td>Panel / grouped data</td><td>cluster by the group (firm, school, country); two-way in finance panels; cluster bootstrap if \(G < 50\)</td><td><code>cov_type='cluster'</code></td></tr>
+      <tr><td>Non-linear function of coefficients, no formula</td><td>bootstrap (or the delta method)</td><td>loop as above</td></tr>
+      <tr><td>Checking an estimator or a test before using it</td><td>Monte Carlo with a known DGP</td><td>loop with a chosen DGP</td></tr>
+    </table></div>
+    <p>None of these changes \(\hat\beta\). If the problem is efficiency or bias, the answer is a different estimator (GLS, or fixing the specification), not a different standard error.</p>
+  </div>
+
+  <div class="box key"><div class="lbl">Summary · the diagnostic checklist from Week 4</div>
+    <div class="tw"><table>
+      <tr><th>Problem</th><th>\(H_0\)</th><th>Tests</th><th>Python output</th></tr>
+      <tr><td>Non-normality</td><td>residuals normal</td><td>Jarque–Bera, Omnibus</td><td><code>Prob(JB)</code>, <code>Prob(Omnibus)</code>, Skew, Kurtosis</td></tr>
+      <tr><td>Multicollinearity</td><td>—</td><td>correlations, VIF, condition number &gt; 30</td><td><code>Cond. No.</code></td></tr>
+      <tr><td>Heteroskedasticity</td><td>homoskedasticity</td><td>White, Breusch–Pagan, Goldfeld–Quandt</td><td><code>het_white</code>, <code>het_breuschpagan</code></td></tr>
+      <tr><td>Serial correlation</td><td>no serial correlation</td><td>Durbin–Watson, Breusch–Godfrey</td><td><code>Durbin-Watson</code>, <code>acorr_breusch_godfrey</code></td></tr>
+      <tr><td>Parameter instability</td><td>same coefficients</td><td>Chow, predictive failure</td><td>manual (three regressions)</td></tr>
+    </table></div>
+  </div>
+```
+
+## Quick quiz {#ch13-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="13"></div>
+```
+

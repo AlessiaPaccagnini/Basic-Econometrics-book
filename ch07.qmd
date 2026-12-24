@@ -1,0 +1,211 @@
+# Hypothesis testing: the t-test {#ch7}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 7 · Weeks 3–4</div>
+  <p class="lede">Is an estimated coefficient good from a statistical point of view? Four ingredients: a distribution, a null hypothesis, a statistic and a significance level.</p>
+  <div class="box goals" id="ch7-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="7-0"><span>list the four ingredients of a test</span></label></li>
+      <li><label><input type="checkbox" data-can="7-1"><span>compute a t-statistic and decide with the critical value, the p-value or the confidence interval</span></label></li>
+      <li><label><input type="checkbox" data-can="7-2"><span>build a confidence interval for a coefficient</span></label></li>
+      <li><label><input type="checkbox" data-can="7-3"><span>explain type I and type II errors and how the significance level trades them off</span></label></li>
+      <li><label><input type="checkbox" data-can="7-4"><span>test Jensen's alpha in a CAPM regression</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch7-s1">Ingredient 1 · the estimator must have a distribution</a> → <a href="#ch7-s2">Ingredient 2 · a null hypothesis</a> → <a href="#ch7-s3">Ingredient 3 · a statistic</a> → <a href="#ch7-s4">Ingredient 4 · significance level and rejection area</a> → <a href="#ch7-s6">p-values</a> → <a href="#ch7-s7">Confidence intervals</a> → <a href="#ch7-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch7-s5">Type I and type II errors</a> → <a href="#ch7-s8">A financial application: Jensen's alpha</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch7-gstat"></span></p>
+  </div>
+
+  <p>Testing means evaluating whether \(\hat\beta\) is statistically different from zero. If \(\hat\beta \ne 0\) in the statistical sense we say the coefficient is <strong>statistically significant</strong>. The starting point is that OLS estimates are themselves random variables: their value depends on the sample, the sample is random, so the estimate is random too. If we observed the whole population there would be no distribution. We use the information in the sample to make inferences about the population.</p>
+  <p>Why normal? OLS estimators are linear functions of the data (\(\hat\beta = \sum_t w_t y_t\)), and a weighted sum of normal random variables is normal; the data are normal if the errors are. If the errors are not normal, \(\hat\beta\) is still approximately normal in large samples by the central limit theorem, provided the other assumptions hold.</p>
+```
+
+## Ingredient 1 · the estimator must have a distribution {#ch7-s1}
+
+```{=html}
+  <p>Using the weak assumption \(U \overset{i.i.d.}{\sim} N(0, \sigma^2 I)\) and the fact that \(\hat\beta\) is a linear function of \(U\),</p>
+  \[ \hat\beta \sim N\big(\beta,\; \sigma^2 (X'X)^{-1}\big), \]
+  <p>with \(\operatorname{Var}(\hat\beta) = \sigma^2(X'X)^{-1}\) from Chapter 5.</p>
+```
+
+## Ingredient 2 · a null hypothesis {#ch7-s2}
+
+```{=html}
+  <p>Under \(H_0\) (the null) we have a statement we want to verify with a test, for example \(H_0: \beta = 2\), \(H_0: \beta = -5\), \(H_0: \beta_2 = \beta_3 + \beta_4\), or \(H_0: \beta = 0.5\) if theory suggests that value. The standard one, which checks the statistical significance of a coefficient, is</p>
+  \[ H_0: \beta_j = 0 . \]
+  <p>We also need an alternative \(H_1\), which is the case in which \(H_0\) is not true:</p>
+  \[ H_1: \beta_j \ne 0 \;\;(\text{two-sided test}), \qquad H_1: \beta_j > 0 \text{ or } \beta_j < 0 \;\;(\text{one-sided test}). \]
+```
+
+## Ingredient 3 · a statistic {#ch7-s3}
+
+```{=html}
+  <p>Start from the standardised normal,</p>
+  \[ z_{\hat\beta_j} = \frac{\hat\beta_j - \beta_j}{\sqrt{\operatorname{Var}(\hat\beta_j)}} = \frac{\hat\beta_j - \beta_j}{\sqrt{\sigma^2 (X'X)^{-1}_{jj}}} \sim N(0,1), \]
+  <p>where \((X'X)^{-1}_{jj}\) is the \(j\)-th diagonal element. The problem is that \(\sigma^2\) is unknown: we need an estimator for the variance of the errors.</p>
+  <div class="box key"><div class="lbl">Key result · unbiased estimator of \(\sigma^2\)</div>
+    \[ \hat\sigma^2 = \frac{\text{RSS}}{T-K} = \frac{\sum_t \hat u_t^2}{T-K} = \frac{\hat U'\hat U}{T-K}, \qquad \frac{(T-K)\,\hat\sigma^2}{\sigma^2} \sim \chi^2(T-K). \]
+  </div>
+  <p>Dividing the standard normal by the square root of an independent \(\chi^2\) over its degrees of freedom gives a Student's \(t\):</p>
+  \[
+  \frac{\dfrac{\hat\beta_j - \beta_j}{\sqrt{\sigma^2 (X'X)^{-1}_{jj}}}}{\sqrt{\dfrac{\hat\sigma^2}{\sigma^2}}}
+  = \frac{\hat\beta_j - \beta_j}{\sqrt{\hat\sigma^2 (X'X)^{-1}_{jj}}} \sim t(T-K).
+  \]
+  <div class="box key"><div class="lbl">Key result · the t-statistic</div>
+    \[ t = \frac{\hat\beta_j - \beta_{j,H_0}}{\sqrt{\widehat{\operatorname{Var}}(\hat\beta_j)}} = \frac{\hat\beta_j - \beta_{j,H_0}}{\text{s.e.}(\hat\beta_j)} \sim t(T-K). \]
+    <p>In words: \(t\) is a normal in which \(\sigma^2\) is replaced by its unbiased estimator \(\hat\sigma^2\), i.e. "\(t = \text{normal}/\sqrt{\chi^2}\)". The \(t\) distribution has heavier tails and a shorter bell than the normal; as \(T-K\) grows the two coincide. The denominator \(\sqrt{\widehat{\operatorname{Var}}(\hat\beta_j)}\) is the <strong>standard error</strong>, the <code>std err</code> column of the output. Degrees of freedom: with \(T = 100\) observations and \(K = 6\) regressors, \(T - K = 94\), the number of observations you do not "use up" to estimate the parameters.</p>
+    <p>Why a \(\chi^2\)? When you take the sum of squares of normally distributed random variables you get a chi-squared; RSS \(= \sum_t \hat u_t^2\) is such a sum because \(U \sim N(0,\sigma^2 I_T)\).</p>
+  </div>
+  <figure class="portrait"><img src="images/fig-03.jpg" alt="Portrait of William Sealy Gosset"><figcaption>William Sealy Gosset (1876–1937), "Student".</figcaption></figure>
+  <p><strong>Student's \(t\).</strong> The distribution was worked out by William Sealy Gosset, a chemist at the Guinness brewery in Dublin, to test whether a batch of beer was significantly different from the standard with the small samples a brewery can afford. Guinness forbade its employees to publish research, so his 1908 paper appeared under the pseudonym "Student", and the distribution has carried that name ever since.</p>
+  <div class="tw"><table>
+    <tr><th>Significance level (one tail)</th><th>N(0,1)</th><th>t(40)</th><th>t(4)</th></tr>
+    <tr><td>5%</td><td class="num">1.64</td><td class="num">1.68</td><td class="num">2.13</td></tr>
+    <tr><td>2.5%</td><td class="num">1.96</td><td class="num">2.02</td><td class="num">2.78</td></tr>
+    <tr><td>0.5%</td><td class="num">2.57</td><td class="num">2.70</td><td class="num">4.60</td></tr>
+  </table></div>
+  <p>In the limit \(t(\infty) = N(0,1)\). The reason for using the \(t\) rather than the normal is that we had to estimate \(\sigma^2\); with few degrees of freedom the critical values are much larger (2.78 instead of 1.96 for a two-sided 5% test with 4 degrees of freedom).</p>
+
+  <figure>
+    <svg viewBox="0 0 420 170" role="img" aria-label="Normal density and a Student t density with the same centre; the t has a lower peak and heavier tails">
+      <line x1="30" y1="140" x2="400" y2="140" class="svg-stroke" stroke-width="1.2"/>
+      <path d="M40 139 C 120 139, 160 20, 215 20 S 310 139, 390 139" fill="none" class="svg-stroke" stroke-width="1.8"/>
+      <path d="M40 132 C 120 128, 165 38, 215 38 S 310 128, 390 132" fill="none" class="svg-gold" stroke-width="1.8" stroke-dasharray="6 4"/>
+      <text x="238" y="30" class="svg-txt">Normal</text>
+      <text x="300" y="112" class="svg-txt">Student t</text>
+      <text x="206" y="158" class="svg-txtm">0</text>
+    </svg>
+    <figcaption>The \(t\) (dashed) has heavier tails than the normal, so its critical values are larger in small samples.</figcaption>
+  </figure>
+```
+
+## Ingredient 4 · significance level and rejection area {#ch7-s4}
+
+```{=html}
+  <p>Fix a significance level \(\alpha = 1\%, 5\%\) or \(10\%\). The density of the statistic under \(H_0\) is split into a non-rejection area of probability \(1-\alpha\) and a rejection area of probability \(\alpha\).</p>
+  <figure>
+    <svg viewBox="0 0 560 200" role="img" aria-label="Two bell curves: two-sided test with rejection areas alpha over two in each tail at plus and minus 1.96; one-sided test with rejection area alpha in the right tail only">
+      <g transform="translate(10,0)">
+        <path d="M20 150 C 70 150, 100 30, 135 30 S 200 150, 250 150 Z" class="svg-fill-soft"/>
+        <path d="M20 150 C 50 150, 65 115, 80 110 L 80 150 Z" class="svg-fill-gold"/>
+        <path d="M250 150 C 220 150, 205 115, 190 110 L 190 150 Z" class="svg-fill-gold"/>
+        <path d="M20 150 C 70 150, 100 30, 135 30 S 200 150, 250 150" fill="none" class="svg-stroke" stroke-width="1.6"/>
+        <line x1="20" y1="150" x2="250" y2="150" class="svg-stroke" stroke-width="1.2"/>
+        <line x1="80" y1="150" x2="80" y2="110" class="svg-stroke" stroke-width="1"/><line x1="190" y1="150" x2="190" y2="110" class="svg-stroke" stroke-width="1"/>
+        <text x="120" y="100" class="svg-txt">1 − α</text>
+        <text x="40" y="100" class="svg-txtm">α/2</text><text x="210" y="100" class="svg-txtm">α/2</text>
+        <text x="60" y="168" class="svg-txtm">−1.96</text><text x="178" y="168" class="svg-txtm">1.96</text>
+        <text x="20" y="190" class="svg-txt">Two-sided: H₁: β ≠ 0</text>
+      </g>
+      <g transform="translate(300,0)">
+        <path d="M20 150 C 70 150, 100 30, 135 30 S 200 150, 250 150 Z" class="svg-fill-soft"/>
+        <path d="M250 150 C 225 150, 212 125, 200 118 L 200 150 Z" class="svg-fill-gold"/>
+        <path d="M20 150 C 70 150, 100 30, 135 30 S 200 150, 250 150" fill="none" class="svg-stroke" stroke-width="1.6"/>
+        <line x1="20" y1="150" x2="250" y2="150" class="svg-stroke" stroke-width="1.2"/>
+        <line x1="200" y1="150" x2="200" y2="118" class="svg-stroke" stroke-width="1"/>
+        <text x="115" y="100" class="svg-txt">1 − α</text><text x="222" y="100" class="svg-txtm">α</text>
+        <text x="188" y="168" class="svg-txtm">1.645</text>
+        <text x="20" y="190" class="svg-txt">One-sided: H₁: β &gt; 0</text>
+      </g>
+    </svg>
+    <figcaption>Rejection areas (shaded gold) at \(\alpha = 5\%\). Two-sided: \(\alpha/2\) in each tail, critical value 1.96. One-sided: all of \(\alpha\) in one tail, critical value 1.645.</figcaption>
+  </figure>
+  <div class="box key"><div class="lbl">Decision rule</div>
+    <p>Compute the <strong>empirical</strong> \(t\) from the output and compare it with the <strong>critical</strong> \(t\) from the tables (for \(\alpha = 5\%\) two-sided and a large sample, \(t_{crit} = 1.96\)).</p>
+    <ul>
+      <li>\(|t_{emp}| > t_{crit}\): we are in the rejection area → <strong>reject \(H_0\)</strong>, the coefficient is significant.</li>
+      <li>\(|t_{emp}| < t_{crit}\): we <strong>cannot reject \(H_0\)</strong>.</li>
+    </ul>
+    <p>In a two-sided test take the absolute value of \(t\), because the rejection area is on both sides.</p>
+  </div>
+  <div class="box key"><div class="lbl">The test of significance approach, step by step</div>
+    <ol class="steps">
+      <li>Estimate \(\hat\beta\) and \(\text{SE}(\hat\beta)\) in the usual way.</li>
+      <li>Compute the test statistic \(t = (\hat\beta - \beta^*)/\text{SE}(\hat\beta)\), where \(\beta^*\) is the value of \(\beta\) under \(H_0\).</li>
+      <li>The statistic follows a \(t\) distribution with \(T-K\) degrees of freedom (\(T-2\) in the simple regression). The more degrees of freedom, the less cautious we need to be.</li>
+      <li>Choose the significance level \(\alpha\), also called the <strong>size</strong> of the test. 5% is conventional (a result as extreme as this would occur by chance alone only 5% of the time); 10% and 1% are also used.</li>
+      <li>Given \(\alpha\), determine the rejection and non-rejection regions (two tails of \(\alpha/2\) for a two-sided test; one tail of \(\alpha\) for a one-sided test, upper or lower).</li>
+      <li>Read the critical value(s) from the \(t\) tables.</li>
+      <li>Perform the test: if the statistic lies in the rejection region, reject \(H_0\); otherwise do not reject \(H_0\).</li>
+    </ol>
+  </div>
+  <div class="box ex"><div class="lbl">In class · a t-ratio with 12 degrees of freedom</div>
+    <p>From the three-regressor example of Chapter 4: intercept 1.10 (SE 1.35), slope −4.40 (SE 0.96). The t-ratios are \(1.10/1.35 = 0.81\) and \(-4.40/0.96 = -4.6\). With \(T - K = 15 - 3 = 12\) degrees of freedom, \(t_{crit} = 2.179\) at 5% (2.5% in each tail) and 3.055 at 1%. Do we reject \(H_0: \beta_1 = 0\)? No. \(H_0: \beta_2 = 0\)? Yes. The ratio of a coefficient to its standard error is called the <strong>t-ratio</strong>; it is what every regression table prints in the \(t\) column. A variable whose coefficient is not significant is not helping to explain \(y\), and is usually removed; the constant is the exception, there are good statistical reasons for always keeping it (Chapter 6).</p>
+  </div>
+
+  <div class="box ex"><div class="lbl">In class · \(\hat\beta = 5\), \(\widehat{\operatorname{Var}}(\hat\beta) = 1\)</div>
+    <p>You estimate \(\hat\beta_{OLS} = 5\) with estimated variance 1 and want to assess whether 5 is statistically significant. \(H_0: \beta = 0\) vs \(H_1: \beta \ne 0\), \(\alpha = 5\%\).</p>
+    \[ t_{emp} = \left|\frac{\hat\beta - \beta_{H_0}}{\sqrt{\widehat{\operatorname{Var}}(\hat\beta)}}\right| = \left|\frac{5 - 0}{\sqrt{1}}\right| = 5 . \]
+    <p>Since \(5 > 1.96\) we are in the rejection area: reject \(H_0\). The coefficient is statistically significant.</p>
+    <p>Second version (Week 4): \(\hat\beta_2 = 5\) with estimated standard error 2. Then \(t = |(5-0)/2| = 2.5 > 1.96\): reject \(H_0\) at 5%.</p>
+  </div>
+
+  <div class="box hw"><div class="lbl">Homework · one-sided test</div>
+    <p>With \(\hat\beta_{OLS} = 5\) and \(\widehat{\operatorname{Var}}(\hat\beta_{OLS}) = 1\), test \(H_0: \beta = 0\) against \(H_1: \beta > 0\) at \(\alpha = 5\%\). Find the one-sided critical value and write out the test.</p>
+    <details><summary>As solved in class (with SE = 2)</summary>
+      <p>\(H_0: \beta = 0\) vs \(H_1: \beta > 0\): one rejection region, in the right tail, of size \(\alpha = 5\%\), so \(t_{crit} = 1.64\) (large sample). Empirical \(t = (5-0)/2 = 2.5 > 1.64\): reject \(H_0\). With SE = 1 the empirical \(t\) is 5 and the conclusion is the same.</p>
+    </details>
+  </div>
+```
+
+## Type I and type II errors {#ch7-s5}
+
+```{=html}
+  <div class="tw"><table>
+    <tr><th></th><th>\(H_0\) is true</th><th>\(H_0\) is false</th></tr>
+    <tr><td>Reject \(H_0\) (significant)</td><td><strong>Type I error</strong> (probability \(\alpha\))</td><td>correct</td></tr>
+    <tr><td>Do not reject \(H_0\) (insignificant)</td><td>correct</td><td><strong>Type II error</strong></td></tr>
+  </table></div>
+  <p>The probability of a type I error is \(\alpha\), the size of the test. There is no free lunch: reducing the size from 5% to 1% makes the rejection criterion stricter, so we reject the null less often and the probability of a type II error (not rejecting a false null) rises. The only way to reduce both is to increase the sample size.</p>
+```
+
+## p-values {#ch7-s6}
+
+```{=html}
+  <div class="box def"><div class="lbl">Definition · p-value</div>
+    <p>The p-value is the probability, under \(H_0\), of observing a statistic at least as extreme as the empirical one (the probability that the critical \(t\) exceeds the empirical \(t\)). When the p-value is lower than \(\alpha\) (1%, 5%, 10%) we <strong>reject \(H_0\)</strong>.</p>
+  </div>
+  <p>The p-value is the exact significance level: the marginal \(\alpha\) at which we would be indifferent between rejecting and not rejecting. A large \(|t|\) gives a small p-value and vice versa. In the Longley output, <code>P>|t|</code> for UNEMP is 0.003 < 0.05: reject \(H_0\), unemployment is significant. For GNPDEFL it is 0.863: we cannot reject \(H_0\).</p>
+  <div class="box ex"><div class="lbl">In class · reading p-values</div>
+    <p>A p-value of 0.07: we reject \(H_0\) at 10% but <strong>not</strong> at 5% or 1%. A statistic \(t_{62} = 1.47\) has p-value 0.12 (two-sided; the slides round it): do we reject at 5%? No. At 10%? No. At 20%? Yes.</p>
+    <p>In published tables significance is shown with stars next to the coefficient, with the standard error in parentheses: \(\underset{(0.01)}{0.2}{}^{***}\) for the gold price means we reject \(H_0: \beta = 0\) at 1%; \({}^{**}\) at 5%; \({}^{*}\) at 10%.</p>
+  </div>
+```
+
+## Confidence intervals {#ch7-s7}
+
+```{=html}
+  <p>A \((1-\alpha)\) confidence interval for \(\beta_j\) is</p>
+  \[ \hat\beta_j \pm t_{crit} \times \text{s.e.}(\hat\beta_j). \]
+  <p>with lower bound \(\hat\beta_j - t_{crit}\,\hat\sigma_{\hat\beta_j}\) and upper bound \(\hat\beta_j + t_{crit}\,\hat\sigma_{\hat\beta_j}\). We are 95% confident that the interval contains the true (unknown) \(\beta_j\). Python reports it automatically at 5% (the columns <code>[0.025  0.975]</code>). It gives the same answer as the t-test: if the value of \(\beta\) under \(H_0\) is <strong>not</strong> inside the interval, reject \(H_0\); if the interval includes it, we cannot reject \(H_0\). For GNP the interval is \([-0.112, 0.040]\), which contains zero: not significant.</p>
+  <div class="box ex"><div class="lbl">In class · \(\hat\beta = 5\), SE = 2</div>
+    <p>With \(t_{crit} = 1.96 \approx 2\): \([5 - 2\times2,\ 5 + 2\times2] = [1, 9]\). Zero is not in the interval, so we reject \(H_0: \beta = 0\), consistent with the t-test above.</p>
+  </div>
+  <p>The two approaches always agree, because "do not reject" under the test of significance, \(-t_{crit} \le (\hat\beta - \beta^*)/\text{SE}(\hat\beta) \le t_{crit}\), rearranges to \(\hat\beta - t_{crit}\text{SE}(\hat\beta) \le \beta^* \le \hat\beta + t_{crit}\text{SE}(\hat\beta)\), which is the confidence-interval rule.</p>
+  <div class="box ex"><div class="lbl">In class · both approaches, and why the size matters</div>
+    <p>\(\hat y_t = \underset{(14.38)}{20.3} + \underset{(0.2561)}{0.5091}\,x_t\), \(T = 22\). Test \(H_0: \beta = 1\) against \(H_1: \beta \ne 1\). The critical value is \(t_{20;5\%} = 2.086\).</p>
+    <ul>
+      <li>Test of significance: \(t = (0.5091 - 1)/0.2561 = -1.917\), inside \((-2.086, 2.086)\): do not reject \(H_0\).</li>
+      <li>Confidence interval: \(0.5091 \pm 2.086\times0.2561\) \({}= (-0.0251,\ 1.0433)\); 1 lies inside: do not reject \(H_0\).</li>
+    </ul>
+    <p>The same data also do not reject \(H_0: \beta = 0\) (zero is in the interval too), but do reject \(H_0: \beta = 2\). Now change the size to 10%: \(t_{20;10\%} = 1.725\), and \(|{-1.917}| > 1.725\), so we <strong>reject</strong> \(H_0: \beta = 1\). In marginal cases the answer depends on the size of the test, which is where the test of significance approach (and the p-value) is more informative than a single confidence interval.</p>
+  </div>
+```
+
+## A financial application: Jensen's alpha {#ch7-s8}
+
+```{=html}
+  <p>Jensen (1968) tested whether fund managers earn abnormal, risk-adjusted returns. For each of 115 mutual funds, with annual data 1945–1964, estimate</p>
+  \[ R_{jt} - R_{ft} = \alpha_j + \beta_j (R_{mt} - R_{ft}) + u_{jt}, \]
+  <p>and test \(H_0: \alpha_j = 0\) with \(t_{crit} = 2.10\) (18 degrees of freedom). At the 5% level one would expect 2–3 managers out of 115 to "beat the market" by chance alone. The distribution of the 115 t-ratios shows that US fund managers did not systematically generate positive abnormal returns, gross or net of transaction costs. Criticism: with only 20 observations per fund the standard errors are large and the test has little power.</p>
+```
+
+## Quick quiz {#ch7-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="7"></div>
+```
+

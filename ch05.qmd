@@ -1,0 +1,121 @@
+# Properties of OLS: BLUE {#ch5}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Chapter 5 · Weeks 2–3</div>
+  <p class="lede">Why OLS is the estimator we use: it is linear, unbiased, consistent and efficient.</p>
+  <div class="box goals" id="ch5-goals"><div class="lbl">By the end of this chapter you should be able to</div>
+    <ul class="cando">
+      <li><label><input type="checkbox" data-can="5-0"><span>state the algebraic properties of the OLS residuals</span></label></li>
+      <li><label><input type="checkbox" data-can="5-1"><span>prove that OLS is linear and unbiased, saying where each assumption is used</span></label></li>
+      <li><label><input type="checkbox" data-can="5-2"><span>derive \(\operatorname{Var}(\hat\beta) = \sigma^2(X'X)^{-1}\) and say what makes a slope precise</span></label></li>
+      <li><label><input type="checkbox" data-can="5-3"><span>state the Gauss–Markov theorem and explain each letter of BLUE</span></label></li>
+      <li><label><input type="checkbox" data-can="5-4"><span>distinguish unbiasedness from consistency</span></label></li>
+    </ul>
+    <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch5-s2">B · Properties of \(\hat\beta_{OLS}\)</a> → <a href="#ch5-s3">1 · Linearity</a> → <a href="#ch5-s4">2 · Unbiasedness</a> → <a href="#ch5-s6">4 · Efficiency</a> → <a href="#ch5-quiz">Quick quiz</a></p>
+    <p class="order"><span class="tagp">Second pass</span><a href="#ch5-s1">A · Algebraic properties of the residuals</a> → <a href="#ch5-s5">3 · Consistency</a></p>
+    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="gstat">Tick what you can do without looking at the notes. <span id="ch5-gstat"></span></p>
+  </div>
+```
+
+## A · Algebraic properties of the residuals {#ch5-s1}
+
+```{=html}
+  <p>These hold in any OLS regression with a constant, whatever the data, because they are the first-order conditions \(X'\hat U = 0\) in disguise.</p>
+  <ol>
+    <li><strong>Orthogonality</strong>: \(X'\hat U = 0\). The sample covariance between each regressor and the residuals is zero.</li>
+    <li>\(\sum_{t=1}^T \hat u_t = 0\) (the first row of \(X'\hat U = 0\), the one for the column of ones).</li>
+    <li>Hence the sample mean of the residuals is zero: \(\bar{\hat u} = \frac{1}{T}\sum_t \hat u_t = 0\).</li>
+    <li>Since \(\bar{\hat u} = 0\), averaging \(y_t = x_t'\hat\beta + \hat u_t\) gives \(\bar y = \bar x'\hat\beta\): the regression line always passes through the point of sample means \((\bar x, \bar y)\).</li>
+    <li>\(\hat Y'\hat U = (X\hat\beta)'\hat U = \hat\beta' X'\hat U = 0\): fitted values and residuals are orthogonal.</li>
+    <li>\(\bar{\hat y} = \bar y\): the fitted values have the same mean as the data.</li>
+  </ol>
+```
+
+## B · Properties of $\hat\beta_{OLS}$ {#ch5-s2}
+
+## 1 · Linearity {#ch5-s3}
+
+```{=html}
+  <p>\(\hat\beta = (X'X)^{-1}X'Y\) is a linear function of \(Y\). There is a linear relation between \(X\) and \(Y\), which makes \(\hat\beta_{OLS}\) a linear estimator.</p>
+```
+
+## 2 · Unbiasedness {#ch5-s4}
+
+```{=html}
+  <p>\(E(\hat\beta) = \beta\). Proof: substitute \(Y = X\beta + U\) into the estimator.</p>
+  \[
+  \begin{aligned}
+  E(\hat\beta) &= E\big((X'X)^{-1}X'Y\big) = E\big((X'X)^{-1}X'(X\beta + U)\big) \\
+  &= E\big(\underbrace{(X'X)^{-1}X'X}_{=I}\beta + (X'X)^{-1}X'U\big) \\
+  &= \beta + (X'X)^{-1}X'\underbrace{E(U)}_{=0} = \beta .
+  \end{aligned}
+  \]
+  <p>The last step uses Assumption 1 (\(E(U)=0\)) and Assumption 3 (\(X\) non-stochastic, so it can be taken outside the expectation).</p>
+```
+
+## 3 · Consistency {#ch5-s5}
+
+```{=html}
+  \[ \operatorname{plim}\,\hat\beta = \beta . \]
+  <p>plim is the probability limit: \(\lim_{T\to\infty}\Pr(|\hat\beta - \beta| > \delta) = 0\) for any \(\delta > 0\). Consistency is a <strong>large-sample</strong> (asymptotic) property: \(\hat\beta\) approaches \(\beta\) as the sample size increases. It needs \(E(x_t u_t) = 0\) and a finite error variance. Unbiasedness is a stronger condition than consistency: sometimes \(\hat\beta_{OLS}\) is not unbiased in a small sample but is still consistent in a large sample.</p>
+  <div class="box ex"><div class="lbl">In class · a stochastic regressor</div>
+    <p>Suppose a regressor is an <em>uncertainty measure</em>, which is itself estimated: uncertainty = observed component + error. The regressor is then correlated with the error \(u\) of our regression, Assumption 1 fails and \(\hat\beta\) is not unbiased. But as \(T\) increases that correlation becomes small and \(\hat\beta \to \beta\): the estimator is consistent even though it is biased.</p>
+  </div>
+```
+
+## 4 · Efficiency {#ch5-s6}
+
+```{=html}
+  <p>Efficiency is about the variance. Starting again from \(\hat\beta = \beta + (X'X)^{-1}X'U\):</p>
+  \[
+  \begin{aligned}
+  \operatorname{Var}(\hat\beta) &= \operatorname{Var}\big(\beta + (X'X)^{-1}X'U\big) = \operatorname{Var}\big((X'X)^{-1}X'U\big) \\
+  &= E\big[(X'X)^{-1}X'U\,U'X(X'X)^{-1}\big] \qquad (\text{since } E(U)=0) \\
+  &= (X'X)^{-1}X'\,\underbrace{E(UU')}_{\sigma^2 I}\,X(X'X)^{-1} \\
+  &= \sigma^2 (X'X)^{-1}X'X(X'X)^{-1} = \sigma^2 (X'X)^{-1} .
+  \end{aligned}
+  \]
+  <div class="box key"><div class="lbl">Key result · variance of OLS</div>
+    \[ \operatorname{Var}(\hat\beta_{OLS}) = \sigma^2 (X'X)^{-1} . \]
+    <p>Remember the "squared value" trick: for a vector, the square is the outer product, \(U^2 \to UU'\), which is why \(E(UU')\) appears. The variances of the individual coefficients are the diagonal elements of \(\sigma^2(X'X)^{-1}\): the first element is \(\operatorname{Var}(\hat\beta_1)\), the second \(\operatorname{Var}(\hat\beta_2)\), and so on.</p>
+  </div>
+  <p>In the simple regression the same formula can be written without matrices. Since \(\hat\beta_2 = \sum_i w_i y_i\) with weights \(w_i = (x_i - \bar x)/\sum_j (x_j - \bar x)^2\) (another way to see that OLS is linear in \(y\)), and \(\operatorname{Var}(y_i\mid x_i) = \sigma^2\),</p>
+  \[ \operatorname{Var}(\hat\beta_2) = \sigma^2\sum_i w_i^2 = \frac{\sigma^2}{\sum_i (x_i - \bar x)^2}, \qquad
+     \operatorname{Var}(\hat\beta_1) = \frac{\sigma^2\sum_i x_i^2}{T\sum_i (x_i - \bar x)^2}, \qquad
+     \operatorname{Cov}(\hat\beta_1,\hat\beta_2) = \frac{-\sigma^2\bar x}{\sum_i (x_i-\bar x)^2}. \]
+  <div class="box key"><div class="lbl">What makes the slope precise</div>
+    <ul>
+      <li>The larger the error variance \(\sigma^2\), the larger the variance of the slope estimate.</li>
+      <li>The larger the variability in the \(x_i\), the smaller the variance of the slope estimate.</li>
+      <li>As a result a larger sample size should decrease the variance of the slope estimate.</li>
+      <li>Problem: \(\sigma^2\) is unknown. Its estimator is the subject of Chapter 7.</li>
+    </ul>
+  </div>
+  <p>According to the <strong>Gauss–Markov theorem</strong> (Gauss 1821, Markov 1900; see Chapter 0), under Assumptions 1–4,</p>
+  \[ \operatorname{Var}(\hat\beta_{OLS}) \le \operatorname{Var}(\beta^*) \]
+  <p>for any other linear unbiased estimator \(\beta^*\). Hence OLS is the <strong>efficient</strong> estimator in that class.</p>
+
+  <div class="gallery">
+    <figure><img src="images/fig-31.jpg" alt="A blue baseball cap embroidered with the letter beta, captioned: what colour is a beta hat? B.L.U.E."><figcaption>What colour is a beta hat? B.L.U.E.</figcaption></figure>
+    <figure><img src="images/fig-32.jpg" alt="Cover of the single Blue (Da Ba Dee) by Eiffel 65"><figcaption>To remember the acronym: Eiffel 65, <em>Blue (Da Ba Dee)</em>, 1998 — <a href="https://www.youtube.com/watch?v=68ugkg9RePc">watch on YouTube</a>.</figcaption></figure>
+  </div>
+  <div class="box key"><div class="lbl">Key result · BLUE</div>
+    <p>\(\hat\beta_{OLS}\) is <strong>BLUE</strong>:</p>
+    <ul>
+      <li><strong>B</strong>est → efficiency: \(\operatorname{Var}(\hat\beta_{OLS}) \le \operatorname{Var}(\beta^*)\)</li>
+      <li><strong>L</strong>inear → \(\hat\beta_{OLS} = (X'X)^{-1}X'Y\)</li>
+      <li><strong>U</strong>nbiased → \(E(\hat\beta_{OLS}) = \beta\) (and consistent: \(\operatorname{plim}\hat\beta \to \beta\))</li>
+      <li><strong>E</strong>stimator</li>
+    </ul>
+  </div>
+```
+
+## Quick quiz {#ch5-quiz}
+
+```{=html}
+  <div class="game mcq iq" data-ch="5"></div>
+```
+
