@@ -14,16 +14,21 @@
       <li><label><input type="checkbox" data-can="21-4"><span>name the limits of ARCH(q) that lead to GARCH</span></label></li>
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch21-s1">What do you see?</a> → <a href="#ch21-s2">An excursion into non-linearity land</a> → <a href="#ch21-s3">Why model volatility?</a> → <a href="#ch21-s4">The ARCH model</a> → <a href="#ch21-s5">Testing for ARCH effects: the ARCH-LM test</a> → <a href="#ch21-s6">Problems with ARCH(q)</a> → <a href="#ch21-ex">Exercises</a> → <a href="#ch21-quiz">Quick quiz</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch21-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="21"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-21">Your question</label>
+    <textarea id="askai-q-21" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 ```
 
 ## What do you see? {#ch21-s1}
 
 ```{=html}
   <figure>
-    <img src="images/fig-33.jpg" alt="Daily S&amp;P 500 returns in percent, 2006 to 2010. A calm period in 2006 and 2007 with returns mostly within plus or minus 2 percent, and a crisis period in autumn 2008 with returns of plus or minus 10 percent." style="width:100%;display:block;border:1px solid var(--rule);border-radius:4px" loading="lazy">
+    <img src="images/fig-34.jpg" alt="Daily S&amp;P 500 returns in percent, 2006 to 2010. A calm period in 2006 and 2007 with returns mostly within plus or minus 2 percent, and a crisis period in autumn 2008 with returns of plus or minus 10 percent." style="width:100%;display:block;border:1px solid var(--rule);border-radius:4px" loading="lazy">
     <figcaption>S&amp;P 500 daily returns, 2006–2010 (class figure). Big moves follow big moves; calm follows calm.</figcaption>
   </figure>
   <p>Two different worlds in one series: 2006–2007, low and stable volatility; September–December 2008, extreme and persistent volatility. The mean of the series is about the same in both. What changes is the <em>variance</em>, and it changes slowly: a turbulent day is followed by more turbulent days. This is <strong>volatility clustering</strong>.</p>

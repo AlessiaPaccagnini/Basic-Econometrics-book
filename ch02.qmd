@@ -12,9 +12,14 @@
       <li><label><input type="checkbox" data-can="2-2"><span>explain why a coefficient changes when another regressor is added</span></label></li>
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span>The GPA example at the start of the chapter → <a href="#ch2-s1">Stacking the observations</a> → <a href="#ch2-quiz">Quick quiz</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch2-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="2"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-2">Your question</label>
+    <textarea id="askai-q-2" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 
   <p>With \(K\) regressors (the constant counts as one of them) the model is</p>
   \[ y_t = \beta_1 x_{1t} + \beta_2 x_{2t} + \beta_3 x_{3t} + \dots + \beta_K x_{Kt} + u_t, \]

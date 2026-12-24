@@ -13,9 +13,14 @@
       <li><label><input type="checkbox" data-can="1-3"><span>compute a fitted value and a residual from an estimated line</span></label></li>
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch1-s1">Why regression, and the names of things</a> → <a href="#ch1-s2">Errors versus residuals</a> → <a href="#ch1-s3">Interpreting the coefficients</a> → <a href="#ch1-quiz">Quick quiz</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch1-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="1"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-1">Your question</label>
+    <textarea id="askai-q-1" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 
   <p>The simple linear regression model is</p>
   \[ y_t = \beta_0 + \beta_1 x_t + u_t, \qquad t = 1, 2, \dots, T. \]

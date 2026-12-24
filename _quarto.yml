@@ -6,17 +6,17 @@ project:
     - images/**
 
 book:
-  title: "Financial Econometrics"
-  subtitle: "FIN 41660 · Online notes"
+  title: "Introductory Basic Econometrics"
+  subtitle: "An online book"
   author: "Alessia Paccagnini"
-  description: "Online lecture notes for FIN 41660 Financial Econometrics, UCD Michael Smurfit Graduate Business School."
+  description: "An online book inspired by the lecture notes Alessia Paccagnini created for her students in Financial Econometrics (FIN 41660) at University College Dublin."
   search: true
   page-navigation: true
   sidebar:
     style: docked
     collapse-level: 1
   page-footer:
-    center: "FIN 41660 Financial Econometrics · Online notes · Alessia Paccagnini, UCD Michael Smurfit Graduate Business School"
+    center: "Introductory Basic Econometrics · an online book by Alessia Paccagnini, inspired by her lecture notes for Financial Econometrics (FIN 41660) at UCD"
   chapters:
     - index.qmd
     - progress.qmd

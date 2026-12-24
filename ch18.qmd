@@ -15,9 +15,14 @@
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch18-s1">Notation and the question</a> → <a href="#ch18-s2">The correlogram: ACF and PACF</a> → <a href="#ch18-s3">Autoregressive processes</a> → <a href="#ch18-s4">Moving-average processes</a> → <a href="#ch18-s5">ARMA, Wold and the duality</a> → <a href="#ch18-lab">Correlogram lab</a> → <a href="#ch18-ex">Exercises</a> → <a href="#ch18-quiz">Quick quiz</a></p>
     <p class="order"><span class="tagp">Second pass</span><a href="#ch18-derive">Deriving the correlogram, step by step</a> → <a href="#ch18-python">The algebra checked in Python</a> → <a href="#ch18-eviews">Reading the same table in EViews</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch18-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="18"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-18">Your question</label>
+    <textarea id="askai-q-18" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 ```
 
 ## Notation and the question {#ch18-s1}

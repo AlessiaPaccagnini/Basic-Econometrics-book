@@ -14,9 +14,14 @@
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch22-s1">The GARCH model</a> → <a href="#ch22-s2">Persistence</a> → <a href="#garchlab">The GARCH lab</a> → <a href="#ch22-s4">When \(\alpha + \beta = 1\): the IGARCH model</a> → <a href="#ch22-ex">Exercises</a> → <a href="#ch22-quiz">Quick quiz</a></p>
     <p class="order"><span class="tagp">Second pass</span>FIGARCH</p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch22-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="22"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-22">Your question</label>
+    <textarea id="askai-q-22" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 ```
 
 ## The GARCH model {#ch22-s1}
@@ -78,11 +83,11 @@
     <p>Examples from the literature: S&amp;P 500 \((\hat\alpha, \hat\beta) = (0.08, 0.91)\), FTSE 100 \((0.09, 0.90)\), USD/EUR \((0.05, 0.94)\): the sum is 0.99 in all three.</p>
   </div>
   <figure>
-    <img src="images/fig-34.jpg" alt="Squared S&amp;P 500 returns from 2006 to 2010 in grey, a constant variance as a horizontal dashed line and the GARCH(1,1) conditional variance as a red line that rises sharply in autumn 2008 and decays slowly through 2009." style="width:100%;display:block;border:1px solid var(--rule);border-radius:4px" loading="lazy">
+    <img src="images/fig-35.jpg" alt="Squared S&amp;P 500 returns from 2006 to 2010 in grey, a constant variance as a horizontal dashed line and the GARCH(1,1) conditional variance as a red line that rises sharply in autumn 2008 and decays slowly through 2009." style="width:100%;display:block;border:1px solid var(--rule);border-radius:4px" loading="lazy">
     <figcaption>Which would you trust? Constant variance (dashed), GARCH(1,1) conditional variance (red) and squared returns, a noisy proxy for realised volatility (grey). Class figure.</figcaption>
   </figure>
   <figure>
-    <img src="images/fig-35.jpg" alt="September to December 2008. Top panel: daily returns between minus 10 and plus 11 percent. Bottom panel: squared returns, the GARCH conditional variance climbing from about 3 to above 25 in October and falling slowly, and the constant variance flat near 3." style="width:100%;display:block;border:1px solid var(--rule);border-radius:4px" loading="lazy">
+    <img src="images/fig-36.jpg" alt="September to December 2008. Top panel: daily returns between minus 10 and plus 11 percent. Bottom panel: squared returns, the GARCH conditional variance climbing from about 3 to above 25 in October and falling slowly, and the constant variance flat near 3." style="width:100%;display:block;border:1px solid var(--rule);border-radius:4px" loading="lazy">
     <figcaption>The crisis period: GARCH adapts to the volatility regime in real time, the constant variance does not. Note how slowly the red line comes down: that is \(\alpha + \beta\) close to 1.</figcaption>
   </figure>
 

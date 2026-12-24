@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Online lecture notes for FIN 41660 Financial Econometrics, UCD Michael Smurfit Graduate Business School.">
+<meta name="description" content="An online book inspired by the lecture notes Alessia Paccagnini created for her students in Financial Econometrics (FIN 41660) at University College Dublin.">
 
-<title>7&nbsp; Hypothesis testing: the t-test – Financial Econometrics</title>
+<title>7&nbsp; Hypothesis testing: the t-test – Introductory Basic Econometrics</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -138,7 +138,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Financial Econometrics</a> 
+      <a href="./">Introductory Basic Econometrics</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -525,9 +525,14 @@ window.Quarto = {
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch7-s1">Ingredient 1 · the estimator must have a distribution</a> → <a href="#ch7-s2">Ingredient 2 · a null hypothesis</a> → <a href="#ch7-s3">Ingredient 3 · a statistic</a> → <a href="#ch7-s4">Ingredient 4 · significance level and rejection area</a> → <a href="#ch7-s6">p-values</a> → <a href="#ch7-s7">Confidence intervals</a> → <a href="#ch7-quiz">Quick quiz</a></p>
     <p class="order"><span class="tagp">Second pass</span><a href="#ch7-s5">Type I and type II errors</a> → <a href="#ch7-s8">A financial application: Jensen's alpha</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch7-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="7"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-7">Your question</label>
+    <textarea id="askai-q-7" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 
   <p>Testing means evaluating whether \(\hat\beta\) is statistically different from zero. If \(\hat\beta \ne 0\) in the statistical sense we say the coefficient is <strong>statistically significant</strong>. The starting point is that OLS estimates are themselves random variables: their value depends on the sample, the sample is random, so the estimate is random too. If we observed the whole population there would be no distribution. We use the information in the sample to make inferences about the population.</p>
   <p>Why normal? OLS estimators are linear functions of the data (\(\hat\beta = \sum_t w_t y_t\)), and a weighted sum of normal random variables is normal; the data are normal if the errors are. If the errors are not normal, \(\hat\beta\) is still approximately normal in large samples by the central limit theorem, provided the other assumptions hold.</p>
@@ -1222,7 +1227,7 @@ window.Quarto = {
       &nbsp;
     </div>   
     <div class="nav-footer-center">
-<p>FIN 41660 Financial Econometrics · Online notes · Alessia Paccagnini, UCD Michael Smurfit Graduate Business School</p>
+<p>Introductory Basic Econometrics · an online book by Alessia Paccagnini, inspired by her lecture notes for Financial Econometrics (FIN 41660) at UCD</p>
 </div>
     <div class="nav-footer-right">
       &nbsp;

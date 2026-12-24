@@ -12,9 +12,14 @@
       <li><label><input type="checkbox" data-can="3-2"><span>say which assumptions are needed for unbiasedness, which for BLUE and which only for testing</span></label></li>
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch3-s1">Assumption 1 · zero mean</a> → <a href="#ch3-s2">Assumption 2 · spherical errors</a> → <a href="#ch3-s3">Assumption 3 · non-stochastic regressors</a> → <a href="#ch3-s4">Assumption 4 · full rank</a> → <a href="#ch3-s5">Assumption 5 (weak) · normality</a> → <a href="#ch3-quiz">Quick quiz</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch3-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="3"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-3">Your question</label>
+    <textarea id="askai-q-3" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 
   <p>To derive the OLS estimator and establish its properties we make four <strong>strong</strong> assumptions. A fifth, <strong>weak</strong> assumption is needed only for inference (hypothesis testing).</p>
 ```

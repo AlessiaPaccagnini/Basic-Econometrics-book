@@ -15,9 +15,14 @@
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch23-s2">Reading the Python output</a> → <a href="#ch23-s3">Fat tails: QML, Student's \(t\) and GED</a> → <a href="#ch23-s4">Model comparison and diagnostic checking</a> → <a href="#ch23-s5">Asymmetric models: the leverage effect</a> → <a href="#ch23-s7">Forecasting the variance</a> → <a href="#ch23-ex">Exercises</a> → <a href="#ch23-quiz">Quick quiz</a></p>
     <p class="order"><span class="tagp">Second pass</span><a href="#ch23-s1">Maximum likelihood estimation</a> → <a href="#ch23-s6">GARCH-in-mean</a> → <a href="#ch23-s8">Worked example: the same steps when the true model is known</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch23-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="23"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-23">Your question</label>
+    <textarea id="askai-q-23" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 ```
 
 ## Maximum likelihood estimation {#ch23-s1}

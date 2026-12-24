@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Online lecture notes for FIN 41660 Financial Econometrics, UCD Michael Smurfit Graduate Business School.">
+<meta name="description" content="An online book inspired by the lecture notes Alessia Paccagnini created for her students in Financial Econometrics (FIN 41660) at University College Dublin.">
 
-<title>A short history of econometrics – Financial Econometrics</title>
+<title>A short history of econometrics – Introductory Basic Econometrics</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -138,7 +138,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Financial Econometrics</a> 
+      <a href="./">Introductory Basic Econometrics</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -543,6 +543,12 @@ window.Quarto = {
 <section id="diagnostics-and-the-linear-model-19501987" class="level2">
 <h2 class="anchored" data-anchor-id="diagnostics-and-the-linear-model-19501987">Diagnostics and the linear model (1950–1987)</h2>
   <p>Much of Chapters 9–13 dates from this period, with one earlier landmark, Aitken's 1935 theorem, which supplies the remedy before the diagnoses. Once the linear model and its inference were in place, the question became: how do we know the assumptions hold? The answer was a generation of tests on the residuals, most of them built on one idea, the <strong>Lagrange multiplier</strong> (or score) principle: estimate the restricted model, regress its residuals (or their squares) on whatever should matter under the alternative, and compare \(T R^2\) of that auxiliary regression with a \(\chi^2\).</p>
+  <div class="box def"><div class="lbl">Who was Lagrange? Joseph-Louis Lagrange (1736–1813)</div>
+    <figure class="portrait figure"><img src="images/fig-04.jpg" alt="Painted portrait of Joseph-Louis Lagrange in a dark coat with a decoration on a blue ribbon" class="figure-img"><figcaption>Joseph-Louis Lagrange, born Giuseppe Luigi Lagrangia.</figcaption></figure>
+    <p>Born Giuseppe Luigi Lagrangia in Turin, he worked in Turin, then in Berlin as Euler's successor, and finally in Paris. In the <em>Mécanique analytique</em> (1788) he introduced the method of multipliers for finding a maximum or a minimum subject to constraints: the function we now call the Lagrangian (<a href="ch08.html#ch8-lagrange">Chapter 8</a>).</p>
+    <p>He never ran a regression. His name entered econometrics almost two centuries later: C. R. Rao proposed the score test in 1948; Aitchison and Silvey (1958) and Silvey (1959) derived the same test from the multipliers of constrained maximum likelihood and called it the Lagrange multiplier test; Breusch and Pagan (1980) made it the standard way to build diagnostic tests.</p>
+  </div>
+
   <ul>
     <li><strong>1935 · Aitken.</strong> Alexander Aitken, a New Zealand-born mathematician at Edinburgh (and a legendary mental calculator), publishes "On least squares and linear combination of observations" (<em>Proceedings of the Royal Society of Edinburgh</em>). It generalises Gauss–Markov to errors with any covariance matrix \(\Omega\): the estimator \((X'\Omega^{-1}X)^{-1}X'\Omega^{-1}y\), today called generalised least squares, is BLUE, and OLS is not. Every remedy in Chapters 12–13, from weighted least squares to Prais–Winsten, is a special case of <em>Aitken's theorem</em>.</li>
     <li><strong>1949 · Cochrane and Orcutt; 1954 · Prais and Winsten.</strong> Donald Cochrane and Guy Orcutt (<em>JASA</em>) make Aitken's estimator feasible for AR(1) errors: estimate \(\rho\) from the OLS residuals, quasi-difference the data, iterate. Their procedure drops the first observation; Sigbert Prais and Christopher Winsten, in a Cowles Commission discussion paper, keep it with the \(\sqrt{1-\rho^2}\) transformation, which is the full GLS of Chapter 13 and the version Python and EViews run by default.</li>
@@ -583,51 +589,51 @@ window.Quarto = {
 
   <div class="gallery">
       <figure class="portrait-slot figure" id="p-durbin">
-        <img src="images/fig-04.jpg" alt="Portrait of James Durbin" loading="lazy" class="figure-img">
+        <img src="images/fig-05.jpg" alt="Portrait of James Durbin" loading="lazy" class="figure-img">
         <figcaption><strong>James Durbin</strong> (1923–2012). With Watson, the serial-correlation statistic of 1950–51; later the Kalman-filter approach to time series.</figcaption>
       </figure>
       <figure class="portrait-slot figure" id="p-watson">
-        <img src="images/fig-05.jpg" alt="Portrait of Geoffrey Watson" loading="lazy" class="figure-img">
+        <img src="images/fig-06.jpg" alt="Portrait of Geoffrey Watson" loading="lazy" class="figure-img">
         <figcaption><strong>Geoffrey Watson</strong> (1921–1998). Australian statistician; the "Watson" of DW, written while both were at Cambridge.</figcaption>
       </figure>
       <figure class="portrait-slot figure" id="p-breusch">
-        <img src="images/fig-06.jpg" alt="Portrait of Trevor Breusch" loading="lazy" class="figure-img">
+        <img src="images/fig-07.jpg" alt="Portrait of Trevor Breusch" loading="lazy" class="figure-img">
         <figcaption><strong>Trevor Breusch</strong> (b. 1953). Australian; the LM test for autocorrelation (1978) and, with Pagan, for heteroskedasticity (1979).</figcaption>
       </figure>
       <figure class="portrait-slot figure" id="p-pagan">
-        <img src="images/fig-07.jpg" alt="Portrait of Adrian Pagan" loading="lazy" class="figure-img">
+        <img src="images/fig-08.jpg" alt="Portrait of Adrian Pagan" loading="lazy" class="figure-img">
         <figcaption><strong>Adrian Pagan</strong> (b. 1947). Australian; Breusch–Pagan (1979), and a long career on macro-econometric model evaluation.</figcaption>
       </figure>
       <figure class="portrait-slot figure" id="p-godfrey">
-        <img src="images/fig-08.jpg" alt="Portrait of Leslie Godfrey" loading="lazy" class="figure-img">
+        <img src="images/fig-09.jpg" alt="Portrait of Leslie Godfrey" loading="lazy" class="figure-img">
         <figcaption><strong>Leslie Godfrey</strong> (1946–2021). York; the LM autocorrelation test of 1978, independently of Breusch, hence Breusch–Godfrey.</figcaption>
       </figure>
       <figure class="portrait-slot figure" id="p-white">
-        <img src="images/fig-09.jpg" alt="Portrait of Halbert White" loading="lazy" class="figure-img">
+        <img src="images/fig-10.jpg" alt="Portrait of Halbert White" loading="lazy" class="figure-img">
         <figcaption><strong>Halbert White</strong> (1950–2012). UC San Diego; heteroskedasticity-consistent standard errors and the White test, both 1980.</figcaption>
       </figure>
       <figure class="portrait-slot figure" id="p-jarque">
-        <img src="images/fig-10.jpg" alt="Portrait of Carlos Jarque" loading="lazy" class="figure-img">
+        <img src="images/fig-11.jpg" alt="Portrait of Carlos Jarque" loading="lazy" class="figure-img">
         <figcaption><strong>Carlos Jarque</strong> (b. 1954). Mexican economist and statistician; with Bera, the normality test (1980, published 1987).</figcaption>
       </figure>
       <figure class="portrait-slot figure" id="p-bera">
-        <img src="images/fig-11.jpg" alt="Portrait of Anil Bera" loading="lazy" class="figure-img">
+        <img src="images/fig-12.jpg" alt="Portrait of Anil Bera" loading="lazy" class="figure-img">
         <figcaption><strong>Anil Bera</strong> (b. 1955). Illinois; Jarque–Bera, and much of the LM-testing tradition in econometrics.</figcaption>
       </figure>
       <figure class="portrait-slot figure" id="p-chow">
-        <img src="images/fig-12.jpg" alt="Portrait of Gregory Chow" loading="lazy" class="figure-img">
+        <img src="images/fig-13.jpg" alt="Portrait of Gregory Chow" loading="lazy" class="figure-img">
         <figcaption><strong>Gregory Chow</strong> (b. 1930). Princeton; the 1960 F-test for a structural break that bears his name; later a pioneer of econometrics in China.</figcaption>
       </figure>
       <figure class="portrait-slot figure" id="p-ramsey">
-        <img src="images/fig-13.jpg" alt="Portrait of James B. Ramsey" loading="lazy" class="figure-img">
+        <img src="images/fig-14.jpg" alt="Portrait of James B. Ramsey" loading="lazy" class="figure-img">
         <figcaption><strong>James B. Ramsey</strong> (1937–2024). NYU; RESET (1969), the first general test of functional form.</figcaption>
       </figure>
       <figure class="portrait-slot figure" id="p-akaike">
-        <img src="images/fig-14.jpg" alt="Portrait of Hirotugu Akaike" loading="lazy" class="figure-img">
+        <img src="images/fig-15.jpg" alt="Portrait of Hirotugu Akaike" loading="lazy" class="figure-img">
         <figcaption><strong>Hirotugu Akaike</strong> (1927–2009). Institute of Statistical Mathematics, Tokyo; the information criterion AIC (1973), with the pink ribbon of the Kyoto Prize (2006).</figcaption>
       </figure>
       <figure class="portrait-slot figure" id="p-schwarz">
-        <img src="images/fig-15.jpg" alt="Portrait of Gideon Schwarz" loading="lazy" class="figure-img">
+        <img src="images/fig-16.jpg" alt="Portrait of Gideon Schwarz" loading="lazy" class="figure-img">
         <figcaption><strong>Gideon Schwarz</strong> (1933–2007). Hebrew University of Jerusalem; the Bayesian information criterion BIC (1978), with its <em>K</em> log <em>T</em> penalty.</figcaption>
       </figure>
   </div>
@@ -636,8 +642,8 @@ window.Quarto = {
   <p>Box and Jenkins (1970) gave a practical recipe for fitting ARIMA models to a single series, estimated by maximum likelihood. Clive Granger showed that regressions between trending series can be entirely spurious (1974, with Newbold) and, with Robert Engle, introduced cointegration (1987) for series that trend together. Christopher Sims's vector autoregressions (1980) replaced the large Cowles-style models with small systems that let the data speak. Engle's ARCH model (1982), extended to GARCH by Bollerslev (1986), gave financial econometrics its central tool: a model in which the variance of returns changes over time, the volatility clustering visible in every stock-market chart. Engle and Granger shared the Nobel Prize in 2003; Sims and Sargent in 2011. The last question, whether one model forecasts better than another, received its standard test from Diebold and Mariano in 1995. The second half of this course is their material.</p>
   <div class="box def"><div class="lbl">Box and Jenkins: ARIMA becomes a method (1970)</div>
     <div class="gallery" style="max-width:420px">
-      <figure class="portrait-slot figure" id="p-box"><img src="images/fig-16.jpg" alt="Portrait of George E. P. Box" class="figure-img"><figcaption><strong>George E. P. Box</strong> (1919–2013). Wisconsin–Madison; experimental design, robustness and, with Jenkins, ARIMA modelling.</figcaption></figure>
-      <figure class="portrait-slot figure" id="p-jenkins"><img src="images/fig-17.jpg" alt="Portrait of Gwilym M. Jenkins" class="figure-img"><figcaption><strong>Gwilym M. Jenkins</strong> (1932–1982). Lancaster; spectral analysis and the Box–Jenkins method.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-box"><img src="images/fig-17.jpg" alt="Portrait of George E. P. Box" class="figure-img"><figcaption><strong>George E. P. Box</strong> (1919–2013). Wisconsin–Madison; experimental design, robustness and, with Jenkins, ARIMA modelling.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-jenkins"><img src="images/fig-18.jpg" alt="Portrait of Gwilym M. Jenkins" class="figure-img"><figcaption><strong>Gwilym M. Jenkins</strong> (1932–1982). Lancaster; spectral analysis and the Box–Jenkins method.</figcaption></figure>
     </div>
     <p><strong>George Box</strong> (1919–2013), born in Gravesend, Kent, started as a chemist. During the Second World War he had to analyse experiments for the army, found no statistician to ask, and taught himself the subject from Fisher's books; he later married Fisher's daughter Joan. After eight years at Imperial Chemical Industries he moved to the United States and in 1960 founded the Department of Statistics at the University of Wisconsin–Madison. He is the author of the line every modeller quotes: "all models are wrong, but some are useful".</p>
     <p><strong>Gwilym Jenkins</strong> (1932–1982), from Gowerton near Swansea, spoke only Welsh until he was six, took his PhD at University College London and worked on aircraft undercarriages at the Royal Aircraft Establishment, where he learnt to treat the vertical movement of a wheel as a time series. He met Box in 1959 while visiting the Statistical Techniques Research Group at Princeton. The collaboration began with a control problem in chemical engineering: how to keep a process on target when it drifts.</p>
@@ -646,8 +652,8 @@ window.Quarto = {
 
   <div class="box def"><div class="lbl">Dickey and Fuller: a test with its own distribution (1976–1981)</div>
     <div class="gallery" style="max-width:420px">
-      <figure class="portrait-slot figure" id="p-dickey"><img src="images/fig-18.jpg" alt="Portrait of David Dickey" class="figure-img"><figcaption><strong>David Dickey</strong> (b. 1945). North Carolina State; the unit-root distribution was his 1976 thesis.</figcaption></figure>
-      <figure class="portrait-slot figure" id="p-fuller"><img src="images/fig-19.jpg" alt="Portrait of Wayne Fuller" class="figure-img"><figcaption><strong>Wayne Fuller</strong> (b. 1931). Iowa State; time series, survey sampling, measurement error.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-dickey"><img src="images/fig-19.jpg" alt="Portrait of David Dickey" class="figure-img"><figcaption><strong>David Dickey</strong> (b. 1945). North Carolina State; the unit-root distribution was his 1976 thesis.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-fuller"><img src="images/fig-20.jpg" alt="Portrait of Wayne Fuller" class="figure-img"><figcaption><strong>Wayne Fuller</strong> (b. 1931). Iowa State; time series, survey sampling, measurement error.</figcaption></figure>
     </div>
     <p><strong>Wayne Fuller</strong> (b. 1931) spent his whole career at Iowa State University, where he took his three degrees and joined the Department of Statistics in 1959; he is equally known for survey sampling and measurement-error models. <strong>David Dickey</strong> (b. 1945), from Ohio, was his doctoral student: the unit-root distribution is the subject of his 1976 PhD thesis. He has taught at North Carolina State University ever since.</p>
     <p>The problem they solved had been open since the 1950s. If \(\rho = 1\) in \(Y_t = \rho Y_{t-1} + \varepsilon_t\), the OLS estimate is not asymptotically normal and its \(t\)-ratio does not follow the \(t\) distribution, so nobody could test the hypothesis that mattered. Dickey tabulated the correct distribution by simulation; the tables first appeared in Fuller's <em>Introduction to Statistical Time Series</em> (1976), and the paper "Distribution of the estimators for autoregressive time series with a unit root" in the <em>Journal of the American Statistical Association</em> (1979). A second paper in <em>Econometrica</em> (1981) added the joint \(F\)-type tests on the constant and trend; Said and Dickey (1984) justified adding lagged differences, the "augmented" test.</p>
@@ -655,7 +661,7 @@ window.Quarto = {
   </div>
 
   <div class="box def"><div class="lbl">Granger and Engle: trends that move together (1974–2003)</div>
-    <figure class="portrait-slot figure" id="p-engle-granger" style="max-width:420px;margin:.4rem 0 1rem"><img src="images/fig-20.jpg" alt="Portraits of Robert F. Engle and Clive W. J. Granger, side by side" class="figure-img"><figcaption><strong>Robert F. Engle</strong> (b. 1942) and <strong>Clive W. J. Granger</strong> (1934–2009), colleagues at the University of California, San Diego, and joint winners of the 2003 Nobel Memorial Prize.</figcaption></figure>
+    <figure class="portrait-slot figure" id="p-engle-granger" style="max-width:420px;margin:.4rem 0 1rem"><img src="images/fig-21.jpg" alt="Portraits of Robert F. Engle and Clive W. J. Granger, side by side" class="figure-img"><figcaption><strong>Robert F. Engle</strong> (b. 1942) and <strong>Clive W. J. Granger</strong> (1934–2009), colleagues at the University of California, San Diego, and joint winners of the 2003 Nobel Memorial Prize.</figcaption></figure>
     <p><strong>Clive Granger</strong> (1934–2009) was born in Swansea and studied at Nottingham, in the first British degree to combine mathematics and economics; he stayed there until he moved to the University of California, San Diego in 1974. Three of the ideas in this book are his. <em>Granger causality</em> (1969): \(x\) causes \(y\) if past \(x\) helps to forecast \(y\) beyond what past \(y\) does. <em>Spurious regression</em> (1974, with Paul Newbold): Chapter 20's simulation, and the rule of thumb \(R^2 &gt; DW\). And <em>cointegration</em>, a word he introduced in 1981.</p>
     <p>Cointegration began as an argument. David Hendry and the London School of Economics tradition were estimating error correction models in levels (the consumption function of Davidson, Hendry, Srba and Yeo, 1978); Granger, fresh from the spurious-regression result, set out to show that a regression between integrated series could not make sense. He proved the opposite: if a linear combination of \(I(1)\) series is \(I(0)\), the levels regression is valid and an error correction model must exist. That is the Granger representation theorem.</p>
     <p><strong>Robert Engle</strong> (b. 1942), trained as a physicist before a PhD in economics at Cornell, joined Granger at San Diego in 1975. Their joint paper "Co-integration and error correction: representation, estimation, and testing" (<em>Econometrica</em>, 1987) gave the theorem, the two-step estimator and the residual-based test with its own critical values: everything in Chapter 20. Engle had meanwhile written the ARCH paper (1982), on the variance of UK inflation, during a sabbatical at the LSE; it opens Part VI. Søren Johansen (1988, 1991) extended cointegration to systems with several long-run relations.</p>
@@ -672,8 +678,8 @@ window.Quarto = {
 
   <div class="box def"><div class="lbl">From Mincer and Zarnowitz to Diebold and Mariano: how to judge a forecast (1969–2011)</div>
     <div class="gallery" style="max-width:420px">
-      <figure class="portrait-slot figure" id="p-diebold"><img src="images/fig-21.jpg" alt="Portrait of Francis X. Diebold" loading="lazy" class="figure-img"><figcaption><strong>Francis X. Diebold</strong> (b. 1959). Pennsylvania; forecasting, volatility, yield curves, and with Mariano the test of equal predictive accuracy.</figcaption></figure>
-      <figure class="portrait-slot figure" id="p-mariano"><img src="images/fig-22.jpg" alt="Portrait of Roberto S. Mariano" loading="lazy" class="figure-img"><figcaption><strong>Roberto S. Mariano</strong> (1944–2025). Pennsylvania and Singapore Management University; finite-sample econometrics and the Diebold–Mariano test.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-diebold"><img src="images/fig-22.jpg" alt="Portrait of Francis X. Diebold" loading="lazy" class="figure-img"><figcaption><strong>Francis X. Diebold</strong> (b. 1959). Pennsylvania; forecasting, volatility, yield curves, and with Mariano the test of equal predictive accuracy.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-mariano"><img src="images/fig-23.jpg" alt="Portrait of Roberto S. Mariano" loading="lazy" class="figure-img"><figcaption><strong>Roberto S. Mariano</strong> (1944–2025). Pennsylvania and Singapore Management University; finite-sample econometrics and the Diebold–Mariano test.</figcaption></figure>
     </div>
     <p>Forecast evaluation began at the National Bureau of Economic Research. <strong>Jacob Mincer</strong> (1922–2006), born in Tomaszów Lubelski in Poland, survived the labour camps of the Second World War, emigrated to the United States in 1948 and became, at Columbia, the founder of modern labour economics (the Mincer earnings equation is his). <strong>Victor Zarnowitz</strong> (1919–2009), born in Łańcut, also in Poland, was the leading student of business cycles and of the record of forecasters; he showed that the average of many forecasts is a better guide than any single one. Their chapter "The evaluation of economic forecasts" opens the 1969 NBER volume that Mincer edited, and contains the regression of outcomes on forecasts of Chapter 25.</p>
     <p>In 1983 Richard Meese and Kenneth Rogoff asked whether the exchange-rate models of the 1970s "fit out of sample", and found that none of them beat a random walk. The paper made the pseudo out-of-sample comparison, and the random-walk benchmark, the standard of proof in empirical finance. It also left a question open: when one model has a lower RMSE than another, is the difference more than luck?</p>
@@ -684,14 +690,14 @@ window.Quarto = {
   <div class="box def"><div class="lbl">Women behind the methods of Parts V–VII</div>
     <p>Several of the tools in the last three Parts carry a woman's name, or should. Eight of them, in the order in which their work appears in these notes.</p>
     <div class="gallery">
-      <figure class="portrait-slot figure" id="p-ljung"><img src="images/fig-23.jpg" alt="Portrait of Greta M. Ljung" loading="lazy" class="figure-img"><figcaption><strong>Greta M. Ljung</strong> (1941–2024). The Ljung–Box \(Q\) test, with George Box (1978).</figcaption></figure>
-      <figure class="portrait-slot figure" id="p-ng"><img src="images/fig-24.jpg" alt="Portrait of Serena Ng" loading="lazy" class="figure-img"><figcaption><strong>Serena Ng</strong> (b. 1959). Columbia; unit-root tests, factor models, forecasting with many predictors.</figcaption></figure>
-      <figure class="portrait-slot figure" id="p-lumsdaine"><img src="images/fig-25.jpg" alt="Portrait of Robin L. Lumsdaine" loading="lazy" class="figure-img"><figcaption><strong>Robin L. Lumsdaine.</strong> Quasi-maximum likelihood theory for GARCH and IGARCH (1996).</figcaption></figure>
-      <figure class="portrait-slot figure" id="p-ruiz"><img src="images/fig-26.jpg" alt="Portrait of Esther Ruiz" loading="lazy" class="figure-img"><figcaption><strong>Esther Ruiz.</strong> Carlos III, Madrid; stochastic volatility and prediction intervals.</figcaption></figure>
-      <figure class="portrait-slot figure" id="p-komunjer"><img src="images/fig-27.jpg" alt="Portrait of Ivana Komunjer" loading="lazy" class="figure-img"><figcaption><strong>Ivana Komunjer.</strong> Georgetown; forecast rationality under asymmetric loss, quantile prediction.</figcaption></figure>
-      <figure class="portrait-slot figure" id="p-giacomini"><img src="images/fig-28.jpg" alt="Portrait of Raffaella Giacomini" loading="lazy" class="figure-img"><figcaption><strong>Raffaella Giacomini.</strong> University College London; tests of predictive ability for point and density forecasts.</figcaption></figure>
-      <figure class="portrait-slot figure" id="p-rossi"><img src="images/fig-29.jpg" alt="Portrait of Barbara Rossi" loading="lazy" class="figure-img"><figcaption><strong>Barbara Rossi.</strong> European University Institute and Pompeu Fabra; forecasting under instability.</figcaption></figure>
-      <figure class="portrait-slot figure" id="p-reichlin"><img src="images/fig-30.jpg" alt="Portrait of Lucrezia Reichlin" loading="lazy" class="figure-img"><figcaption><strong>Lucrezia Reichlin.</strong> London Business School; nowcasting and real-time data.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-ljung"><img src="images/fig-24.jpg" alt="Portrait of Greta M. Ljung" loading="lazy" class="figure-img"><figcaption><strong>Greta M. Ljung</strong> (1941–2024). The Ljung–Box \(Q\) test, with George Box (1978).</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-ng"><img src="images/fig-25.jpg" alt="Portrait of Serena Ng" loading="lazy" class="figure-img"><figcaption><strong>Serena Ng</strong> (b. 1959). Columbia; unit-root tests, factor models, forecasting with many predictors.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-lumsdaine"><img src="images/fig-26.jpg" alt="Portrait of Robin L. Lumsdaine" loading="lazy" class="figure-img"><figcaption><strong>Robin L. Lumsdaine.</strong> Quasi-maximum likelihood theory for GARCH and IGARCH (1996).</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-ruiz"><img src="images/fig-27.jpg" alt="Portrait of Esther Ruiz" loading="lazy" class="figure-img"><figcaption><strong>Esther Ruiz.</strong> Carlos III, Madrid; stochastic volatility and prediction intervals.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-komunjer"><img src="images/fig-28.jpg" alt="Portrait of Ivana Komunjer" loading="lazy" class="figure-img"><figcaption><strong>Ivana Komunjer.</strong> Georgetown; forecast rationality under asymmetric loss, quantile prediction.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-giacomini"><img src="images/fig-29.jpg" alt="Portrait of Raffaella Giacomini" loading="lazy" class="figure-img"><figcaption><strong>Raffaella Giacomini.</strong> University College London; tests of predictive ability for point and density forecasts.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-rossi"><img src="images/fig-30.jpg" alt="Portrait of Barbara Rossi" loading="lazy" class="figure-img"><figcaption><strong>Barbara Rossi.</strong> European University Institute and Pompeu Fabra; forecasting under instability.</figcaption></figure>
+      <figure class="portrait-slot figure" id="p-reichlin"><img src="images/fig-31.jpg" alt="Portrait of Lucrezia Reichlin" loading="lazy" class="figure-img"><figcaption><strong>Lucrezia Reichlin.</strong> London Business School; nowcasting and real-time data.</figcaption></figure>
     </div>
     <p><strong>Greta M. Ljung</strong> (1941–2024), born in Jeppo, Finland, studied psychology at Åbo Akademi and worked with Herman Wold in Uppsala before moving to the University of Wisconsin–Madison, where she took her PhD in statistics in 1976 under George Box. Their joint paper in <em>Biometrika</em> (1978) corrected the small-sample behaviour of the Box–Pierce portmanteau statistic: the \(Q\) of the Ljung–Box test, printed under every correlogram in Chapter 18 and applied in Chapter 23 to the squared standardised residuals of a GARCH model. She later became a co-author of a new edition of the Box–Jenkins book itself.</p>
     <p><strong>Serena Ng</strong> (b. 1959) studied at the University of Western Ontario and took her PhD at Princeton in 1993, with Angus Deaton and Pierre Perron as advisers; she has been at Columbia since 2007 and edits the <em>Journal of Econometrics</em>. With Perron she showed how the choice of the number of lags decides the size and power of unit-root tests (2001), the practical question behind every ADF regression of Chapter 19; with Jushan Bai she gave the theory for extracting a few factors from hundreds of series, the basis of forecasting with large datasets.</p>
@@ -1396,7 +1402,7 @@ window.Quarto = {
       &nbsp;
     </div>   
     <div class="nav-footer-center">
-<p>FIN 41660 Financial Econometrics · Online notes · Alessia Paccagnini, UCD Michael Smurfit Graduate Business School</p>
+<p>Introductory Basic Econometrics · an online book by Alessia Paccagnini, inspired by her lecture notes for Financial Econometrics (FIN 41660) at UCD</p>
 </div>
     <div class="nav-footer-right">
       &nbsp;

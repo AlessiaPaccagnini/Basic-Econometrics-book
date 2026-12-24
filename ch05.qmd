@@ -15,9 +15,14 @@
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch5-s2">B · Properties of \(\hat\beta_{OLS}\)</a> → <a href="#ch5-s3">1 · Linearity</a> → <a href="#ch5-s4">2 · Unbiasedness</a> → <a href="#ch5-s6">4 · Efficiency</a> → <a href="#ch5-quiz">Quick quiz</a></p>
     <p class="order"><span class="tagp">Second pass</span><a href="#ch5-s1">A · Algebraic properties of the residuals</a> → <a href="#ch5-s5">3 · Consistency</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch5-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="5"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-5">Your question</label>
+    <textarea id="askai-q-5" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 ```
 
 ## A · Algebraic properties of the residuals {#ch5-s1}
@@ -99,8 +104,8 @@
   <p>for any other linear unbiased estimator \(\beta^*\). Hence OLS is the <strong>efficient</strong> estimator in that class.</p>
 
   <div class="gallery">
-    <figure><img src="images/fig-31.jpg" alt="A blue baseball cap embroidered with the letter beta, captioned: what colour is a beta hat? B.L.U.E."><figcaption>What colour is a beta hat? B.L.U.E.</figcaption></figure>
-    <figure><img src="images/fig-32.jpg" alt="Cover of the single Blue (Da Ba Dee) by Eiffel 65"><figcaption>To remember the acronym: Eiffel 65, <em>Blue (Da Ba Dee)</em>, 1998 — <a href="https://www.youtube.com/watch?v=68ugkg9RePc">watch on YouTube</a>.</figcaption></figure>
+    <figure><img src="images/fig-32.jpg" alt="A blue baseball cap embroidered with the letter beta, captioned: what colour is a beta hat? B.L.U.E."><figcaption>What colour is a beta hat? B.L.U.E.</figcaption></figure>
+    <figure><img src="images/fig-33.jpg" alt="Cover of the single Blue (Da Ba Dee) by Eiffel 65"><figcaption>To remember the acronym: Eiffel 65, <em>Blue (Da Ba Dee)</em>, 1998 — <a href="https://www.youtube.com/watch?v=68ugkg9RePc">watch on YouTube</a>.</figcaption></figure>
   </div>
   <div class="box key"><div class="lbl">Key result · BLUE</div>
     <p>\(\hat\beta_{OLS}\) is <strong>BLUE</strong>:</p>

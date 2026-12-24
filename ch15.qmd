@@ -14,9 +14,14 @@
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch15-s1">Five principles</a> → <a href="#ch15-s4">Three likelihood-based tests</a> → <a href="#ch15-s7">Side by side</a> → <a href="#ch15-quiz">Quick quiz</a></p>
     <p class="order"><span class="tagp">Second pass</span><a href="#ch15-s2">Maximum likelihood, continued: the Cramér–Rao bound</a> → <a href="#ch15-s3">The MLE variance is biased: how much it matters</a> → <a href="#ch15-s5">Method of moments</a> → <a href="#ch15-s6">GMM in one paragraph</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch15-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="15"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-15">Your question</label>
+    <textarea id="askai-q-15" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 ```
 
 ## Five principles {#ch15-s1}
@@ -74,7 +79,7 @@
     <ul>
       <li><strong>Likelihood ratio:</strong> \(LR = 2[\ell(\hat\theta) - \ell(\tilde\theta)] \sim \chi^2_r\), with \(\tilde\theta\) the estimate under \(r\) restrictions. Needs both the restricted and the unrestricted model.</li>
       <li><strong>Wald:</strong> \(\hat\theta_j / se(\hat\theta_j) \sim N(0,1)\), the \(z\) in the Python table; the \(t\)-test is its small-sample cousin. Needs only the unrestricted model.</li>
-      <li><strong>Lagrange multiplier (score):</strong> based on the gradient of \(\ell\) at the restricted estimate. Needs only the restricted model. The \(T R^2\) tests of Chapters 12–13 (Breusch–Pagan, White, Breusch–Godfrey) are LM tests.</li>
+      <li><strong>Lagrange multiplier (score):</strong> based on the gradient of \(\ell\) at the restricted estimate. Needs only the restricted model. The \(T R^2\) tests of Chapters 12–13 (Breusch–Pagan, White, Breusch–Godfrey) are LM tests. The name comes from the multiplier of the Lagrangian function of the restricted problem: see <a href="ch08.html#ch8-lagrange">Chapter 8</a>.</li>
     </ul>
     <p>Asymptotically equivalent; in finite samples Wald \(\ge\) LR \(\ge\) LM for linear restrictions.</p>
   </div>

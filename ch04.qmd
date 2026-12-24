@@ -15,9 +15,14 @@
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span>The loss function and the key result first: know where you are going → <a href="#ch4-s1">Step 1 · expand the loss function</a> → <a href="#ch4-s2">Step 2 · first-order condition</a> → <a href="#ch4-s3">Step 3 · solve</a> → The two in-class examples, by hand → <a href="#ch4-quiz">Quick quiz</a></p>
     <p class="order"><span class="tagp">Second pass</span><a href="#ch4-s4">The same result by the method of moments</a> → <a href="#ch4-s5">A financial application: the CAPM</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch4-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="4"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-4">Your question</label>
+    <textarea id="askai-q-4" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 
   <p>Using Assumptions 1 to 4 we can derive the Ordinary Least Squares estimator \(\hat\beta_{OLS}\). Start from the model \(Y = X\beta + U\). For any candidate \(\hat\beta\) the residuals are</p>
   \[ \hat U = Y - X\hat\beta = Y - \hat Y . \]

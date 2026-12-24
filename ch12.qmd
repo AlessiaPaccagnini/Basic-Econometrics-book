@@ -14,9 +14,14 @@
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch12-s2">Why worry</a> → <a href="#ch12-s3">Detection</a> → <a href="#ch12-s4">Remedies</a> → <a href="#ch12-quiz">Quick quiz</a></p>
     <p class="order"><span class="tagp">Second pass</span><a href="#ch12-s1">Before the two problems: what \(\Omega \ne I\) does to OLS</a> → GLS in matrix form</p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch12-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="12"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-12">Your question</label>
+    <textarea id="askai-q-12" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 
   <div class="box def"><div class="lbl">Definition</div>
     <p>Homoskedasticity means that, conditional on the regressors, the variance of the error is constant: \(\operatorname{Var}(u \mid x) = \sigma^2\). If the variance of \(u\) differs for different values of the \(x\)s the errors are <strong>heteroskedastic</strong>. Example: in a regression of returns to education, unobserved ability may vary more among people with more education.</p>

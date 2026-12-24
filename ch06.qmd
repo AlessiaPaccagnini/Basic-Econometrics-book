@@ -14,9 +14,14 @@
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span>The anatomy of the output (the two examples at the start) → <a href="#ch6-s1">The coefficient of determination \(R^2\)</a> → <a href="#ch6-s2">Adjusted \(R^2\)</a> → <a href="#ch6-s4">Information criteria</a> → <a href="#ch6-quiz">Quick quiz</a></p>
     <p class="order"><span class="tagp">Second pass</span><a href="#ch6-s3">RMSE: prediction error in the units of \(y\)</a> → The GPA and house-price examples</p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch6-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="6"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-6">Your question</label>
+    <textarea id="askai-q-6" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 
   <div class="box ex"><div class="lbl">In class · the Longley employment data (Python)</div>
     <p>Total employment regressed on six macro variables for \(T = 16\) annual observations:</p>

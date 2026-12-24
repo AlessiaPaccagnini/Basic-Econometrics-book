@@ -1,6 +1,6 @@
-# Financial Econometrics · FIN 41660 · Quarto edition
+# Introductory Basic Econometrics
 
-Online lecture notes by Alessia Paccagnini (UCD Michael Smurfit Graduate Business School), as a Quarto book.
+An online book by Alessia Paccagnini (UCD Michael Smurfit Graduate Business School), inspired by the lecture notes she created for her students in Financial Econometrics (FIN 41660) at University College Dublin. This repository holds the Quarto edition.
 
 ## What is in this folder
 
@@ -33,6 +33,6 @@ Questions live in `assets/bank.js` (field `mcq`): one question per line, fields 
 
 ## What differs from the Claude edition
 
-- The AI tutor is not included: it only works inside Claude. Each chapter links to the Claude edition instead.
+- The built-in AI tutor only works inside Claude. Here each chapter has an "Ask an AI assistant" box that copies a prompt (tutor rules, chapter text, question) to paste into Claude or another assistant.
 - Checklist ticks, quiz scores and flashcard progress are stored in the reader's browser, per site. Nothing is sent anywhere.
 - The two editions are separate copies: a change made in one does not appear in the other.

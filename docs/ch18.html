@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Online lecture notes for FIN 41660 Financial Econometrics, UCD Michael Smurfit Graduate Business School.">
+<meta name="description" content="An online book inspired by the lecture notes Alessia Paccagnini created for her students in Financial Econometrics (FIN 41660) at University College Dublin.">
 
-<title>18&nbsp; Stationary time series: ACF, PACF, AR, MA and ARMA – Financial Econometrics</title>
+<title>18&nbsp; Stationary time series: ACF, PACF, AR, MA and ARMA – Introductory Basic Econometrics</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -138,7 +138,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Financial Econometrics</a> 
+      <a href="./">Introductory Basic Econometrics</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -527,9 +527,14 @@ window.Quarto = {
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch18-s1">Notation and the question</a> → <a href="#ch18-s2">The correlogram: ACF and PACF</a> → <a href="#ch18-s3">Autoregressive processes</a> → <a href="#ch18-s4">Moving-average processes</a> → <a href="#ch18-s5">ARMA, Wold and the duality</a> → <a href="#ch18-lab">Correlogram lab</a> → <a href="#ch18-ex">Exercises</a> → <a href="#ch18-quiz">Quick quiz</a></p>
     <p class="order"><span class="tagp">Second pass</span><a href="#ch18-derive">Deriving the correlogram, step by step</a> → <a href="#ch18-python">The algebra checked in Python</a> → <a href="#ch18-eviews">Reading the same table in EViews</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch18-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="18"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-18">Your question</label>
+    <textarea id="askai-q-18" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 <section id="ch18-s1" class="level2">
 <h2 class="anchored" data-anchor-id="ch18-s1">Notation and the question</h2>
   <p>Observations \(Y_1, Y_2, \dots, Y_T\); \(Y_t\) is the value at time \(t\), \(T\) the sample size, \(Y_{t-k}\) the \(k\)-th lag, \(\Delta Y_t = Y_t - Y_{t-1}\) the first difference, \(L\) the lag operator (\(L Y_t = Y_{t-1}\)). Components of a series: trend, seasonal, cyclical, irregular. The question of Part V: can we treat the single path we observe as if it were a sample from a fixed distribution? Only if the process is stationary.</p>
@@ -1769,7 +1774,7 @@ lag     AC    PAC   Q-Stat   Prob   lag     AC    PAC   Q-Stat   Prob
       &nbsp;
     </div>   
     <div class="nav-footer-center">
-<p>FIN 41660 Financial Econometrics · Online notes · Alessia Paccagnini, UCD Michael Smurfit Graduate Business School</p>
+<p>Introductory Basic Econometrics · an online book by Alessia Paccagnini, inspired by her lecture notes for Financial Econometrics (FIN 41660) at UCD</p>
 </div>
     <div class="nav-footer-right">
       &nbsp;

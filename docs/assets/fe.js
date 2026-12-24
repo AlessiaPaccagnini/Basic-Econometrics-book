@@ -50,6 +50,18 @@ window.FE=(function(){
     o.nextBtn.addEventListener('click',function(){if(i<round.length){i++;show()}});
     return {newRound:newRound};
   }
+  /* ---------- prompt for an AI assistant: rules + text of this page + question ---------- */
+  function chapterText(){
+    var sec=document.getElementById('quarto-document-content');if(!sec)return '';var items=[];
+    try{if(window.MathJax&&MathJax.startup&&MathJax.startup.document&&MathJax.startup.document.getMathItemsWithin){items=MathJax.startup.document.getMathItemsWithin(sec)||[];items.forEach(function(it,i){if(it.typesetRoot&&it.typesetRoot.setAttribute)it.typesetRoot.setAttribute('data-hxm',i)})}}catch(e){items=[]}
+    var c=sec.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll('[data-hxm]'),function(el){var it=items[+el.getAttribute('data-hxm')];var t=(it&&it.math)?(it.display?' \\[ '+it.math+' \\] ':' \\( '+it.math+' \\) '):' ';el.replaceWith(document.createTextNode(t))});
+    Array.prototype.forEach.call(c.querySelectorAll('script,style,img,svg,mjx-container,.askai,.game,.goals,nav,.quarto-title-breadcrumbs'),function(el){el.remove()});
+    Array.prototype.forEach.call(c.querySelectorAll('td,th'),function(el){el.appendChild(document.createTextNode(' | '))});
+    Array.prototype.forEach.call(c.querySelectorAll('p,li,h1,h2,h3,h4,tr,pre,div'),function(el){el.appendChild(document.createTextNode('\n'))});
+    var t=c.textContent.replace(/[ \t]+/g,' ').replace(/\n\s*\n+/g,'\n').trim();return t.length>60000?t.slice(0,60000):t}
+  function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);
+    return new Promise(function(res,rej){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(a);ok?res():rej()})}
   /* ---------- progress ---------- */
   function canStats(c){var k=0,i;for(i=0;i<c.can;i++)if(P.can[c.n+'-'+i])k++;return [k,c.can]}
   function cards(){var out={},known={};try{known=JSON.parse(localStorage.getItem('fe-flashcards')||'{}')||{}}catch(e){}
@@ -79,6 +91,12 @@ window.FE=(function(){
         head:function(q,i,n){return '<span style="font-family:var(--ui);font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:.08em">QUESTION '+(i+1)+' OF '+n+'</span><br>'},
         key:function(){return ch}});
       box.querySelector('.iq-new').addEventListener('click',quiz.newRound);quiz.newRound()});
+    Array.prototype.forEach.call(document.querySelectorAll('.askai'),function(box){
+      var n=box.getAttribute('data-ch'),ta=box.querySelector('textarea'),msg=box.querySelector('.ask-msg');
+      box.querySelector('.ask-copy').addEventListener('click',function(){
+        var q=ta.value.trim();if(!q){msg.textContent='Write your question first.';return}
+        var text=(B.rules||'')+'\n\n=== TEXT OF CHAPTER '+n+' ===\n'+chapterText()+'\n=== END OF CHAPTER TEXT ===\n\nStudent question: '+q;
+        copyText(text).then(function(){msg.innerHTML='Copied. Now <a href="https://claude.ai/new" target="_blank" rel="noopener">open Claude</a> (or another assistant) and paste.'},function(){msg.textContent='Copying was blocked by the browser. Try again, or use the Claude edition.'})})});
     var rs=document.getElementById('pg-reset');
     if(rs)rs.addEventListener('click',function(){if(rs.getAttribute('data-arm')!=='1'){rs.setAttribute('data-arm','1');rs.textContent='Click again to erase checklist ticks and quiz scores';return}
       P.can={};P.quiz={};P.test=null;rs.removeAttribute('data-arm');rs.textContent='Reset my progress';save()});
@@ -89,5 +107,5 @@ window.FE=(function(){
   document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="#"]'):null;if(!a)return;
     var id=decodeURIComponent(a.getAttribute('href').slice(1));if(!id||document.getElementById(id))return;var pg=B.pages[id];if(pg){e.preventDefault();location.href=pg+'#'+id}},true);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-  return {Q:Q,makeQuiz:makeQuiz,shuffle:shuffle,typeset:typeset,init:function(){},saveTest:saveTest,_P:function(){return P}};
+  return {chapterText:chapterText,Q:Q,makeQuiz:makeQuiz,shuffle:shuffle,typeset:typeset,init:function(){},saveTest:saveTest,_P:function(){return P}};
 })();

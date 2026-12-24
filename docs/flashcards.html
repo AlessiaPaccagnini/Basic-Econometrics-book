@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Online lecture notes for FIN 41660 Financial Econometrics, UCD Michael Smurfit Graduate Business School.">
+<meta name="description" content="An online book inspired by the lecture notes Alessia Paccagnini created for her students in Financial Econometrics (FIN 41660) at University College Dublin.">
 
-<title>Flashcards – Financial Econometrics</title>
+<title>Flashcards – Introductory Basic Econometrics</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -138,7 +138,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Financial Econometrics</a> 
+      <a href="./">Introductory Basic Econometrics</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -755,6 +755,8 @@ window.Quarto = {
 25|Forecast evaluation|The four steps of a Diebold–Mariano test in Python.|(1) Errors of both models over the same \(P\) forecasts. (2) \(d_t = e_{1t}^2 - e_{2t}^2\). (3) Regress \(d_t\) on a constant with HAC standard errors, lags \(h-1\). (4) The \(t\)-statistic of the constant is DM; compare with \(\pm1.96\).
 26|Out-of-sample design|How to choose the window size \(R\)?|Too small: high variance, imprecise estimates. Too large: outdated data, few forecasts left. Rule of thumb \(R \approx 0.5T\) to \(0.75T\); report robustness to the choice.
 26|Out-of-sample design|Which two design questions decide the set-up of a multi-step forecasting exercise?|Is the model correctly specified? Yes: iterated forecasts; no: direct. Are the parameters stable? Yes: recursive window; no: rolling window.
+8|F-test|What is the Lagrangian function for least squares under the restrictions \(R\beta = r\)?|\(\mathcal{L}(\beta,\lambda) = (Y - X\beta)'(Y - X\beta) + 2\lambda'(R\beta - r)\). Setting its derivatives to zero gives the restricted estimator and the multiplier \(\hat\lambda\).
+8|F-test|What does the Lagrange multiplier \(\hat\lambda\) measure in restricted least squares?|How much the restriction costs in fit: \(\hat\lambda = [R(X'X)^{-1}R']^{-1}(R\hat\beta - r)\). It is zero when OLS already satisfies the restriction; testing whether it is zero is the LM test.
 </script>
 <script>
 (function(){
@@ -1318,7 +1320,7 @@ window.Quarto = {
       &nbsp;
     </div>   
     <div class="nav-footer-center">
-<p>FIN 41660 Financial Econometrics · Online notes · Alessia Paccagnini, UCD Michael Smurfit Graduate Business School</p>
+<p>Introductory Basic Econometrics · an online book by Alessia Paccagnini, inspired by her lecture notes for Financial Econometrics (FIN 41660) at UCD</p>
 </div>
     <div class="nav-footer-right">
       &nbsp;

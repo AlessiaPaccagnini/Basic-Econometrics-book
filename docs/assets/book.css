@@ -170,6 +170,11 @@
 #quarto-document-content .game .row,#quarto-document-content .num-game .row{margin-left:0;margin-right:0;--bs-gutter-x:0}
 #quarto-document-content .game .row>*{width:auto;max-width:none;padding-left:0;padding-right:0;flex-shrink:1}
 #quarto-document-content table{width:auto}
+#quarto-document-content .askai{border-left:4px solid var(--accent);font-family:var(--ui);font-size:.9rem}
+#quarto-document-content .askai summary{cursor:pointer;font-weight:600;color:var(--accent)}
+#quarto-document-content .askai .note{color:var(--muted);font-size:.82rem;margin:.5rem 0;display:block}
+#quarto-document-content .askai textarea{width:100%;min-height:4.5rem;font:inherit;padding:.5rem;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+#quarto-document-content .askai .ask-msg{font-size:.85rem}
 .sidebar-link .pg{float:right;font-size:.7rem;color:var(--accent);font-weight:600;margin-left:.4rem}
 @media (max-width:700px){
 #quarto-document-content p,#quarto-document-content li,#quarto-document-content .cando span{overflow-x:auto;overflow-y:hidden}

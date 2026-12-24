@@ -11,12 +11,18 @@
       <li><label><input type="checkbox" data-can="8-1"><span>form the restricted regression for a given null hypothesis</span></label></li>
       <li><label><input type="checkbox" data-can="8-2"><span>compute the F statistic from the restricted and unrestricted RSS, or from \(R^2\)</span></label></li>
       <li><label><input type="checkbox" data-can="8-3"><span>explain why \(F = t^2\) with one restriction</span></label></li>
+      <li><label><input type="checkbox" data-can="8-4"><span>write restrictions as \(R\beta = r\), set up the Lagrangian function and interpret the multiplier</span></label></li>
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span>Cases 1 and 2 and the key result (the F statistic) → <a href="#ch8-s1">The F statistic using \(R^2\)</a> → <a href="#ch8-quiz">Quick quiz</a></p>
-    <p class="order"><span class="tagp">Second pass</span>Non-nested models</p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
+    <p class="order"><span class="tagp">Second pass</span>Non-nested models → <a href="#ch8-lagrange">The Lagrangian function: least squares under restrictions</a></p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch8-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="8"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-8">Your question</label>
+    <textarea id="askai-q-8" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 
   <p>The F statistic is used to test <strong>more than one restriction</strong>, or a restriction that involves more than one coefficient. Two cases from class.</p>
 
@@ -85,6 +91,41 @@
   <div class="box key"><div class="lbl">Key result · F and t in the simple regression</div>
     <p>In \(y_t = \beta_1 + \beta_2 x_{2t} + u_t\) the t-test and the F-test of \(H_0: \beta_2 = 0\) are the same test:</p>
     \[ F = t^2, \qquad t = \sqrt{F}. \]
+  </div>
+```
+
+## The Lagrangian function: least squares under restrictions {#ch8-lagrange}
+
+```{=html}
+  <figure class="portrait"><img src="images/fig-04.jpg" alt="Painted portrait of Joseph-Louis Lagrange in a dark coat with a decoration on a blue ribbon"><figcaption>Joseph-Louis Lagrange (1736–1813), born Giuseppe Luigi Lagrangia in Turin.</figcaption></figure>
+  <p>Substituting the restriction into the model works when the restriction is simple. The general tool for "minimise something subject to a constraint" is the function introduced by Lagrange: it turns a constrained problem into an unconstrained one by adding one new unknown per constraint.</p>
+  <div class="box def" style="clear:both"><div class="lbl">Definition · the Lagrangian function</div>
+    <p>To minimise \(f(\beta)\) subject to \(g(\beta) = 0\), form</p>
+    \[ \mathcal{L}(\beta, \lambda) = f(\beta) + \lambda\, g(\beta) . \]
+    <p>\(\lambda\) is the <strong>Lagrange multiplier</strong>. At the solution the derivatives of \(\mathcal{L}\) with respect to \(\beta\) <em>and</em> to \(\lambda\) are zero; the second condition simply gives back the constraint.</p>
+  </div>
+  <p>Write the \(m\) linear restrictions as \(R\beta = r\), with \(R\) an \(m \times K\) matrix and \(r\) an \(m \times 1\) vector. In the example above, \(H_0: \beta_3 + \beta_4 = 1\) with \(K = 4\) is \(R = [\,0\;\;0\;\;1\;\;1\,]\) and \(r = 1\). The restricted estimator minimises the RSS subject to \(R\beta = r\):</p>
+  \[ \mathcal{L}(\beta, \lambda) = (Y - X\beta)'(Y - X\beta) + 2\lambda'(R\beta - r) . \]
+  <p>The 2 is there only to make the algebra tidy. The first-order conditions are</p>
+  \[ \frac{\partial \mathcal{L}}{\partial \beta} = -2X'Y + 2X'X\beta + 2R'\lambda = 0, \qquad \frac{\partial \mathcal{L}}{\partial \lambda} = 2(R\beta - r) = 0 . \]
+  <div class="box key"><div class="lbl">Key result · restricted least squares</div>
+    \[ \hat\beta_R = \hat\beta - (X'X)^{-1}R'\,\hat\lambda, \qquad \hat\lambda = \big[R(X'X)^{-1}R'\big]^{-1}(R\hat\beta - r), \]
+    <p>where \(\hat\beta = (X'X)^{-1}X'Y\) is the unrestricted OLS estimator.</p>
+  </div>
+  <p>How to read it:</p>
+  <ul>
+    <li>The restricted estimator is OLS <strong>corrected</strong> by how far OLS is from satisfying the restrictions, \(R\hat\beta - r\). If the unrestricted estimates already satisfy them, \(\hat\lambda = 0\) and \(\hat\beta_R = \hat\beta\).</li>
+    <li>\(\hat\lambda\) is a <strong>shadow price</strong>: it measures how much the restriction costs in terms of fit. A multiplier far from zero says the data resist the restriction.</li>
+    <li>The cost in fit is exactly the numerator of the F statistic: \[ \text{RSS}_R - \text{RSS}_{UR} = (R\hat\beta - r)'\big[R(X'X)^{-1}R'\big]^{-1}(R\hat\beta - r). \]</li>
+    <li>Testing whether the multiplier is zero is the idea of the <strong>Lagrange multiplier (LM) test</strong> of <a href="ch15.html#ch15">Chapter 15</a>, and of the \(T R^2\) tests of Chapters 12 and 13.</li>
+  </ul>
+  <div class="box ex"><div class="lbl">Writing restrictions as \(R\beta = r\) (\(K = 4\))</div>
+    <div class="tw"><table>
+      <tr><th>\(H_0\)</th><th>\(R\)</th><th>\(r\)</th><th>\(m\)</th></tr>
+      <tr><td>\(\beta_3 + \beta_4 = 1\)</td><td>\([\,0\;\;0\;\;1\;\;1\,]\)</td><td>\(1\)</td><td class="num">1</td></tr>
+      <tr><td>\(\beta_2 = 1\) and \(\beta_3 = -1\)</td><td>\(\begin{bmatrix}0&1&0&0\\0&0&1&0\end{bmatrix}\)</td><td>\(\begin{bmatrix}1\\-1\end{bmatrix}\)</td><td class="num">2</td></tr>
+      <tr><td>\(\beta_2 = \beta_3 = \beta_4 = 0\)</td><td>\(\begin{bmatrix}0&1&0&0\\0&0&1&0\\0&0&0&1\end{bmatrix}\)</td><td>\(\begin{bmatrix}0\\0\\0\end{bmatrix}\)</td><td class="num">3</td></tr>
+    </table></div>
   </div>
 ```
 

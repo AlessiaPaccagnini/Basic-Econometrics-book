@@ -15,9 +15,14 @@
     </ul>
     <p class="order"><span class="tagp">Study order · first pass</span><a href="#ch25-s1">Point forecast accuracy measures</a> → <a href="#ch25-s2">Is the forecast any good in absolute terms? Mincer–Zarnowitz</a> → <a href="#ch25-s3">Is one forecast better than another? The Diebold–Mariano test</a> → <a href="#ch25-ex">Exercises</a> → <a href="#ch25-quiz">Quick quiz</a></p>
     <p class="order"><span class="tagp">Second pass</span><a href="#ch25-s4">Asymmetric loss functions</a> → <a href="#ch25-s5">Evaluating volatility forecasts</a> → <a href="#ch25-s6">Density forecasts</a></p>
-    <p class="gstat">AI tutor for this chapter: open the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> of the notes.</p>
     <p class="gstat">Tick what you can do without looking at the notes. <span id="ch25-gstat"></span></p>
   </div>
+  <details class="box askai" data-ch="25"><summary>Ask an AI assistant about this chapter</summary>
+    <p class="note">Write your question and copy the prompt. It contains the tutor's rules, the text of this chapter and your question: paste it into Claude or another AI assistant. An AI can be wrong, so check its answer against the book. In the <a href="https://claude.ai/artifact/A9B2LtzJjCYQ3nP3WuCrwY">Claude edition</a> the tutor is built into every chapter.</p>
+    <label class="note" for="askai-q-25">Your question</label>
+    <textarea id="askai-q-25" placeholder="For example: can you explain the key result of this chapter in other words?"></textarea>
+    <div class="gbar"><button type="button" class="primary ask-copy">Copy the prompt</button><span class="ask-msg" aria-live="polite"></span></div>
+  </details>
 ```
 
 ## Point forecast accuracy measures {#ch25-s1}
