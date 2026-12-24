@@ -466,6 +466,12 @@ window.Quarto = {
  <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Three ways to estimate a parameter</span></span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appE.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Replicate the examples in Python</span></span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -592,6 +598,7 @@ Covariance estimator: robust
       <li>Unconditional variance: \(1.6812/(1-0.3821) = 2.72\), a daily volatility of 1.65% (the sample variance is 2.48).</li>
       <li>Limitation: no \(\beta\). Volatility shocks have no memory beyond one period, and the diagnostics say so: Ljung–Box on the squared standardised residuals gives \(Q(10) = 445.5\), far above 18.3.</li>
     </ul>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-sp">Python script in Appendix E</a>.</p>
   </div>
   <div class="box ex"><div class="lbl">Example · GARCH(1,1), normal distribution</div>
 <pre>garch = arch_model(r, mean='Constant', vol='GARCH', p=1, q=1).fit()
@@ -621,6 +628,7 @@ beta[1]        0.9067  1.417e-02     63.966      0.000      [  0.879,  0.934]
       <li>The fitted variance tells the story of the sample: about 0.6 on average in the first half of 2007, 19.8 on average in October 2008, with a peak of 27.9 on 16 October 2008, the day of the "put yourself in their shoes" scenario. It is the red line of the two figures in Chapter 22.</li>
       <li>Diagnostics on the standardised residuals: \(Q(10) = 19.8\) on the squares (\(p = 0.031\)) against 445.5 for the ARCH(1); ARCH-LM(5) \(= 6.20\) (\(p = 0.29\)); kurtosis 4.9. Almost all the clustering is captured; the tails are still fat.</li>
     </ul>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-sp">Python script in Appendix E</a>.</p>
   </div>
   <div class="box warn"><div class="lbl">Scale your returns and check convergence</div>
     <p>The <code>arch</code> package works best when the data are of the order of 1 to 1000 and prints a <code>DataScaleWarning</code> otherwise. Returns as decimals have a variance of about 10⁻⁴, which makes the likelihood very flat for the optimiser. Try it on this example: with <code>r/100</code> instead of <code>r</code> the output shows <code>alpha[1] = 0.1000</code> and <code>beta[1] = 0.8800</code>, with a \(t\)-statistic of 261,000 on <code>omega</code>. Those are not estimates: they are the starting values of the optimiser, which has not moved. In percent the same data give 0.0854 and 0.9067.</p>
@@ -662,6 +670,7 @@ nu             5.2826      0.802      6.591  4.375e-11 [  3.712,  6.854]
       <li>The log-likelihood rises from \(-1952.93\) to \(-1917.77\): \(LR = 70.3\) for one extra parameter; AIC 3845.5 against 3913.9, BIC 3871.2 against 3934.4. The Student-t is clearly preferred.</li>
       <li>\(\hat\alpha + \hat\beta = 0.089 + 0.911 = 1.000\): once the tails are allowed to be fat, the estimates sit on the IGARCH boundary of Chapter 22. Remember the caution given there: a sample that contains a calm regime and a crisis is exactly the case in which a shift in the level of volatility is read as a unit root in the variance.</li>
     </ul>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-sp">Python script in Appendix E</a>.</p>
   </div>
 </section>
 <section id="ch23-s4" class="level2">
@@ -746,6 +755,7 @@ beta[1]        0.9183  2.871e-02     31.986 1.714e-224      [  0.862,  0.975]
     <p>\(\hat\beta = 0.983\): very high persistence. \(\hat\gamma = -0.144\) with \(t = -5.85\): a significant leverage effect (negative, as it must be in this parameterisation). A standardised shock of \(-2\) moves the log-variance by \(0.104(2 - 0.798) + 0.288 = +0.41\); a shock of \(+2\) by \(0.125 - 0.288 = -0.16\): good news of that size <em>lowers</em> volatility.</p>
     <p><strong>GJR:</strong> \(\hat\gamma = 0.137\) (\(t = 4.51\)) is positive and significant, and \(\hat\alpha\) is estimated at its lower bound of zero: a positive shock has no effect on tomorrow's variance, a negative one raises it by 0.137 times its square. Persistence \(0 + 0.137/2 + 0.918 = 0.987\). Against the symmetric GARCH: \(LR = 2(1952.93 - 1926.17) = 53.5\) for one parameter.</p>
     <p>Key takeaway for this sample: in an equity index over a period that contains a crash, volatility responds to bad news and hardly at all to good news. The symmetric news impact curve of the GARCH is rejected.</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-sp">Python script in Appendix E</a>.</p>
   </div>
 
   <div class="box key"><div class="lbl">Example · model comparison summary</div>

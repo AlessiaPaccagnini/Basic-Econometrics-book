@@ -466,6 +466,12 @@ window.Quarto = {
  <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Three ways to estimate a parameter</span></span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appE.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Replicate the examples in Python</span></span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -546,6 +552,7 @@ hsize         -0.0213      0.005     -4.270      0.000      -0.031      -0.012
 hsperc        -0.0131      0.001    -24.011      0.000      -0.014      -0.012
 R-squared: 0.287   Adj. R-squared: 0.287   F-statistic: 416.1   Prob (F-statistic): 0.000</pre>
     <p>The SAT coefficient falls from 0.00193 to 0.00151 once high-school rank is controlled for (part of what SAT was picking up was high-school performance, an omitted variable: Chapter 9). Each slope is now a partial effect: one percentile lower in the high-school ranking (a larger <code>hsperc</code>) lowers the GPA by 0.013, holding SAT, hours and class size fixed. \(R^2\) rises to 0.287 and all four regressors are significant; \(T = 4137\), \(K = 5\), \(T - K = 4132\). This dataset returns in Chapter 8 (overall significance) and Chapter 10 (the <code>female</code> dummy).</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-gpa">Python script in Appendix E</a>.</p>
   </div>
 <section id="ch2-s1" class="level2">
 <h2 class="anchored" data-anchor-id="ch2-s1">Stacking the observations</h2>

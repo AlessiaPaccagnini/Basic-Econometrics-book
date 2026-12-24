@@ -91,6 +91,7 @@ Jarque-Bera      3861.86         Probability     0.000
 </pre>
     \[ JB = \frac{1259}{6}\left[(-0.233)^2 + \frac{(11.567-3)^2}{4}\right] = 209.8 \times 18.40 = 3862 \]
     <p>against a 5% critical value of 5.99. <strong>Not normal</strong>, and the rejection comes almost entirely from the kurtosis: 11.6 instead of 3. The minimum, \(-9.47\%\) on 15 October 2008, is six standard deviations from the mean; under normality a day like that would never be observed. The same series is used in every example of Chapters 21–23, so you can reproduce each number.</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-sp">Python script in Appendix E</a>.</p>
   </div>
   <p>What to do about non-normality: (1) use methods that do not assume it; (2) a dummy for a justified outlier, for example \(D_{87M10}\) for the October 1987 crash, which knocks out that observation (it needs a theoretical justification); (3) robust standard errors (quasi-maximum likelihood, Chapter 23); (4) a distribution with fatter tails, such as Student's \(t\) (Chapter 23). Often one or two extreme residuals cause the rejection: look at the outliers before changing the model. The other specification tests met before the mid-term, the Chow test for parameter stability and RESET for functional form (<a href="ch11.html#ch11">Chapter 11</a>, <a href="ch09.html#ch9">Chapter 9</a>), still apply to the mean equation.</p>
 
@@ -108,6 +109,7 @@ lag     AC      PAC     Q-Stat   Prob     lag     AC      PAC     Q-Stat   Prob
 10    0.040    0.050     47.80   0.000    10    0.277    0.091   1114.35   0.000
 </pre>
     <p>Band: \(\pm 2/\sqrt{1259} = \pm 0.056\). The returns show some negative autocorrelation at the first two lags in this crisis sample (something for the mean equation to deal with: Chapter 23 adds an AR(1) term), and nothing after. The squares are another matter: autocorrelations between 0.16 and 0.39 at every lag, all positive, three to seven times the band, still 0.28 at lag 10; \(Q(10) = 1114\) against 48 for the returns. If we take the squares of the residuals, we get correlation. This is what a constant-variance model misses.</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-sp">Python script in Appendix E</a>.</p>
   </div>
 ```
 
@@ -182,6 +184,7 @@ R-squared      0.035525      Durbin-Watson   2.138
 het_arch(u, nlags=5):   LM = 321.07   Prob. Chi-Square(5) = 0.0000
 </pre>
     <p>\(LM = T\cdot R^2 = 1258 \times 0.035525 = 44.69\), against \(\chi^2_{0.05}(1) = 3.84\): reject, ARCH effects are present. With one lag the \(F\)-statistic is the square of the \(t\) on the lag (\(6.80^2 = 46.26\)), and the slope 0.19 is the first autocorrelation of the squares in the correlogram above. With five lags the evidence is overwhelming: 321.1 against \(\chi^2_{0.05}(5) = 11.07\). One lag is clearly not the whole story.</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-sp">Python script in Appendix E</a>.</p>
   </div>
 
   <div class="box def"><div class="lbl">Detecting ARCH: practical steps</div>

@@ -161,6 +161,7 @@
 #quarto-document-content .pbar{display:inline-block;vertical-align:middle;width:64px;height:6px;background:var(--rule);border-radius:3px;overflow:hidden;margin-left:.4rem}
 #quarto-document-content .pbar i{display:block;height:100%;background:var(--accent)}
 #quarto-document-content .pgm{color:var(--muted);font-size:.85em}
+#quarto-document-content .repl{font-family:var(--ui);font-size:.82rem;color:var(--muted);margin:.6rem 0 0}
 #quarto-document-content .game select,#quarto-document-content .fc-bar select{max-width:100%;min-width:0}
 
 :root{--display:inherit;--body:inherit;--ui:var(--bs-font-sans-serif);--mono:var(--bs-font-monospace)}

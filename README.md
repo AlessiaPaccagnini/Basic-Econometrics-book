@@ -13,6 +13,7 @@ An online book by Alessia Paccagnini (UCD Michael Smurfit Graduate Business Scho
 | `assets/bank.js` | Question bank, flashcards, section titles and the map from section to page. |
 | `assets/fe.js` | Quiz engine with feedback, checklists and "My progress". |
 | `images/` | Figures and portraits. |
+| `code/` | Python scripts that replicate the examples built on public data (see Appendix E of the book). |
 
 ## Put it online with GitHub Pages
 

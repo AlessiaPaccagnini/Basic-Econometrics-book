@@ -185,6 +185,7 @@ female         0.2233       0.018     12.084     0.000       0.187       0.260
 R-squared: 0.215      F-statistic: 283.6
 </pre>
     <p>The dummy enters like any other regressor. Had <code>female</code> been a string column, <code>C(female)</code> would create the dummy automatically (dropping the first category).</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-gpa">Python script in Appendix E</a>.</p>
   </div>
   <figure>
     <svg viewBox="0 0 440 210" role="img" aria-label="Predicted college GPA against SAT score: two parallel lines, females 0.223 above males">
@@ -213,6 +214,7 @@ female:sat    -0.0001      0.000     -0.852      0.394      -0.000       0.000
 R-squared: 0.216
 </pre>
     <p>\(\hat\beta_5 = -0.000115\), \(t = -0.85\), p = 0.39: do not reject \(H_0\), the SAT slope is the same for women and men, so the data favour the additive model (parallel lines). Note that the main effect of <code>female</code> jumps to 0.34 with se 0.14: with the interaction in, \(\beta_4\) is the gap at sat = 0, far outside the data.</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-gpa">Python script in Appendix E</a>.</p>
   </div>
   <div class="box key"><div class="lbl">How many dummies</div>
     <p>Use <strong>one</strong> dummy when there are two categories, <strong>two</strong> dummies for three categories, and so on: always one fewer than the number of categories, because the omitted category is captured by the constant. Including \(D^F\) and \(D^{QF}\) together with the constant is the dummy trap below.</p>

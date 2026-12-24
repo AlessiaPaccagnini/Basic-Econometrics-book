@@ -1,0 +1,229 @@
+# Replicate the examples in Python {#appE}
+
+[$\,$]{style="display:none"}
+
+```{=html}
+  <div class="chnum">Appendix E</div>
+  <p class="lede">Scripts that reproduce the examples built on publicly available data. Each one prints the numbers shown in the chapters.</p>
+  <p>Install the packages once with <code>pip install numpy pandas scipy statsmodels arch wooldridge</code>, copy a script into a file and run it. The scripts are also in the <a href="https://github.com/AlessiaPaccagnini/Basic-Econometrics-book/tree/main/code">code folder of the book's repository</a>.</p>
+  <div class="tw"><table>
+    <tr><th>Script</th><th>Chapters</th><th>Data</th><th>Source of the data</th></tr>
+    <tr><td><a href="#appE-gpa">College GPA and SAT scores</a></td><td>2, 6, 10</td><td><code>gpa2</code>, \(T = 4137\)</td><td>Wooldridge data sets, Python package <code>wooldridge</code></td></tr>
+    <tr><td><a href="#appE-ff">Functional form, logs, quadratics and RESET</a></td><td>9</td><td><code>wage2</code>, <code>ceosal1</code>, <code>wage1</code></td><td>Wooldridge data sets, Python package <code>wooldridge</code></td></tr>
+    <tr><td><a href="#appE-chow">The Chow test on a wage equation</a></td><td>11</td><td><code>wage1</code>, \(T = 526\)</td><td>Wooldridge data sets, Python package <code>wooldridge</code></td></tr>
+    <tr><td><a href="#appE-sp">Volatility of S&amp;P 500 returns, ARCH and GARCH</a></td><td>21, 22, 23</td><td>S&amp;P 500 daily, 2006–2010, \(T = 1259\)</td><td>ships with the <code>arch</code> package (<code>arch.data.sp500</code>)</td></tr>
+    <tr><td>Longley employment data</td><td>6</td><td><code>longley</code>, \(T = 16\)</td><td>ships with <code>statsmodels</code>; the code is in <a href="ch06.html#ch6">Chapter 6</a></td></tr>
+  </table></div>
+  <div class="box warn"><div class="lbl">What is not covered</div>
+    <p>Examples built on <strong>simulated data</strong> show, in the chapter, the code that generates a series of the same kind: a new simulation gives different numbers and the same conclusions. The other examples with software output (among them the consumption function, real money balances, the monthly regressions of Chapters 12 and 13, and the review exercises) are not included yet.</p>
+  </div>
+```
+
+## College GPA and SAT scores {#appE-gpa}
+
+```{=html}
+  <p>Chapters 2, 6, 10 · <code>ch02_ch06_ch10_college_gpa.py</code></p>
+<pre>
+"""Chapters 2, 6 and 10: college GPA and SAT scores (Wooldridge data set gpa2, T = 4137).
+
+Replicates:
+  Chapter 2  - does the SAT influence college GPA, or do we need other variables?
+  Chapter 6  - adding one regressor at a time: R2, adjusted R2, AIC, BIC
+  Chapter 10 - are girls better than boys at college? Dummy and interaction
+Requires: pip install wooldridge statsmodels
+"""
+import wooldridge as woo
+import statsmodels.formula.api as smf
+
+gpa2 = woo.data("gpa2")
+
+# ---- Chapter 2: simple and multiple regression
+m1 = smf.ols("colgpa ~ sat", gpa2).fit()
+print(m1.params.round(5), "t on sat:", round(m1.tvalues["sat"], 1), "R2:", round(m1.rsquared, 3))
+m2 = smf.ols("colgpa ~ sat + tothrs + hsize + hsperc", gpa2).fit()
+print(m2.summary())
+
+# ---- Chapter 6: adding one regressor at a time
+print("\nModel                 K     R2  adj.R2      AIC      BIC")
+rhs = []
+for x in ["sat", "tothrs", "hsize", "hsperc", "female", "athlete"]:
+    rhs.append(x)
+    m = smf.ols("colgpa ~ " + " + ".join(rhs), gpa2).fit()
+    print(f"+ {x:&lt;18} {len(rhs)+1:&gt;2} {m.rsquared:6.3f} {m.rsquared_adj:7.3f} {m.aic:8.1f} {m.bic:8.1f}")
+
+# ---- Chapter 10: pooled regression, the two sub-samples, the dummy, the interaction
+pooled = smf.ols("colgpa ~ sat + tothrs + hsize", gpa2).fit()
+print("\nPooled:", pooled.params.round(5).to_dict())
+for g, name in [(0, "men"), (1, "women")]:
+    sub = gpa2[gpa2.female == g]
+    print(name, "T =", len(sub), smf.ols("colgpa ~ sat + tothrs + hsize", sub).fit().params.round(5).to_dict())
+dummy = smf.ols("colgpa ~ sat + tothrs + hsize + female", gpa2).fit()
+print(dummy.summary().tables[1], "R2:", round(dummy.rsquared, 3), "F:", round(dummy.fvalue, 1))
+inter = smf.ols("colgpa ~ sat + tothrs + hsize + female + female:sat", gpa2).fit()
+print(inter.summary().tables[1], "R2:", round(inter.rsquared, 3))
+</pre>
+```
+
+## Functional form, logs, quadratics and RESET {#appE-ff}
+
+```{=html}
+  <p>Chapters 9 · <code>ch09_functional_form.py</code></p>
+<pre>
+"""Chapter 9: functional form (Wooldridge data sets wage2, ceosal1 and wage1).
+
+Replicates:
+  the same wage regression in levels and in logs (wage2, T = 935)
+  salaries and sales in levels and in logs (ceosal1, T = 209)
+  wages and experience: the quadratic and its turning point (wage1, T = 526)
+  the return to education, Mincer equation (wage1)
+  Ramsey's RESET test, built in and by hand
+Requires: pip install wooldridge statsmodels
+"""
+import numpy as np
+import wooldridge as woo
+import statsmodels.formula.api as smf
+from scipy import stats
+from statsmodels.stats.diagnostic import linear_reset
+
+# ---- levels and logs (wage2)
+wage2 = woo.data("wage2")
+print(smf.ols("wage ~ age + educ", wage2).fit().summary().tables[1])
+print(smf.ols("np.log(wage) ~ age + educ", wage2).fit().summary().tables[1])
+
+# ---- salaries and sales (ceosal1): salary in $1000s, sales in $ millions
+ceo = woo.data("ceosal1")
+lev = smf.ols("salary ~ sales", ceo).fit()
+log = smf.ols("np.log(salary) ~ np.log(sales)", ceo).fit()
+print(lev.summary().tables[1], "R2:", round(lev.rsquared, 4))
+print(log.summary().tables[1], "R2:", round(log.rsquared, 4))
+
+# ---- wages and experience (wage1)
+wage1 = woo.data("wage1")
+lin = smf.ols("wage ~ exper", wage1).fit()
+quad = smf.ols("wage ~ exper + I(exper**2)", wage1).fit()
+print(quad.summary().tables[1], "R2:", round(quad.rsquared, 3), "F:", round(quad.fvalue, 2))
+b = quad.params
+print("turning point:", round(-b["exper"] / (2 * b["I(exper ** 2)"]), 1), "years")
+
+# ---- Mincer equation (wage1)
+mincer = smf.ols("np.log(wage) ~ educ", wage1).fit()
+print(mincer.summary().tables[1], "R2:", round(mincer.rsquared, 3))
+print("exact effect of one more year: %.1f%%" % (100 * (np.exp(mincer.params["educ"]) - 1)))
+
+# ---- RESET, built in (adds yhat^2 and yhat^3)
+for name, m in [("linear", lin), ("quadratic", quad)]:
+    r = linear_reset(m, power=3, use_f=True)
+    print(f"RESET, {name}: F = {float(r.fvalue):.2f}, p-value = {float(r.pvalue):.4f}")
+
+# ---- RESET by hand for CEO salary on sales (adds yhat^2, yhat^3, yhat^4)
+ceo = ceo.assign(yhat=lev.fittedvalues)
+aux = smf.ols("salary ~ sales + I(yhat**2) + I(yhat**3) + I(yhat**4)", ceo).fit()
+F = ((lev.ssr - aux.ssr) / 3) / (aux.ssr / aux.df_resid)
+print(f"RSS_R = {lev.ssr:,.0f}, RSS_UR = {aux.ssr:,.0f}, F = {F:.2f}, p-value = {1 - stats.f.cdf(F, 3, aux.df_resid):.2f}")
+</pre>
+```
+
+## The Chow test on a wage equation {#appE-chow}
+
+```{=html}
+  <p>Chapters 11 · <code>ch11_chow_test.py</code></p>
+<pre>
+"""Chapter 11: the Chow test on a wage equation by gender (Wooldridge data set wage1, T = 526).
+
+Requires: pip install wooldridge statsmodels
+"""
+import wooldridge as woo
+import statsmodels.formula.api as smf
+from scipy import stats
+
+wage1 = woo.data("wage1")
+
+
+def chow(formula, data, mask, k):
+    """F test that all k coefficients are the same in the two groups defined by mask."""
+    m_all = smf.ols(formula, data).fit()
+    m1 = smf.ols(formula, data[mask]).fit()
+    m2 = smf.ols(formula, data[~mask]).fit()
+    T = m_all.nobs
+    F = ((m_all.ssr - m1.ssr - m2.ssr) / k) / ((m1.ssr + m2.ssr) / (T - 2 * k))
+    return m_all, m1, m2, F, 1 - stats.f.cdf(F, k, T - 2 * k)
+
+
+m_all, m_w, m_m, F, p = chow("wage ~ educ + exper", wage1, wage1.female == 1, k=3)
+for name, m in [("Whole sample", m_all), ("Women", m_w), ("Men", m_m)]:
+    print(f"{name:&lt;13} T = {int(m.nobs):&gt;3}  {m.params.round(3).to_dict()}  RSS = {m.ssr:.1f}")
+print(f"F = {F:.2f}, 5% critical value F(3, {int(m_all.nobs) - 6}) = {stats.f.ppf(0.95, 3, m_all.nobs - 6):.2f}, p-value = {p:.4f}")
+</pre>
+```
+
+## Volatility of S&P 500 returns, ARCH and GARCH {#appE-sp}
+
+```{=html}
+  <p>Chapters 21, 22, 23 · <code>ch21_ch23_sp500_volatility.py</code></p>
+<pre>
+"""Chapters 21-23: volatility of S&amp;P 500 daily returns, 2006-2010 (T = 1259).
+
+The data ship with the arch package (arch.data.sp500): no download is needed.
+Replicates: descriptive statistics and Jarque-Bera, the correlograms of returns and squared returns,
+the ARCH-LM test, ARCH(1), GARCH(1,1) with normal and Student-t errors, EGARCH, GJR-GARCH,
+the model comparison table and the variance forecasts.
+Requires: pip install arch statsmodels
+"""
+import numpy as np
+import statsmodels.api as sm
+from scipy import stats
+from arch import arch_model
+from arch.data import sp500
+from statsmodels.stats.diagnostic import acorr_ljungbox, het_arch
+from statsmodels.tsa.stattools import acf
+
+p = sp500.load()["Adj Close"]
+r = (100 * np.log(p).diff().dropna())["2006":"2010"]      # returns in percent: always scale before GARCH
+T = len(r)
+
+# ---- Chapter 21: stylised facts
+jb, jb_p = stats.jarque_bera(r)
+print(f"T = {T}  mean = {r.mean():.4f}  sd = {r.std():.4f}  min = {r.min():.3f}  max = {r.max():.3f}")
+print(f"skewness = {stats.skew(r):.3f}  kurtosis = {stats.kurtosis(r, fisher=False):.3f}  JB = {jb:.2f}")
+print("ACF returns, lags 1-6:", acf(r, nlags=6)[1:].round(3), " band = +/-", round(2 / np.sqrt(T), 3))
+print("ACF squares, lags 1-6:", acf(r**2, nlags=6)[1:].round(3))
+print("Ljung-Box Q(10): returns %.2f, squares %.2f" % (acorr_ljungbox(r, [10]).lb_stat.iloc[0], acorr_ljungbox(r**2, [10]).lb_stat.iloc[0]))
+
+# ARCH-LM(1) by hand: regress squared residuals on their own lag, LM = T* x R2
+u = r - r.mean()
+u2 = (u**2).to_numpy()
+aux = sm.OLS(u2[1:], sm.add_constant(u2[:-1])).fit()
+print(f"ARCH-LM(1): const = {aux.params[0]:.4f}, lag = {aux.params[1]:.4f}, R2 = {aux.rsquared:.6f}, LM = {aux.nobs * aux.rsquared:.3f}")
+print("ARCH-LM(5) = %.2f" % het_arch(u, nlags=5)[0])
+
+# ---- Chapter 23: estimation and comparison
+specs = {
+    "ARCH(1)":          dict(vol="ARCH", p=1),
+    "GARCH(1,1)":       dict(vol="GARCH", p=1, q=1),
+    "GARCH(1,1)-t":     dict(vol="GARCH", p=1, q=1, dist="t"),
+    "EGARCH(1,1)":      dict(vol="EGARCH", p=1, o=1, q=1),
+    "GJR-GARCH(1,1)":   dict(vol="GARCH", p=1, o=1, q=1),
+    "GJR-GARCH(1,1)-t": dict(vol="GARCH", p=1, o=1, q=1, dist="t"),
+}
+fits = {}
+for name, kw in specs.items():
+    res = arch_model(r, mean="Constant", **kw).fit(disp="off")
+    fits[name] = res
+    z = res.std_resid.dropna()
+    q = acorr_ljungbox(z**2, [10])
+    print(f"\n{name}: logL = {res.loglikelihood:.2f}  AIC = {res.aic:.2f}  BIC = {res.bic:.2f}  Q(10) on z^2 = {q.lb_stat.iloc[0]:.2f} (p = {q.lb_pvalue.iloc[0]:.3f})")
+    print(res.params.round(4).to_string())
+
+g = fits["GARCH(1,1)"]
+a, b, w = g.params["alpha[1]"], g.params["beta[1]"], g.params["omega"]
+print(f"\nGARCH(1,1): persistence = {a + b:.4f}, unconditional variance = {w / (1 - a - b):.3f}, half-life = {np.log(0.5) / np.log(a + b):.1f} days")
+print("LR test ARCH(1) vs GARCH(1,1): %.2f" % (2 * (g.loglikelihood - fits["ARCH(1)"].loglikelihood)))
+f = g.forecast(horizon=22).variance.iloc[-1]
+print("Variance forecasts h = 1, 2, 5, 10, 22:", f.iloc[[0, 1, 4, 9, 21]].round(3).to_list(), " 10-day sum:", round(f.iloc[:10].sum(), 2))
+
+# what happens without scaling: the optimiser does not move from its starting values
+bad = arch_model(r / 100, vol="GARCH", p=1, q=1).fit(disp="off", show_warning=False)
+print("\nReturns as decimals:", bad.params.round(4).to_dict())
+</pre>
+```
+

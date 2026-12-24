@@ -466,6 +466,12 @@ window.Quarto = {
  <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Three ways to estimate a parameter</span></span></a>
   </div>
 </li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./appE.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E</span>&nbsp; <span class="chapter-title">Replicate the examples in Python</span></span></a>
+  </div>
+</li>
       </ul>
   </li>
     </ul>
@@ -636,6 +642,7 @@ def chow(formula, data, mask, k):
 chow('wage ~ educ + exper', wage1, wage1.female == 1, k=3)   # (29.65, 0.0)
 # time series, known break date:  mask = data.index &lt; '2008-09-01'</code></pre>
     <p>When the break date is unknown, <code>statsmodels</code> offers <code>breaks_cusumolsresid</code> and recursive residuals.</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-chow">Python script in Appendix E</a>.</p>
   </div>
   <p><strong>Predictive failure test.</strong> The Chow test needs enough observations in both sub-samples (\(T_1 \gg k\), \(T_2 \gg k\)). When one period is short, estimate on the long sub-period (\(T_1\) observations, \(\text{RSS}_1\)) and on the whole sample (RSS), then</p>
   \[ F = \frac{(\text{RSS} - \text{RSS}_1)/T_2}{\text{RSS}_1/(T_1 - k)} \sim F(T_2,\; T_1 - k), \]

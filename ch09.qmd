@@ -45,6 +45,7 @@ educ           0.0602       0.006     10.251     0.000       0.049       0.072
 R-squared: 0.125      F-statistic: 66.49
 </pre>
     <p>Same data, different functional form: \(\hat\beta_{educ} = 0.060\) now means one more year of education gives wages about 6% higher, and one more year of age about 2.3% higher. The intercept is \(\log\text{wage}\) at age = educ = 0, \(e^{5.23} \approx \$186\), not meaningful by itself. This chapter is about how to choose between such specifications, how to read each coefficient, and what goes wrong when the specification is incorrect.</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-ff">Python script in Appendix E</a>.</p>
   </div>
 ```
 
@@ -148,6 +149,7 @@ np.log(sales)     0.2567      0.035      7.436      0.000       0.189       0.32
 R-squared: 0.2108
 </pre>
     <p>Same data, two specifications: the log-log model turns an insignificant slope (p = 0.084) into a precisely estimated elasticity of 0.26 and raises \(R^2\) from 0.01 to 0.21.</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-ff">Python script in Appendix E</a>.</p>
   </div>
 ```
 
@@ -171,9 +173,10 @@ I(exper ** 2)    -0.0061      0.001     -6.792      0.000      -0.008      -0.00
 R-squared: 0.093     F-statistic: 26.74
 
 b = m.params
-turning_point = -b['exper'] / (2 * b['I(exper ** 2)'])     # 24.4 years
+turning_point = -b['exper'] / (2 * b['I(exper ** 2)'])     # 24.3 years
 </pre>
     <p>Positive linear term, negative quadratic term, both significant: the hump shape is in the data, not imposed by us.</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-ff">Python script in Appendix E</a>.</p>
   </div>
   <figure>
     <svg viewBox="0 0 420 200" role="img" aria-label="Inverted-U fitted wage against experience with the turning point at about 24 years">
@@ -289,6 +292,7 @@ educ           0.0827      0.008     10.935      0.000       0.068       0.098
 R-squared: 0.186
 </pre>
     <p>\(\hat\beta_1 = 0.083\): each year of education raises the hourly wage by about 8.3% (semi-elasticity). The exact effect is \(100\,(e^{0.0827} - 1) = 8.6\%\): the approximation is good for small \(\hat\beta\). Compare with the recap at the top of the chapter: on <code>wage2</code> (monthly wage, with age) the return was 6.0%.</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-ff">Python script in Appendix E</a>.</p>
   </div>
 ```
 
@@ -309,10 +313,11 @@ R-squared: 0.186
     <p><code>statsmodels</code> has the test built in: <code>linear_reset(res, power=3, use_f=True)</code> adds \(\hat y^2\) and \(\hat y^3\) and reports the F-test.</p>
 <pre>
 wage ~ exper                 (linear):     RESET F = 23.12   p-value = 0.0000
-wage ~ exper + I(exper**2)   (quadratic):  RESET F =  0.62   p-value = 0.5388
+wage ~ exper + I(exper**2)   (quadratic):  RESET F =  0.62   p-value = 0.5364
 </pre>
     <p>The linear model is rejected: the fitted powers pick up the curvature we saw above. Once the quadratic term is in, RESET no longer rejects (p = 0.54). The test told us <em>that</em> something was missing, not <em>what</em>; economic intuition about diminishing returns supplied the fix.</p>
-    <p>By hand, for CEO salary on sales in levels (\(T = 209\)): \(\text{RSS}_R = 95{,}970{,}000\) from the original model, \(\text{RSS}_{UR} = 94{,}740{,}000\) after adding \(\hat y^2, \hat y^3, \hat y^4\), so \(F = \frac{(\text{RSS}_R - \text{RSS}_{UR})/3}{\text{RSS}_{UR}/(209-5)} = 0.89\) with p-value 0.45: no rejection. RESET does not flag the poor fit of that model (\(R^2 = 0.014\)), a reminder that a specification test and a goodness-of-fit measure answer different questions.</p>
+    <p>By hand, for CEO salary on sales in levels (\(T = 209\)): \(\text{RSS}_R = 386{,}104{,}000\) from the original model, \(\text{RSS}_{UR} = 381{,}122{,}000\) after adding \(\hat y^2, \hat y^3, \hat y^4\), so \(F = \frac{(\text{RSS}_R - \text{RSS}_{UR})/3}{\text{RSS}_{UR}/(209-5)} = 0.89\) with p-value 0.45: no rejection. RESET does not flag the poor fit of that model (\(R^2 = 0.014\)), a reminder that a specification test and a goodness-of-fit measure answer different questions.</p>
+    <p class="repl">▶ Replicate this example: <a href="appE.html#appE-ff">Python script in Appendix E</a>.</p>
   </div>
 ```
 
